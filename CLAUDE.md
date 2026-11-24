@@ -1,7 +1,7 @@
 # GOCreate — Plataforma de Marketing (Presupuestos + Control de Equipos) — Grupo Ortiz
 
 <!-- observatorio-regla:inicio -->
-## REGLA DE TRABAJO PERMANENTE — Observatorio (regla de Damián, 04/11/26; precisada el 05/11/26 — aplica a TODA sesión)
+## REGLA DE TRABAJO PERMANENTE — Observatorio (regla de Damián, 04/11/26; afinada el 11/11/26 — aplica a TODA sesión)
 
 Tienes conectado el Observatorio de Grupo Ortiz por MCP (herramientas `mcp__observatorio__*`; si aparecen diferidas, cárgalas con
 ToolSearch en UNA sola llamada: `quien_soy`, `mis_proyectos`, `mi_tablero`, `crear_tarjeta`, `editar_tarjeta`, `mover_tarjeta`,
@@ -11,43 +11,61 @@ Cada persona usa SU llave; no se comparten.
 - **Slug en el Observatorio:** `GOCreate` (tipo "proyecto"). El repositorio se llama `Ready2Go`.
 - **Repositorio para los enlaces de commit:** `https://github.com/integracionesia-maker/Ready2Go` (el enlace es `https://github.com/integracionesia-maker/Ready2Go/commit/<sha de 40 caracteres>`).
 
-**En una frase:** toda tarea de la persona se registra en el Observatorio. Se intenta ponerla "en curso" y, si no se puede, "por
-hacer". Lo más importante es **marcarla como hecha al terminar**, y una tarea se considera terminada cuando **ya se hizo el commit**.
+**En una frase:** una tarjeta por ENTREGABLE propio, no por commit ni por petición. Se intenta ponerla "en curso" y, si no se puede,
+"por hacer"; se marca "hecha" cuando ya se hizo el commit del entregable. **Ante la duda, NO subas tarjeta:** el objetivo es subir
+menos y mejor, no más.
 
-**1. Qué lleva tarjeta y qué no**
+**1. Qué lleva tarjeta**
 
-- Lleva tarjeta toda tarea con entregable (código, documentos, investigación, correcciones), por pequeña que sea. Una tarjeta por
-  tarea, no por commit ni por archivo.
-- NO cuentan como tareas, y por eso no llevan tarjeta: **integraciones, despliegues y merges**. Tampoco una pregunta suelta, una
-  explicación o una consulta que no produce ningún entregable.
+Un entregable que la persona puede revisar o usar: una función o pantalla nueva, un cambio visible completo, la parte de un plan que
+se empieza, una investigación con informe, un documento que alguien más va a leer. Piensa en 30 minutos o más de trabajo real.
+Una tarjeta puede tener varios commits: todos van como evidencia de esa misma tarjeta.
 
-**2. Antes de empezar**
+**2. Qué NO lleva tarjeta (no la subas)**
 
-1. Llama a `quien_soy` la primera vez de la sesión (quién eres y qué proyectos tienes; `mis_proyectos` da los slugs).
-2. Revisa `mi_tablero` para no duplicar: si ya existe una tarjeta de esa tarea, úsala (la herramienta tampoco duplica una igual).
-3. Crea la tarjeta con `crear_tarjeta`: tipo "proyecto" (o "soporte"/"interno" si no es de un proyecto), el slug, un título en español
-   que diga el resultado esperado, un detalle OBLIGATORIO (qué se va a hacer y por qué, 1 a 4 frases) y un entregable corto.
-   Pásale `en_curso=true` y siempre `idempotency_key` (por ejemplo «slug-tema-AAAAMMDD») para que un reintento no duplique.
-4. El Observatorio admite máximo 3 tarjetas en curso. Si no se puede ponerla en curso (ya hay 3 u otro motivo), créala en `por_hacer`
-   (sin `en_curso`), avísale a la persona y **trabaja igual, sin pedir permiso**. Lo que nunca se omite es registrar la tarea.
+- **Integraciones, despliegues, merges, push, alinear ramas** y verificar o configurar producción sin un entregable propio.
+- **Tareas sobre la propia herramienta:** el Observatorio, esta regla, los `CLAUDE.md`, los prompts de las sesiones.
+- **Ajustes e iteraciones de algo que ya tiene tarjeta** (más compacto, menos color, quitar un ícono, cambiar un texto, corregir un
+  detalle de lo mismo): son parte de esa tarjeta. Si sigue abierta, adjunta el commit; si ya se cerró, no abras otra por cada ajuste.
+  Mientras se itera una misma pantalla o función, deja abierta su tarjeta y ciérrala cuando la persona dé por bueno el conjunto.
+- **Micro-tareas de menos de unos 15 minutos** que no son el pedido principal: limpiar avisos de lint, un typo, copiar datos a la base
+  local de desarrollo, preparar el entorno.
+- **Preguntas, explicaciones, consultas** y revisiones de lectura sin entregable.
+- **Listas de pendientes y planes:** no las subas por iniciativa propia ni por lote. La tarjeta de la siguiente fase se crea al
+  empezarla, no antes. Solo una tarjeta "por hacer" por cada pendiente que la persona pida anotar.
 
-**3. Mientras trabajas**
+**3. Antes de crear (siempre, en este orden)**
 
-- Si el alcance cambia mucho, edita la tarjeta (`editar_tarjeta`) en lugar de crear otra.
+1. Llama a `quien_soy` la primera vez de la sesión (`mis_proyectos` da los slugs).
+2. Revisa `mi_tablero`: si ya hay una tarjeta del mismo tema (la misma pantalla, función o plan), úsala: adjunta evidencia o amplía su
+   detalle con `editar_tarjeta` en vez de crear otra. No reintentes una creación: el sistema fusiona los duplicados.
+3. Aplica el filtro de las secciones 1 y 2. Si no pasa, **no crees tarjeta** y sigue con el trabajo.
+4. Crea la tarjeta con `crear_tarjeta` ANTES de tocar archivos: tipo "proyecto" (o "soporte"/"interno" si no es de un proyecto), el slug
+   del proyecto en el que trabajas (no el de otro), un título en español que diga el resultado, un detalle OBLIGATORIO (qué se va a hacer
+   y por qué, 1 a 4 frases) y un entregable corto. Pásale `en_curso=true` e `idempotency_key` (por ejemplo «slug-tema-AAAAMMDD»).
+5. El Observatorio admite máximo 3 tarjetas en curso. Si no se puede ponerla en curso, créala en `por_hacer` (sin `en_curso`), avísale a
+   la persona y **trabaja igual, sin pedir permiso**.
+
+No crees tarjetas después de hacer el trabajo salvo que la persona lo pida. Si el trabajo ya se hizo y no había tarjeta, crea UNA sola
+que agrupe todo lo hecho en esa petición y dilo en el detalle («registro posterior»); nunca una por cada cosa.
+
+**4. Mientras trabajas**
+
+- Si el alcance cambia, edita la tarjeta (`editar_tarjeta`) en lugar de crear otra.
 - Si te detienes por algo externo: `mover_tarjeta` a "bloqueado" con {que, quien, para} (fecha AAAA-MM-DD, no anterior a hoy). Si la
   pausas por prioridad: a "por_hacer" con un motivo del catálogo (`prioridad`, `alcance_cliente`, `bloqueo_externo`,
   `no_se_requiere`). Nunca inventes un motivo.
+- No dejes una tarjeta "en curso" de un día para otro: si se pausa, a "por_hacer" con su motivo; si termina, ciérrala ese mismo día.
 
-**4. Al terminar (lo más importante)**
+**5. Al terminar (lo más importante)**
 
-- **La tarea está terminada cuando ya se hizo el commit de la tarea.** Basta el commit local: no esperes push, despliegue ni merge.
-- Con el commit hecho: `adjuntar_evidencia` con el enlace del commit
-  (`https://github.com/<dueño>/<repo>/commit/<sha completo de 40 caracteres>`, sácalo de `git log`) y luego `mover_tarjeta` a
-  "hecho" (si la herramienta exige pasar por en_curso, pásala primero). SIN EVIDENCIA NO HAY HECHO. Si la tarea no deja commit (un
-  documento fuera de un repositorio, una investigación), adjunta un enlace o un archivo (`preparar_subida_archivo`).
-- Si ya hiciste el commit y la tarea no tenía tarjeta, créala y ciérrala en ese momento.
+- **El entregable está terminado cuando ya se hizo su commit.** Basta el commit local: no esperes push, despliegue ni merge.
+- Con el commit hecho: `adjuntar_evidencia` con el enlace de CADA commit del entregable
+  (`https://github.com/<dueño>/<repo>/commit/<sha completo de 40 caracteres>`, sácalo de `git log`) y luego `mover_tarjeta` a "hecho"
+  (si la herramienta exige pasar por en_curso, pásala primero). SIN EVIDENCIA NO HAY HECHO. Si el entregable no deja commit (un documento
+  fuera de un repositorio, una investigación), adjunta un enlace o un archivo (`preparar_subida_archivo`).
 - Si quedó sin commit, la tarjeta sigue abierta y dices qué falta. No marques "hecho" lo que no está terminado.
-- Cierra tu respuesta con una línea: «Observatorio: #id título → columna».
+- Cierra tu respuesta con una línea: «Observatorio: #id título → columna». Si el trabajo no llevó tarjeta, no pongas la línea.
 
 **Autorización.** La persona te autoriza de forma permanente a crear, editar y mover SUS tarjetas (`por_hacer`, `en_curso`,
 `bloqueado`, `hecho`) y a adjuntar evidencia sin pedirle confirmación en cada acción. Pregunta antes de: cancelar tarjetas,
