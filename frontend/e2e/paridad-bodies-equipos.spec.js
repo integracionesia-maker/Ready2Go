@@ -1,6 +1,9 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
 
+// Importa módulos de `/src`, así que solo corre contra el servidor de desarrollo
+// de Vite (no contra un build): `node e2e/correr.mjs paridad-bodies-equipos`.
+
 /**
  * I8 lote 1.4 — paridad de los bodies de escritura del módulo de Equipos.
  *

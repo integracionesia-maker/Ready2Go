@@ -3,7 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const AUTH_DIR = path.join(__dirname, "..", ".auth");
+// `correr.mjs` da una carpeta propia a cada corrida: una sesión cacheada contra
+// otra base no sirve.
+const AUTH_DIR = process.env.E2E_AUTH_DIR || path.join(__dirname, "..", ".auth");
 
 // Un solo login por persona, storageState cacheado en e2e/.auth/<usuario>.json
 // y reusado entre tests — el rate limit de login (30/15min por IP, en
@@ -14,7 +16,8 @@ const AUTH_DIR = path.join(__dirname, "..", ".auth");
 // superadmin en su test 2 (no es idempotente) — este helper nunca asume esa
 // contraseña, siempre recibe la contraseña explícita de quien lo llama.
 
-function storagePathDe(usuario) {
+export function rutaDeSesion(usuario) {
+  fs.mkdirSync(AUTH_DIR, { recursive: true });
   return path.join(AUTH_DIR, `${usuario}.json`);
 }
 
@@ -26,8 +29,7 @@ function storagePathDe(usuario) {
  * llamadas, en este archivo o en otro spec.
  */
 export async function contextoDe(browser, { usuario, password, baseURL = "", viewport } = {}) {
-  fs.mkdirSync(AUTH_DIR, { recursive: true });
-  const storagePath = storagePathDe(usuario);
+  const storagePath = rutaDeSesion(usuario);
 
   if (!fs.existsSync(storagePath)) {
     const context = await browser.newContext({ viewport });
@@ -51,6 +53,6 @@ export async function contextoDe(browser, { usuario, password, baseURL = "", vie
 /** Borra la sesión cacheada de `usuario` (para forzar un login fresco tras
  * rotar su contraseña, por ejemplo). */
 export function olvidarSesionDe(usuario) {
-  const p = storagePathDe(usuario);
+  const p = rutaDeSesion(usuario);
   if (fs.existsSync(p)) fs.unlinkSync(p);
 }

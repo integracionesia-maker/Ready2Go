@@ -2,6 +2,7 @@
 import { test, expect, request as apiModule } from "@playwright/test";
 import { contextoDe } from "./helpers/sesiones.mjs";
 import { pngReal } from "./helpers/imagen.mjs";
+import { apiSuperadmin, asegurarEmisora, asegurarEquiposLibres, asegurarMarca } from "./helpers/preparar.mjs";
 
 // I9 (07/09/2026) — los beneficiarios reales de un préstamo de Equipos son
 // los creadores: el rol base `creador` gana `equipos_inventario:ver` +
@@ -50,14 +51,14 @@ test.describe.serial("Creadores como beneficiarios de Equipos (I9, servidor real
 
   let creadorPassword;
 
-  test("bootstrap: superadmin crea un creador real", async ({ request }) => {
-    const login = await request.post("/api/auth/login", {
-      data: { identificador: "superadmin", password: SUPERADMIN_SEED_PASSWORD },
-    });
-    expect(login.ok(), await login.text()).toBeTruthy();
-
-    const { password } = await crearCreadorDefinitivo(request, CREADOR);
+  test("bootstrap: superadmin crea una marca, inventario y un creador real", async () => {
+    const api = await apiSuperadmin();
+    await asegurarMarca(api);
+    await asegurarEmisora(api);
+    await asegurarEquiposLibres(api, 2);
+    const { password } = await crearCreadorDefinitivo(api, CREADOR);
     creadorPassword = password;
+    await api.dispose();
   });
 
   test("1: el menú de Equipos de un creador muestra solo 4 vistas", async ({ browser }) => {

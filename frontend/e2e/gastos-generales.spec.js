@@ -1,5 +1,6 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
+import { crearCreadorPorUI } from "./helpers/preparar.mjs";
 
 // Cubre el flujo de negocio del paquete R12: gastos generales (crear, listar,
 // exportar a PDF, borrado lógico/físico) y borrado lógico/físico de tickets
@@ -28,11 +29,11 @@ const ADMIN = {
   newPassword: "AdminGastosClaveNueva123!",
 };
 
+// La cuenta del creador nace con su alta: la contraseña temporal se conoce ahí.
 const CREADOR = {
   username: `creador.gastos.${RUN_ID}`,
   email: `creador.gastos.${RUN_ID}@test.com`,
-  fullName: `Persona Gastos ${RUN_ID}`,
-  password: "CreadorGastosClave123!",
+  password: "",
   newPassword: "CreadorGastosClaveNueva123!",
 };
 
@@ -102,6 +103,12 @@ async function loginSuperadmin(page) {
   }
 }
 
+/** La tarjeta KPI del Dashboard con ese título (dentro del contenido: el menú
+ * también es una superficie de cristal y repite algunos nombres). */
+function tarjetaKpi(page, titulo) {
+  return page.getByRole("main").locator(".glass, .go-card").filter({ has: page.getByText(titulo, { exact: true }) }).first();
+}
+
 function fileBuffer(label) {
   return Buffer.from(`%PDF-1.4\n% comprobante de prueba E2E ${label}\n`);
 }
@@ -135,12 +142,13 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
 
     await page.goto("/administracion");
     await page.click('button:has-text("Creadores")');
-    await page.click('button:has-text("Nuevo Creador")');
-    modal = page.locator(".fixed.inset-0");
-    await modal.locator('input[type="text"]').fill(CREATOR_NAME);
-    await modal.locator('input[type="number"]').fill("1000");
-    await modal.locator("select").selectOption("mensual");
-    await modal.locator('button:has-text("Crear")').click();
+    CREADOR.password = await crearCreadorPorUI(page, {
+      nombre: CREATOR_NAME,
+      usuario: CREADOR.username,
+      correo: CREADOR.email,
+      monto: 1000,
+      periodo: "mensual",
+    });
     await expect(page.locator("tr", { hasText: CREATOR_NAME })).toBeVisible();
 
     await page.click('button:has-text("Marcas")');
@@ -149,17 +157,6 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
     await modal.locator('input[type="text"]').fill(BRAND_NAME);
     await modal.locator('button:has-text("Crear")').click();
     await expect(page.locator("tr", { hasText: BRAND_NAME })).toBeVisible();
-
-    await page.goto("/administracion-sistema");
-    await page.click('button:has-text("Nuevo Usuario")');
-    modal = page.locator(".fixed.inset-0");
-    await modal.locator('input[type="text"]').nth(0).fill(CREADOR.username);
-    await modal.locator('input[type="text"]').nth(1).fill(CREADOR.fullName);
-    await modal.locator('input[type="email"]').fill(CREADOR.email);
-    await modal.locator("select").nth(1).selectOption({ label: CREATOR_NAME });
-    await modal.locator('input[type="password"]').fill(CREADOR.password);
-    await modal.locator('button:has-text("Crear")').click();
-    await expect(page.getByRole("cell", { name: CREADOR.username, exact: true })).toBeVisible();
 
     await logout(page);
   });
@@ -184,9 +181,10 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
     await page.goto("/gastos-generales");
     await expect(page.getByRole("heading", { name: "Gastos Generales" })).toBeVisible();
 
-    await page.click('button:has-text("Nuevo Gasto General")');
+    await page.getByRole("button", { name: "Nuevo Gasto", exact: true }).click();
     const modal = page.locator(".fixed.inset-0");
-    await expect(modal.getByText("Nuevo Gasto General")).toBeVisible();
+    // El tipo nace en «General», el que se liga a una marca.
+    await expect(modal.getByRole("heading", { name: "Nuevo Gasto" })).toBeVisible();
     // La marca es obligatoria en gastos generales (models.GeneralExpense.brand_id
     // nullable=False + `required` en el select). Sin seleccionarla, la validación
     // nativa del navegador bloquea el submit y el modal nunca responde.
@@ -211,8 +209,10 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
     await page.goto("/dashboard");
     await page.waitForLoadState("networkidle");
 
-    await expect(page.getByText("Gastos Generales por Mes")).toBeVisible();
-    const kpiCard = page.locator(".go-card, [class*='go-card']", { hasText: "Gastos Generales" }).first();
+    // El rango de fábrica es un solo mes: la gráfica por mes cede su lugar a la
+    // de marcas (docs/presupuestos/periodo-unico-dashboard.md).
+    await expect(page.getByText("Gastos Generales por Marca")).toBeVisible();
+    const kpiCard = tarjetaKpi(page, "Gastos Generales");
     await expect(kpiCard).toContainText("$350.00");
   });
 
@@ -340,7 +340,7 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
     await login(page, ADMIN.username, ADMIN.newPassword);
     await page.goto("/gastos-generales");
 
-    await page.click('button:has-text("Nuevo Gasto General")');
+    await page.getByRole("button", { name: "Nuevo Gasto", exact: true }).click();
     let modal = page.locator(".fixed.inset-0");
     await modal.locator("select").selectOption({ label: BRAND_NAME });
     await modal.locator("textarea").fill(EXPENSE_DESC_B);
@@ -370,7 +370,7 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
 
     await page.goto("/dashboard");
     await page.waitForLoadState("networkidle");
-    const summaryCardBefore = page.locator(".go-card", { hasText: "Gastado en el Período" }).first();
+    const summaryCardBefore = tarjetaKpi(page, "Gastado en el Período");
     const textBefore = await summaryCardBefore.innerText();
 
     await page.goto("/transacciones");
@@ -398,7 +398,7 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
 
     await page.goto("/dashboard");
     await page.waitForLoadState("networkidle");
-    const summaryCardAfter = page.locator(".go-card", { hasText: "Gastado en el Período" }).first();
+    const summaryCardAfter = tarjetaKpi(page, "Gastado en el Período");
     await expect(summaryCardAfter).not.toHaveText(textBefore);
 
     await logout(page);

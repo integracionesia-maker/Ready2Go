@@ -1,6 +1,6 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
-import { contextoDe } from "./helpers/sesiones.mjs";
+import { contextoDe, rutaDeSesion } from "./helpers/sesiones.mjs";
 
 // Los cinco códigos feos del contrato de Equipos, probados HOY contra el
 // mock de I3 (VITE_EQUIPOS_MOCK=1) — a diferencia de
@@ -11,8 +11,9 @@ import { contextoDe } from "./helpers/sesiones.mjs";
 // aterrice, este archivo se reescribe para apuntar a la UI real (queda
 // anotado en docs/backlog_interfaz.md).
 //
-// Requiere: `npx vite` corriendo con VITE_EQUIPOS_MOCK=1 (si no, la ruta
-// /equipos/_mock-harness ni siquiera existe — es dev-only).
+// Requiere el servidor de desarrollo con VITE_EQUIPOS_MOCK=1 (la ruta
+// /equipos/_mock-harness es dev-only): `node e2e/correr.mjs equipos-errores`
+// lo levanta así.
 
 const SUPERADMIN_USERNAME = "superadmin";
 const SUPERADMIN_SEED_PASSWORD = process.env.E2E_SUPERADMIN_PASSWORD || "";
@@ -55,7 +56,7 @@ test.describe.serial("Códigos feos del contrato de Equipos, contra el mock (I3)
       await page.click('button:has-text("Actualizar contraseña")');
       await expect(page.getByText("Contraseña actualizada.")).toBeVisible();
     }
-    await context.storageState({ path: "e2e/.auth/superadmin.json" });
+    await context.storageState({ path: rutaDeSesion("superadmin") });
     await context.close();
   });
 
@@ -64,7 +65,6 @@ test.describe.serial("Códigos feos del contrato de Equipos, contra el mock (I3)
       const context = await contextoDe(browser, {
         usuario: "superadmin",
         password: "SuperEquiposErroresE2E123!",
-        baseURL: "http://127.0.0.1:5173",
       });
       const page = await context.newPage();
       await page.goto("/equipos/_mock-harness", { waitUntil: "networkidle" });
