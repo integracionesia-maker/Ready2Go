@@ -32,6 +32,7 @@
 | `MEDIA_INVALIDA` | 422 | Archivo que no pasa validacion por magic bytes |
 | `MEDIA_MUY_GRANDE` | 413 | Excede 3 MB (foto) o 250 KB (firma) |
 | `NO_ENCONTRADO` | 404 | Incluye recursos con borrado logico |
+| `EMISORA_NO_CONFIGURADA` | 409 | No hay razon social emisora activa con RFC, asi que no se puede generar la carta: aplica a `POST /confirmar` y a subir una firma. No se guarda nada. |
 
 **Paginacion:** listados aceptan `?limit=` (default 50, max 200) y `?offset=`. Responden `{items: [...], total: N}`.
 

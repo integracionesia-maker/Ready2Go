@@ -4,6 +4,17 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-03 — Control de Equipos avisa cuando falta la razón social emisora
+
+Solo en local; sin publicar.
+
+### Corregido
+
+- Sin una razón social activa con RFC, confirmar un préstamo respondía error 500. Ahora responde 409 `EMISORA_NO_CONFIGURADA` con un aviso legible y el préstamo sigue en borrador.
+- En el mismo caso, una firma subida quedaba guardada sin que la carta se regenerara, y ya no se podía volver a subir. Ahora se rechaza antes de guardarla.
+
+---
+
 ## 2026-12-03 — GOCreate se instala en el celular y tiene barra inferior
 
 Solo en local; sin publicar. Falta probar la instalación en un teléfono real (necesita HTTPS, es decir, desplegar).

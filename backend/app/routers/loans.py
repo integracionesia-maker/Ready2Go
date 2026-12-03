@@ -32,6 +32,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .. import (
     crud,
+    crud_empresas,
     crud_loans,
     crud_rbac,
     loan_state,
@@ -45,6 +46,7 @@ from .. import (
 from ..correo import avisos
 from ..database import get_db
 from ..errores import (
+    EmisoraFaltante,
     ErrorEquipos,
     EquipoOcupado,
     NoEncontrado,
@@ -99,6 +101,13 @@ def _exigir_estado(prestamo, accion: str, decisiones: list[str] | None = None) -
         return loan_state.estado_destino(prestamo.estado, accion, decisiones)
     except loan_state.TransicionNoPermitida as exc:
         raise TransicionInvalida(exc.detalle) from exc
+
+
+def _exigir_emisora(db: Session) -> None:
+    """Confirmar y firmar generan una version de la responsiva, y sin razon social
+    emisora no hay carta. Se llama antes de mutar o guardar nada."""
+    if crud_empresas.emisora_por_defecto(db) is None:
+        raise EmisoraFaltante()
 
 
 def _ficha(db: Session, prestamo) -> dict:
@@ -513,6 +522,9 @@ async def subir_media(
         )
         if ya_existe:
             raise TransicionInvalida("Esa firma ya fue capturada; no se puede reemplazar.")
+        # Antes de guardar: una firma guardada sin carta nueva ya no se podria
+        # re-subir, y el documento se quedaria sin ella.
+        _exigir_emisora(db)
 
     if loan_item_id is not None:
         item = db.get(LoanItem, loan_item_id)
@@ -629,6 +641,7 @@ def confirmar_prestamo(
     faltas = crud_loans.faltantes_para_confirmar(db, prestamo)
     if faltas:
         raise TransicionInvalida(" ".join(faltas))
+    _exigir_emisora(db)
 
     if prestamo.entregado_por_user_id is None:
         prestamo.entregado_por_user_id = current_user.id
