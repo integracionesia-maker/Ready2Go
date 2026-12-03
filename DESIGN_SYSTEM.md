@@ -53,16 +53,23 @@ Space Grotesk e Inter salen. Fallbacks: `'Blauer Nue', 'Nunito', 'Poppins', sans
 
 Vigente desde el 2026-12-03 (estilo NeoFilms). Los valores viven en `frontend/src/design/tokens.css`; los componentes no escriben colores.
 
-| Pieza | Clase | Relleno (oscuro / claro) |
-|---|---|---|
-| Panel y modal | `.glass` | `--go-elevado` (`#1b1b1f` / `#fff`) al 88% |
-| Cabecera, menu lateral, selector de modulo | `.glass.glass--cromo` | `--go-elevado` al 72%: el fondo se percibe |
-| Barra inferior del celular | `.glass.glass--cromo.go-barra` | `--go-elevado` al 72% |
-| Menu desplegable | `.glass.glass--menu` | solido (anidado en la cabecera no puede desenfocar) |
-| Tarjeta plana | `.go-card` | solida, borde `--go-panel-border`, sombra `--go-panel-shadow`, radio 16px |
+| Pieza | Clase | Relleno (oscuro / claro) | Desenfoque |
+|---|---|---|---|
+| Panel de la pagina (`GlassPanel`, login) | `.glass.glass--liso` | `--glass-bg`: 55% | no |
+| Tarjeta de titulo y panel de contenido | `.go-titulo`, `.go-panel` | `--go-panel-bg` (= `--glass-bg`); borde `--go-panel-border`, radio 20px | no |
+| Tarjeta plana | `.go-card` | fuera del panel, como el panel; dentro, `--go-interior-bg` (nada en oscuro, blanco 40% en claro) y la separa el borde; radio 16px | no |
+| Cabecera, menu lateral, selector de modulo | `.glass.glass--cromo` | `--go-cromo-bg`: 50% | no |
+| Barra inferior del celular | `+ .glass--sobre-contenido` | `--go-sobre-contenido-bg`: 74% / 78% | 14px |
+| Menu lateral abierto en celular | `+ .glass--cajon` (solo menos de 768px) | `--go-sobre-contenido-bg` | 14px |
+| Menu desplegable | `.glass.glass--menu` | `--go-menu-bg`: 86% / 90% | 20px |
+| Dialogos y avisos | `.glass` | `--go-flotante-bg`: 84% / 88% | 20px |
 
-Todas las de cristal: `backdrop-filter: blur(20px) saturate(180%)`, radio 20px, canto interior (`--glass-rim`: blanco 9% en oscuro,
-negro 15% en claro) y sombra externa (profunda en oscuro, corta en claro). Sin `backdrop-filter` disponible quedan solidas.
+El color base es `--go-elevado` (`#1b1b1f` / `#fff`). **El punteado del fondo tiene que verse a traves** de la cabecera, los
+menus y los paneles: lo que solo tiene fondo detras va translucido y **sin** `backdrop-filter`, porque un desenfoque borra puntos
+de 1px. El desenfoque queda para lo que tapa contenido. Radio 20px, canto interior (`--glass-rim`: blanco 12% en oscuro, negro 15%
+en claro) y sombra externa (profunda en oscuro, corta en claro). Sin `backdrop-filter` disponible, lo que desenfoca queda solido.
+
+La plantilla del PDF de Equipos pinta `.go-card` solida: html2canvas no entiende `color-mix()` y la exportacion falla.
 
 - **Sin brillos:** nada de degradados naranja de fondo ni resplandores que sigan al cursor.
 - **Menu lateral** (`.go-nav-lateral`): activa con tinte y aro naranja, texto `--go-acento-texto` (`#ff8a3d` / `#b04300`) y marcador de
@@ -71,17 +78,30 @@ negro 15% en claro) y sombra externa (profunda en oscuro, corta en claro). Sin `
 - **Barra inferior** (`shell/barra/BarraMovil.jsx`, solo menos de 768px): 64px, respeta el area segura; hasta tres secciones por rol,
   accion del modulo en un circulo naranja al centro y «Menu». Queda sobre el cajon y bajo los modales; se esconde al escribir. El
   contenido deja `6rem` de aire abajo.
-- **Al desplazar** aparece `.go-franja`: lo que pasa bajo la cabecera se desvanece en el color de la pagina.
-- **Contraste:** texto secundario `#dcdcd8` en oscuro y `#535353` en claro. Medido sobre pantalla el 2026-12-03 en cabecera, menu,
-  selector y tarjetas: minimo 4.89:1.
+- **Al desplazar** aparece `.go-franja`: repite el fondo punteado y tapa lo que pasa bajo la cabecera, desvaneciendo el borde.
+- **Contraste:** texto secundario `#dcdcd8` en oscuro y `#535353` en claro. `node e2e/correr.mjs pantallas` mide Inicio y Dashboard
+  en oscuro (minimo 4.5:1 el 2026-12-03). En claro, las etiquetas naranjas y los colores de estado no llegan a 4.5:1 sobre blanco;
+  es de la paleta, no de la transparencia.
 
 Refraccion real (borde que dobla la luz): filtro SVG `feImage` + `feDisplacementMap` + `feSpecularLighting` aplicado como `backdrop-filter: url(#glass)`.
+
+## Marco de pagina (obligatorio en toda pantalla con sesion)
+
+Cada pantalla son **dos paneles hermanos**: la tarjeta de titulo y, debajo, un panel con **todo** el contenido
+(`frontend/src/shell/pagina/`). Un solo hueco, `--go-hueco` (8px; 12px desde 640px), separa cabecera, menu, titulo, panel y bordes
+de la ventana. Ninguna pantalla arma su titulo ni sus margenes a mano.
+
+- El titulo, la descripcion y el icono por defecto salen de la ruta (`secciones.js`); una pantalla nueva agrega ahi su entrada.
+- Lo propio de la pantalla (cifras, acciones, pestanas, estados) se pasa con `<CabeceraDePagina />`, escrito junto al contenido.
+- El contenido usa `.go-pagina` (separacion vertical de 20px). Filtros y tablas van directo en el panel, sin tarjeta que los
+  envuelva; las tarjetas quedan para cifras, graficas y bloques con tema propio.
+- Titulo en minusculas normales (no en mayusculas), 24px en celular y 28px desde 640px.
 
 ## Reglas duras (violarlas = rechazo en review)
 
 1. **SVG como `backdrop-filter` solo funciona en Chromium.** Safari y Firefox lo ignoran. La refraccion SVG va **solo** en el shell (nav + hero), detras de `@supports`. Todo lo demas usa la receta CSS de arriba, que si es cross-browser.
 2. **Prohibido cristal en filas de tabla, listas largas y contenedores con scroll.** Cada instancia reserva GPU y compositing. Maximo **3-4 superficies de cristal simultaneas** en pantalla.
-3. **Todo texto sobre cristal lleva velo solido detras.** Contraste minimo 4.5:1 **medido**, no estimado. El cristal es el enemigo natural de la legibilidad.
+3. **Todo texto sobre cristal que tapa contenido lleva relleno denso (74% o mas) y desenfoque.** En los paneles translucidos el unico fondo es el punteado. Contraste minimo 4.5:1 **medido**, no estimado.
 4. **Naranja `#FB670B` es el unico acento.** Nada de segundos acentos decorativos.
 5. **Animacion respeta `prefers-reduced-motion: reduce`** — sin movimiento, solo opacidad.
 6. **Cero emojis** en UI, textos, reportes y PDF (regla del pool).

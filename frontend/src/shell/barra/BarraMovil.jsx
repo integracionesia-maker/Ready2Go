@@ -73,7 +73,7 @@ export default function BarraMovil({ modulo, menuAbierto, onMenu, onCerrarMenu, 
   const claseAccion = "flex h-12 w-12 flex-shrink-0 items-center justify-center self-center rounded-full text-white";
 
   return (
-    <nav aria-label="Barra inferior" className={`glass glass--cromo go-barra md:hidden ${escribiendo ? "!hidden" : ""}`}>
+    <nav aria-label="Barra inferior" className={`glass glass--cromo glass--sobre-contenido go-barra md:hidden ${escribiendo ? "!hidden" : ""}`}>
       {antes.map(seccion)}
 
       {accion &&

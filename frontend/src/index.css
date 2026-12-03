@@ -159,12 +159,72 @@
     box-shadow: inset 0 0 0 1px var(--go-activo-aro);
   }
 
+  /* ── Marco de página ─────────────────────────────────────────────────
+     Un solo hueco separa cabecera, menú, tarjeta de título y panel de
+     contenido; `Header` y los menús laterales usan la misma medida (8px, 12px
+     desde `sm`). */
+  .go-main {
+    @apply flex min-h-screen flex-col transition-all duration-300;
+    gap: var(--go-hueco);
+    padding: calc(3.5rem + 2 * var(--go-hueco)) var(--go-hueco) calc(5rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 768px) {
+    .go-main {
+      padding-bottom: var(--go-hueco);
+      padding-left: calc(15rem + 2 * var(--go-hueco));
+    }
+    .go-main.es-contraido {
+      padding-left: calc(4rem + 2 * var(--go-hueco));
+    }
+  }
+  .go-titulo,
+  .go-panel {
+    @apply min-w-0 p-4 sm:p-5 lg:p-6;
+    background: var(--go-panel-bg);
+    border: 1px solid var(--go-panel-border);
+    border-radius: var(--glass-radius);
+    box-shadow: var(--go-panel-shadow);
+  }
+  .go-titulo {
+    @apply flex items-center;
+    min-height: 7.5rem;
+  }
+  .go-titulo-texto {
+    @apply min-w-0 max-w-full break-words font-display text-2xl font-bold leading-9 tracking-tight sm:text-[1.75rem];
+    color: var(--go-text-primary);
+  }
+  .go-panel {
+    @apply flex-1;
+  }
+  /* Dentro del panel las tarjetas se separan por su canto, sin sumar relleno:
+     así el punteado se sigue viendo y el texto conserva su contraste. */
+  .go-panel .go-card,
+  .go-panel .glass.glass--liso {
+    background: var(--go-interior-bg);
+  }
+  .go-pagina {
+    @apply flex flex-col gap-5;
+  }
+
   /* ── Franja bajo la cabecera ──────────────────────────────────────────
      Aparece al desplazar: lo que pasa por debajo de la cabecera translúcida
      se desvanece en el color de la página en vez de verse encimado. */
+  /* La plantilla del PDF de Equipos se captura con html2canvas, que no entiende
+     `color-mix()`: ahí las tarjetas van sólidas (es papel, no cristal). */
+  #equipos-pdf-report-root .go-card {
+    background: var(--go-elevado);
+  }
+
   .go-franja {
     @apply pointer-events-none fixed inset-x-0 top-0 z-30 h-20 opacity-0 transition-opacity duration-200;
-    background: linear-gradient(to bottom, var(--go-bg) calc(100% - 0.75rem), transparent);
+    /* Repite el fondo de la página, anclado igual que en `body`: tapa lo que
+       pasa por debajo sin borrar el punteado que se ve a través de la cabecera. */
+    background-color: var(--go-bg);
+    background-image: var(--go-noise), radial-gradient(circle, var(--go-dot-color) 1px, transparent 1px);
+    background-size: 200px 200px, 20px 20px;
+    background-attachment: fixed, fixed;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 0.75rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 0.75rem), transparent);
   }
   .go-franja.es-visible {
     @apply opacity-100;

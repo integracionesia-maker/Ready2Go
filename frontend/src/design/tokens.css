@@ -45,25 +45,32 @@
   --go-overlay: rgba(0, 0, 0, 0.6);
 
   /* ── Cristal (liquid glass) — receta única, DESIGN_SYSTEM.md §Receta ─────
-     Estilo NeoFilms (2026-12-03): sin brillos de color. Los paneles suben un
-     escalón sobre el fondo (88%, texto legible) y se separan por su canto. */
+     Estilo NeoFilms (2026-12-03): sin brillos de color. Los paneles dejan ver
+     el punteado del fondo y se separan por su canto.
+     --glass-bg      paneles y tarjetas sobre el fondo, sin desenfoque (un
+                     desenfoque borra los puntos)
+     --go-flotante-bg  diálogos y avisos, sobre contenido: desenfocados */
   --go-elevado: #1b1b1f;
-  --glass-bg: color-mix(in srgb, var(--go-elevado) 88%, transparent);
+  --glass-bg: color-mix(in srgb, var(--go-elevado) 55%, transparent);
+  --go-flotante-bg: color-mix(in srgb, var(--go-elevado) 84%, transparent);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   --glass-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.50);
   --glass-radius: 20px;
   --veil-bg: var(--go-dark-900);
 
-  /* Cromo (cabecera, menú lateral, selector de módulo y barra inferior): más
-     translúcido que un panel, para que el fondo se perciba. Los menús que se
-     despliegan van sólidos: anidados en la cabecera no pueden desenfocar. */
-  --go-cromo-bg: color-mix(in srgb, var(--go-elevado) 72%, transparent);
-  --go-menu-bg: var(--go-elevado);
+  /* Cromo: la cabecera y el menú lateral solo tienen fondo detrás, así que van
+     sin desenfoque; la barra inferior y el cajón del celular tapan contenido y
+     lo desenfocan. Los menús desplegables, casi opacos y desenfocados. */
+  --go-cromo-bg: color-mix(in srgb, var(--go-elevado) 50%, transparent);
+  --go-sobre-contenido-bg: color-mix(in srgb, var(--go-elevado) 74%, transparent);
+  --go-menu-bg: color-mix(in srgb, var(--go-elevado) 86%, transparent);
 
   /* Tarjetas planas (.go-card) */
-  --go-panel-bg: var(--go-elevado);
-  --go-panel-border: rgba(255, 255, 255, 0.11);
+  --go-panel-bg: var(--glass-bg);
+  --go-interior-bg: transparent;
+  --go-panel-border: rgba(255, 255, 255, 0.13);
+  --go-hueco: 0.5rem;
   --go-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 30px -18px rgba(0, 0, 0, 0.75);
 
   /* Sección activa en menús y velo neutro al pasar por encima */
@@ -86,7 +93,7 @@
      Ruido SVG (feTurbulence fractal) + retícula de puntos. Apenas perceptible
      pero rompe el fondo unicolor y prepara la base para cristal líquido. */
   --go-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.38  0 0 0 0 0.38  0 0 0 0 0.38  0.15 0 0 0 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-  --go-dot-color: rgba(255, 255, 255, 0.10);
+  --go-dot-color: rgba(255, 255, 255, 0.18);
 }
 
 /* Sin ":root" a propósito: además del tema global en <html>, R8 (reporte PDF)
@@ -111,13 +118,16 @@
   /* Cristal y paneles en claro: el canto es OSCURO (uno blanco no se ve sobre
      blanco), sin brillo superior y con sombra mínima. */
   --go-elevado: #ffffff;
-  --glass-bg: color-mix(in srgb, var(--go-elevado) 88%, transparent);
+  --glass-bg: color-mix(in srgb, var(--go-elevado) 55%, transparent);
+  --go-flotante-bg: color-mix(in srgb, var(--go-elevado) 88%, transparent);
   --glass-highlight: inset 0 0 0 0 transparent;
   --glass-rim: inset 0 0 0 1px rgba(38, 38, 38, 0.15);
   --glass-shadow: 0 10px 30px -14px rgba(38, 38, 38, 0.22), 0 1px 3px rgba(38, 38, 38, 0.07);
-  --go-cromo-bg: color-mix(in srgb, var(--go-elevado) 72%, transparent);
-  --go-menu-bg: var(--go-elevado);
-  --go-panel-bg: var(--go-elevado);
+  --go-cromo-bg: color-mix(in srgb, var(--go-elevado) 50%, transparent);
+  --go-sobre-contenido-bg: color-mix(in srgb, var(--go-elevado) 78%, transparent);
+  --go-menu-bg: color-mix(in srgb, var(--go-elevado) 90%, transparent);
+  --go-panel-bg: var(--glass-bg);
+  --go-interior-bg: rgba(255, 255, 255, 0.4);
   --go-panel-border: rgba(38, 38, 38, 0.16);
   --go-panel-shadow: 0 1px 3px rgba(38, 38, 38, 0.08);
   --go-acento-texto: #b04300;
@@ -131,5 +141,12 @@
   /* Textura: en tema claro el ruido es más oscuro y tiene más presencia
      para que la retícula de puntos se note contra el fondo blanco. */
   --go-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.25  0 0 0 0 0.25  0 0 0 0 0.25  0.15 0 0 0 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-  --go-dot-color: rgba(0, 0, 0, 0.10);
+  --go-dot-color: rgba(0, 0, 0, 0.16);
+}
+
+/* Separación única del marco de página; coincide con `top-2 sm:top-3` de la cabecera. */
+@media (min-width: 640px) {
+  :root {
+    --go-hueco: 0.75rem;
+  }
 }

@@ -5,9 +5,10 @@ import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 import MediaViewerModal from "./MediaViewerModal";
 import Modal from "./Modal";
-import { GlassPanel, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
 
 import { formatMXN } from "@/design";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 function formatDate(iso) {
   if (!iso) return "—";
@@ -162,13 +163,8 @@ export default function ValidationQueue({ onChange }) {
     approveTarget && approveTarget.cycle_amount != null && approveTarget.amount > approveTarget.cycle_amount - approveTarget.cycle_spent;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
-          Validación de Tickets
-        </h2>
-        <span className="go-eyebrow">{tickets.length} pendientes</span>
-      </div>
+    <div className="go-pagina">
+      <CabeceraDePagina subtitulo={loading ? undefined : `${tickets.length} pendientes de validar`} />
 
       {errorBanner}
 
@@ -184,7 +180,7 @@ export default function ValidationQueue({ onChange }) {
           <p>No hay tickets pendientes de validación.</p>
         </div>
       ) : (
-        <GlassPanel className="p-4 sm:p-6">
+        <div className="min-w-0">
         <div className="go-table-scroll-wrapper">
         <div className="overflow-x-auto go-table-scroll rounded-go-lg border" style={{ borderColor: "var(--go-border)" }}>
           <table className="go-table">
@@ -251,7 +247,7 @@ export default function ValidationQueue({ onChange }) {
           </table>
         </div>
         </div>
-        </GlassPanel>
+        </div>
       )}
 
       {viewerTicket && <MediaViewerModal ticket={viewerTicket} onClose={() => setViewerTicket(null)} />}

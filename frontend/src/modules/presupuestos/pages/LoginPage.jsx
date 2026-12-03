@@ -113,7 +113,7 @@ export default function LoginPage() {
 
         {/* Única superficie de cristal de /login — pantalla sola, sin
             competir con el presupuesto de 3-4 del shell. */}
-        <form onSubmit={handleSubmit} className="glass relative">
+        <form onSubmit={handleSubmit} className="glass glass--liso relative">
         <div className="veil space-y-4 p-6">
           <div>
             <label className="go-eyebrow mb-1.5 block">Usuario o correo</label>

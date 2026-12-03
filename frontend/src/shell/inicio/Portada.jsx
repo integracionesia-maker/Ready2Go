@@ -1,11 +1,12 @@
 /**
  * Piezas comunes de las portadas de Presupuestos y Equipos: saludo, acciones
- * principales y pendientes. Superficies planas (`go-card`): el cristal queda
- * para la cabecera y el menú.
+ * principales y pendientes. El saludo y las acciones van en la tarjeta de
+ * título; los pendientes, en el panel de contenido.
  */
 import { Link } from "react-router-dom";
 import { SkeletonShimmer } from "@/design";
 import { primerNombre, saludoDe } from "./logica";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 // El tono va en el borde y el fondo; el número usa siempre el color de texto
 // (ámbar sobre claro no alcanza contraste).
@@ -15,26 +16,17 @@ const TONOS = {
   neutro: { borde: "var(--go-border)", fondo: "var(--go-surface-sunken)" },
 };
 
-export function Saludo({ nombre, subtitulo }) {
+export function Saludo({ nombre, subtitulo, acciones }) {
   const ahora = new Date();
   const primero = primerNombre(nombre);
   const fecha = ahora.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
   return (
-    <header>
-      <p className="go-eyebrow mb-1">{fecha}</p>
-      <h1
-        className="break-words font-display text-2xl font-bold uppercase tracking-[0.04em] sm:text-3xl"
-        style={{ color: "var(--go-text-primary)" }}
-      >
-        {saludoDe(ahora.getHours())}
-        {primero ? `, ${primero}` : ""}
-      </h1>
-      {subtitulo && (
-        <p className="mt-1 font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-          {subtitulo}
-        </p>
-      )}
-    </header>
+    <CabeceraDePagina
+      sobretitulo={fecha}
+      titulo={`${saludoDe(ahora.getHours())}${primero ? `, ${primero}` : ""}`}
+      subtitulo={subtitulo}
+      acciones={acciones}
+    />
   );
 }
 
@@ -42,7 +34,7 @@ export function Saludo({ nombre, subtitulo }) {
 export function Acciones({ acciones, onTicket }) {
   if (acciones.length === 0) return null;
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap" data-testid="inicio-acciones">
+    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end" data-testid="inicio-acciones">
       {acciones.map((a, i) => {
         const clase = `${i === 0 ? "btn-go" : "btn-go-ghost"} w-full justify-center sm:w-auto`;
         const contenido = (

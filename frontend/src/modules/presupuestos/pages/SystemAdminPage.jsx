@@ -6,6 +6,7 @@ import UserManagement from "../components/UserManagement";
 import RoleManagement from "../components/RoleManagement";
 import UserRoleAssignment from "../components/UserRoleAssignment";
 import CorreoSettings from "../components/CorreoSettings";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const TABS = [
   { key: "usuarios", label: "Usuarios" },
@@ -64,34 +65,33 @@ export default function SystemAdminPage({ creators, onCreatorsChange }) {
   }, []);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-lg font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
-          Administración del Sistema
-        </h1>
-        <nav
-          aria-label="Secciones de Administración del Sistema"
-          className="flex flex-wrap items-center gap-1 rounded-go p-1"
-          style={{ background: "var(--go-surface)" }}
-        >
-          {tabs.map((t) => {
-            const isActive = tab === t.key;
-            return (
-              <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
-                className="rounded-go px-3 sm:px-4 py-1.5 font-display text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200"
-                style={{
-                  background: isActive ? "var(--go-surface-sunken)" : "transparent",
-                  color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)",
-                }}
-              >
-                {t.label}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+    <div className="go-pagina">
+      <CabeceraDePagina
+        acciones={
+          <nav
+            aria-label="Secciones de Administración del Sistema"
+            className="flex flex-wrap items-center gap-1 rounded-go p-1"
+            style={{ background: "var(--go-surface)" }}
+          >
+            {tabs.map((t) => {
+              const isActive = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  onClick={() => setTab(t.key)}
+                  className="rounded-go px-3 sm:px-4 py-1.5 font-display text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200"
+                  style={{
+                    background: isActive ? "var(--go-surface-sunken)" : "transparent",
+                    color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)",
+                  }}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </nav>
+        }
+      />
 
       {tab === "usuarios" && (
         <UserManagement creators={creators} onCreatorsChange={onCreatorsChange} />

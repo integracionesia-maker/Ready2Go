@@ -4,6 +4,35 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-03 — Cada pantalla tiene su tarjeta de título y todo el contenido va en un panel
+
+Solo en local; sin publicar.
+
+### Actualizado
+
+- Todas las pantallas con sesión, de Presupuestos y de Equipos, se arman igual: una tarjeta de título (nombre, descripción o cifras, acciones e ícono de la sección) y debajo un panel con el contenido.
+- La separación entre cabecera, menú, tarjeta de título, panel y bordes es la misma: 12 px (8 px en celular).
+- Las acciones y pestañas de cada pantalla pasaron a la tarjeta de título; los filtros y las tablas van directo en el panel, sin tarjetas que los envuelvan.
+- Los títulos ya no van en mayúsculas.
+
+---
+
+## 2026-12-03 — El fondo punteado se ve a través de la cabecera, los menús y los paneles
+
+Solo en local; sin publicar.
+
+### Actualizado
+
+- Cabecera, menú lateral, selector de módulo, tarjetas y paneles son translúcidos y sin desenfoque, como en NeoFilms. El punteado del fondo es un poco más marcado.
+- La barra inferior y el menú abierto del celular, los menús desplegables, los diálogos y los avisos siguen desenfocando lo que tapan.
+- Al desplazar, la franja bajo la cabecera conserva el punteado.
+
+### Corregido
+
+- El texto rojo de comparación del Dashboard ya llega a 4.5:1 de contraste en tema oscuro.
+
+---
+
 ## 2026-12-03 — Control de Equipos avisa cuando falta la razón social emisora
 
 Solo en local; sin publicar.

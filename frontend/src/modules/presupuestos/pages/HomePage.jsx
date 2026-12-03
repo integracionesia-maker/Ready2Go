@@ -178,9 +178,12 @@ export default function HomePage({
   const sinModulos = acciones.length === 0 && tarjetas.length === 0;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <Saludo nombre={user?.full_name} subtitulo={sinModulos ? null : "Control de Presupuestos"} />
-      <Acciones acciones={acciones} onTicket={onNewTicket} />
+    <div className="go-pagina">
+      <Saludo
+        nombre={user?.full_name}
+        subtitulo={sinModulos ? null : "Control de Presupuestos"}
+        acciones={acciones.length > 0 ? <Acciones acciones={acciones} onTicket={onNewTicket} /> : null}
+      />
       {sinModulos ? (
         <p className="go-card font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
           Tu cuenta todavía no tiene módulos asignados. Pide acceso a un administrador.

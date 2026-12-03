@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { EmptyState, GlassPanel, SkeletonShimmer, useToast, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { EmptyState, SkeletonShimmer, useToast, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
 import { esCodigo, ApiError } from "@/api";
 import { fetchLoans, fetchLoansExport } from "../api";
 import { usePermisos } from "../permisos/usePermisos";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const ESTADO_LABEL = {
   borrador: "Borrador",
@@ -160,28 +161,28 @@ export default function HistorialPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-lg font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
-          Historial <span style={{ color: "var(--go-orange)" }}>({resultado.total})</span>
-        </h1>
-        {puede("equipos_prestamos", "exportar") && (
-          <button type="button" onClick={handleExportar} disabled={exportando} className="btn-go flex items-center gap-1.5">
-            {exportando ? (
-              "Exportando..."
-            ) : (
-              <>
-                <svg className="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-                </svg>
-                Exportar CSV
-              </>
-            )}
-          </button>
-        )}
-      </div>
+    <div className="go-pagina">
+      <CabeceraDePagina
+        subtitulo={`${resultado.total} préstamos registrados`}
+        acciones={
+          puede("equipos_prestamos", "exportar") ? (
+            <button type="button" onClick={handleExportar} disabled={exportando} className="btn-go flex items-center gap-1.5">
+              {exportando ? (
+                "Exportando..."
+              ) : (
+                <>
+                  <svg className="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+                  </svg>
+                  Exportar CSV
+                </>
+              )}
+            </button>
+          ) : null
+        }
+      />
 
-      <GlassPanel className="flex flex-wrap items-end gap-3 p-4 sm:p-5">
+      <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[200px] flex-1">
           <label className="go-eyebrow mb-1.5 block">Buscar</label>
           <input
@@ -211,12 +212,12 @@ export default function HistorialPage() {
           <label className="go-eyebrow mb-1.5 block">Hasta</label>
           <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} className="go-input" />
         </div>
-      </GlassPanel>
+      </div>
 
       {resultado.items.length === 0 ? (
         <EmptyState title="Sin resultados" message="Ningún préstamo coincide con estos filtros." />
       ) : (
-        <GlassPanel className="p-4 sm:p-6">
+        <div className="min-w-0">
         <div className="go-table-scroll-wrapper">
           <div className="overflow-x-auto rounded-go-lg border go-table-scroll" style={{ borderColor: "var(--go-border)" }}>
             <table className="go-table w-full">
@@ -266,7 +267,7 @@ export default function HistorialPage() {
             </table>
           </div>
         </div>
-        </GlassPanel>
+        </div>
       )}
 
       {resultado.items.length > 0 && (

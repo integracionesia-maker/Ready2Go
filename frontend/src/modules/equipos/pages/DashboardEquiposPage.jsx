@@ -8,6 +8,7 @@ import LoansByMonthChart from "../components/charts/LoansByMonthChart";
 import TopEquipmentChart from "../components/charts/TopEquipmentChart";
 import EquiposDashboardPdfTemplate from "../components/PdfReport/EquiposDashboardPdfTemplate";
 import { generateEquiposDashboardPdf } from "../components/PdfReport/generateEquiposDashboardPdf";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const COLOR_POR_ESTADO = {
   prestado: "#FB670B",
@@ -282,29 +283,28 @@ export default function DashboardEquiposPage() {
   };
 
   return (
-    <div className="space-y-8">
-      <h1 className="font-display text-lg font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
-        Dashboard
-      </h1>
+    <div className="go-pagina">
+      <CabeceraDePagina
+        acciones={
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={loadingLoans || pdfState !== "idle"}
+            className="btn-go-ghost shrink-0"
+          >
+            {pdfState === "idle" && "Descargar PDF"}
+            {pdfState === "rendering" && "Preparando reporte…"}
+            {pdfState === "generating" && "Generando PDF…"}
+          </button>
+        }
+      />
 
-      {/* ── Filtro de fechas + exportación (patrón: Dashboard.jsx) ───────── */}
-      <GlassPanel as="div" className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-6">
-        <DateRangeFilter
-          startDate={dateRange.start}
-          endDate={dateRange.end}
-          onChange={(start, end) => setDateRange({ start, end })}
-        />
-        <button
-          type="button"
-          onClick={handleDownloadPdf}
-          disabled={loadingLoans || pdfState !== "idle"}
-          className="btn-go-ghost shrink-0"
-        >
-          {pdfState === "idle" && "Descargar PDF"}
-          {pdfState === "rendering" && "Preparando reporte…"}
-          {pdfState === "generating" && "Generando PDF…"}
-        </button>
-      </GlassPanel>
+      {/* ── Filtro de fechas (patrón: Dashboard.jsx) ─────────────────── */}
+      <DateRangeFilter
+        startDate={dateRange.start}
+        endDate={dateRange.end}
+        onChange={(start, end) => setDateRange({ start, end })}
+      />
 
       {pdfError && (
         <div

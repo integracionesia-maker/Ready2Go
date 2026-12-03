@@ -27,6 +27,7 @@ import {
 import { formatearComparacion } from "../utils/periodoUnico";
 
 import { formatMXN } from "@/design";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 // Mismos 4 acentos que tenía KpiCard, ahora como color sólido (coincide con
 // GO_CHART_COLORS de apexTheme.js) para el borde de KpiTile.
@@ -243,24 +244,27 @@ export default function Dashboard({ kpi, dateRange, onDateRangeChange }) {
   };
 
   return (
-    <div className="space-y-8">
-      {/* ── Date filter + descarga de reporte ────────────────────────── */}
-      <GlassPanel as="div" className="flex flex-wrap items-end justify-between gap-4 p-4 sm:p-6">
-        <DateRangeFilter
-          startDate={dateRange.start}
-          endDate={dateRange.end}
-          onChange={onDateRangeChange}
-        />
-        <button
-          type="button"
-          onClick={handleDownloadPdf}
-          disabled={loading || pdfState !== "idle"}
-          className="btn-go-ghost shrink-0"
-        >
-          {pdfState === "idle" && "Descargar reporte"}
-          {pdfState === "generating" && "Generando reporte…"}
-        </button>
-      </GlassPanel>
+    <div className="go-pagina">
+      <CabeceraDePagina
+        acciones={
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={loading || pdfState !== "idle"}
+            className="btn-go-ghost shrink-0"
+          >
+            {pdfState === "idle" && "Descargar reporte"}
+            {pdfState === "generating" && "Generando reporte…"}
+          </button>
+        }
+      />
+
+      {/* ── Filtro de fechas ─────────────────────────────────────────── */}
+      <DateRangeFilter
+        startDate={dateRange.start}
+        endDate={dateRange.end}
+        onChange={onDateRangeChange}
+      />
 
       {/* ── Error ─────────────────────────────────────────────────────── */}
       {error && (

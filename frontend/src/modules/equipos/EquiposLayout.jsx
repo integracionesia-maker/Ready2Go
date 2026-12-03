@@ -3,6 +3,7 @@ import { Outlet, Navigate } from "react-router-dom";
 import Header from "@/modules/presupuestos/components/Header";
 import EquiposSidebar from "./components/EquiposSidebar";
 import BarraMovil from "@/shell/barra/BarraMovil";
+import MarcoDePagina from "@/shell/pagina/MarcoDePagina";
 import { useAuth } from "@/context/AuthContext";
 import { usePermisos } from "./permisos/usePermisos";
 import { fetchLoans } from "./api";
@@ -79,15 +80,9 @@ export default function EquiposLayout() {
         pendingCount={pendingCount}
       />
 
-      <main
-        className={`min-h-screen pt-20 transition-all duration-300 ${
-          sidebarCollapsed ? "md:ml-16" : "md:ml-60"
-        }`}
-      >
-        <div className="mx-auto w-full max-w-7xl px-4 py-8 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-8 lg:px-8">
-          <Outlet />
-        </div>
-      </main>
+      <MarcoDePagina contraido={sidebarCollapsed}>
+        <Outlet />
+      </MarcoDePagina>
 
       <BarraMovil
         modulo="equipos"

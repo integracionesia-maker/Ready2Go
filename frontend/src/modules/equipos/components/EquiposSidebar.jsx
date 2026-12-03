@@ -36,7 +36,7 @@ export default function EquiposSidebar({ collapsed, onToggle, mobileOpen, onClos
       )}
 
       <aside
-        className={`glass glass--cromo fixed left-2 md:left-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-3 top-[72px] md:top-[76px] z-40 flex md:h-[calc(100%-88px)] w-60 flex-col transition-all duration-300 ${
+        className={`glass glass--cromo glass--cajon fixed left-2 sm:left-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-3 top-[72px] sm:top-20 z-40 flex w-60 flex-col transition-all duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-[calc(100%+0.5rem)]"
         } md:translate-x-0 ${collapsed ? "md:w-16" : "md:w-60"}`}
       >

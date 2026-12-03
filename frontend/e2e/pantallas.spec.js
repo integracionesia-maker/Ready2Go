@@ -127,7 +127,7 @@ test.describe.serial("Verificador de pantallas (B-I05)", () => {
           const fondo = (el) => getComputedStyle(el).backgroundColor;
           const pagina = [fondo(document.documentElement), fondo(document.body)].filter((c) => alfa(c) > 0);
           const salida = [];
-          for (const cristal of document.querySelectorAll(".glass")) {
+          for (const cristal of document.querySelectorAll(".glass, .go-titulo, .go-panel")) {
             if (!cristal.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
             for (const nodo of [cristal, ...cristal.querySelectorAll("*")]) {
               const texto = Array.from(nodo.childNodes)

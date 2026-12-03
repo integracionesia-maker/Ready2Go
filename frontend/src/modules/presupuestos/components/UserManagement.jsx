@@ -13,7 +13,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import Modal from "./Modal";
 import PasswordTemporal from "./PasswordTemporal";
-import { GlassPanel, RowActions, ICONS, useToast, SortableHeaderCell, useSortable } from "@/design";
+import { RowActions, ICONS, useToast, SortableHeaderCell, useSortable } from "@/design";
 
 const ROLE_LABELS = {
   superadmin: "Superadministrador",
@@ -467,7 +467,7 @@ export default function UserManagement({ creators, onCreatorsChange }) {
 
   return (
     <>
-    <GlassPanel className="space-y-4 p-4 sm:p-6">
+    <div className="min-w-0 space-y-4">
       <div className="flex items-center justify-between">
         <span className="go-eyebrow">{total} usuarios</span>
         <button onClick={openCreateForm} className="btn-go">
@@ -878,7 +878,7 @@ export default function UserManagement({ creators, onCreatorsChange }) {
       </div>
       )}
 
-    </GlassPanel>
+    </div>
 
     {formOpen && (
       <Modal title={editingUser ? "Editar Usuario" : "Crear Usuario"} onClose={closeForm} submitting={submitting}>

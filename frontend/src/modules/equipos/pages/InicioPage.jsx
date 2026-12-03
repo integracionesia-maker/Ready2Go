@@ -33,9 +33,12 @@ export default function InicioPage() {
     : [];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      <Saludo nombre={user?.full_name} subtitulo="Control de Equipos" />
-      <Acciones acciones={acciones} />
+    <div className="go-pagina">
+      <Saludo
+        nombre={user?.full_name}
+        subtitulo="Control de Equipos"
+        acciones={acciones.length > 0 ? <Acciones acciones={acciones} /> : null}
+      />
       <Pendientes
         items={items}
         cargando={equipos.cargando}
