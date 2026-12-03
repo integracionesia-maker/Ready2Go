@@ -4,6 +4,25 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-03 — Correo por Resend con diseño propio
+
+### Agregado
+
+- Envío por la API de Resend con bandeja de salida, reintentos sin duplicar y modos simulado / prueba / producción.
+- Pestaña **Correo** en Administración del Sistema (solo superadmin): API key cifrada, remitente, modo, avisos, correo de prueba y bandeja.
+- Plantillas con diseño propio y avisos nuevos: préstamo autorizado, devolución registrada, préstamo vencido, ticket por validar, ticket resuelto, cuenta creada y contraseña restablecida.
+- Dependencia `cryptography`. Detalle: `docs/correo/correo-resend.md`.
+
+### Eliminado
+
+- Envío por SMTP (`mailer.py`, `notificaciones.py`, `plantillas_correo.py`, `/api/notifications`). La tabla `notification_log` queda como historial.
+
+### Pendiente en cada entorno
+
+- Capturar la API key y el remitente en la pestaña y activar el modo. **Pendiente en producción.**
+
+---
+
 ## 2026-10-19 — Paquete `ADMIN_USUARIOS`: administrar cuentas sin ser superadmin
 
 ### Agregado

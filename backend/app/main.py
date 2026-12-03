@@ -11,14 +11,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-from . import audit_queue
+from . import audit_queue, models_correo  # noqa: F401  (registra sus tablas)
+from .correo import ejecutor as correo_ejecutor
 from .database import engine, Base
 from .errores import registrar_manejadores
 from .middleware_audit import AuditMiddleware
 from .security import registrar_manejador_cuenta_bloqueada
 from .routers import auth, creators, brands, tickets, dashboard, users, general_expenses
 from .routers import roles, user_roles, empresas, equipos_dashboard, equipment
-from .routers import loans, approvals, media, responsivas, notifications
+from .routers import loans, approvals, media, responsivas, correo
 from .routers import audit_logs
 from .routers import rubros, operational_expenses, firma_guardada
 
@@ -41,9 +42,11 @@ QA_MODE = os.getenv("QA_MODE", "").strip().lower() in ("1", "true", "yes", "si",
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Arranca y detiene el consumidor de la cola de auditoria."""
+    """Arranca y detiene la cola de auditoria y el envio de correo."""
     tarea = audit_queue.iniciar_consumidor()
+    envios = correo_ejecutor.iniciar()
     yield
+    await correo_ejecutor.detener(envios)
     await audit_queue.detener_consumidor(tarea)
 
 
@@ -106,9 +109,8 @@ app.include_router(loans.router)
 app.include_router(approvals.router)
 app.include_router(responsivas.router)
 app.include_router(media.router)
-# Diagnostico de correo. Fuera del contrato v1: lo pide la asignacion (S6) y va
-# protegido con `usuarios:gestionar`, que hoy solo tiene el superadmin.
-app.include_router(notifications.router)
+# Configuracion y bandeja del correo: solo superadmin (`usuarios:gestionar`).
+app.include_router(correo.router)
 app.include_router(audit_logs.router)
 # Gastos Operativos (modulo aislado de marketing)
 app.include_router(rubros.router)

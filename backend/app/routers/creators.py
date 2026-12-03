@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import crud, models, schemas, security
+from ..correo import avisos
 from ..database import get_db
 from ..dependencies import get_current_user, require_role
 
@@ -125,6 +126,7 @@ def create_creator(
         target_id=user.id,
         details=f"creador vinculado a creator_id={creator.id}",
     )
+    avisos.cuenta_creada(user, temp_password)
 
     response = crud.creator_to_response(db, creator)
     response.temporary_password = temp_password

@@ -36,7 +36,7 @@ def _correr(tmp_path, qa_mode):
         DATABASE_URL=f"sqlite:///{tmp_path / 'qa_mode.db'}",
         JWT_SECRET_KEY="test-secret-key-0123456789abcdef",
         ENV="production",
-        NOTIF_ENABLED="false",
+        EMAIL_EJECUTOR="false",
     )
     if qa_mode is not None:
         env["QA_MODE"] = qa_mode

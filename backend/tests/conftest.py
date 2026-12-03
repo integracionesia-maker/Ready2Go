@@ -2,6 +2,8 @@
 fixtures de usuarios por rol y helpers de login.
 """
 
+import io
+import json
 import os
 from pathlib import Path
 
@@ -12,13 +14,17 @@ os.environ.setdefault("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "15")
 os.environ.setdefault("JWT_REFRESH_TOKEN_EXPIRE_DAYS", "7")
 os.environ.setdefault("ENV", "development")
 os.environ.setdefault("CORS_ORIGINS", "http://localhost:5173")
+# El envio de fondo se prueba a mano (`bandeja.procesar_pendientes`).
+os.environ["EMAIL_EJECUTOR"] = "false"
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app import audit_queue, models, security
+from app.correo import bandeja, configuracion, proveedor
 from app.database import Base, SessionLocal, engine
 from app.main import app
+from app.routers import correo as router_correo
 
 
 @pytest.fixture(autouse=True)
@@ -38,21 +44,68 @@ def _clean_state():
     yield
 
 
-@pytest.fixture(autouse=True)
-def _correo_apagado_por_defecto(monkeypatch):
-    """Ninguna prueba manda correo real, pase lo que diga el `.env` del
-    servidor (incidente real del 14/09/2026: un `.env` local con
-    NOTIF_ENABLED=true y credenciales reales de Gmail hizo que pruebas de
-    Equipos sin mockear SMTP intentaran enviar correo real a direcciones de
-    prueba). `load_dotenv()` en `app/main.py` carga ese archivo al importar la
-    app, y de ahi lo hereda todo el proceso de pytest salvo que algo lo pise.
+_VARIABLES_DE_CORREO = (
+    "RESEND_API_KEY", "EMAIL_MODE", "EMAIL_FROM", "EMAIL_FROM_NAME", "EMAIL_REPLY_TO",
+    "EMAIL_BCC", "SMTP_BCC", "EMAIL_TEST_ALLOWLIST", "APP_PUBLIC_URL", "QA_MODE",
+)
 
-    Va DESPUES de `_clean_state` en la lista de autouse (mismo orden de
-    aparicion en el archivo), pero lo que importa es que corre ANTES que
-    cualquier fixture que un test pida explicitamente — `smtp_configurado`
-    en `tests/equipos/test_notificaciones.py` sigue pudiendo reactivarlo con
-    su propio `monkeypatch.setenv`, que se aplica despues y gana."""
-    monkeypatch.setenv("NOTIF_ENABLED", "false")
+
+@pytest.fixture(autouse=True)
+def _sin_correo_real(monkeypatch):
+    """Ninguna prueba sale a Resend, pase lo que diga el `.env` local
+    (`app/main.py` lo carga al importar; ya paso el 14/09/2026 con SMTP)."""
+    for nombre in _VARIABLES_DE_CORREO:
+        monkeypatch.delenv(nombre, raising=False)
+
+    def _prohibido(peticion):
+        raise AssertionError("una prueba intento llamar a Resend sin `resend_falso`")
+
+    monkeypatch.setattr(proveedor, "_abrir", _prohibido)
+    monkeypatch.setattr(bandeja, "PAUSA_ENTRE_ENVIOS", 0)
+    router_correo._pruebas.clear()
+
+
+class _ResendFalso:
+    """Guarda lo que se habria enviado. `fallos` se consume antes de aceptar."""
+
+    def __init__(self):
+        self.enviados: list[dict] = []
+        self.cabeceras: list[dict] = []
+        self.fallos: list[Exception] = []
+
+    def __call__(self, peticion):
+        if self.fallos:
+            raise self.fallos.pop(0)
+        self.enviados.append(json.loads(peticion.data))
+        self.cabeceras.append({k.lower(): v for k, v in peticion.header_items()})
+        return io.BytesIO(json.dumps({"id": f"id-{len(self.enviados)}"}).encode())
+
+    def para(self, correo: str) -> list[dict]:
+        return [m for m in self.enviados if m["to"] == [correo]]
+
+
+@pytest.fixture
+def resend_falso(monkeypatch):
+    falso = _ResendFalso()
+    monkeypatch.setattr(proveedor, "_abrir", falso)
+    return falso
+
+
+@pytest.fixture
+def correo_en_produccion(db, monkeypatch, resend_falso):
+    """Llave y remitente capturados, modo produccion en el proceso de produccion."""
+    monkeypatch.setenv("ENV", "production")
+    configuracion.guardar(
+        db,
+        {
+            "api_key": "re_pruebas_1234567890",
+            "remitente": "avisos@pruebas.test",
+            "url_publica": "https://gocreate.test",
+            "modo": "produccion",
+        },
+        None,
+    )
+    return resend_falso
 
 
 @pytest.fixture

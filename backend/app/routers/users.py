@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import crud, crud_rbac, models, rbac_catalog, schemas, security
+from ..correo import avisos
 from ..database import get_db
 from ..errores import NoEncontrado, SinPermiso
 from ..rbac import require_cualquiera, require_perm
@@ -190,6 +191,7 @@ def create_user(
         target_id=user.id,
         details=f"role={user.role}",
     )
+    avisos.cuenta_creada(user, password)
     return user
 
 
@@ -339,6 +341,7 @@ def reset_password(
         target_type="user",
         target_id=target.id,
     )
+    avisos.clave_restablecida(target, temp_password)
     return schemas.ResetPasswordResponse(temporary_password=temp_password)
 
 
@@ -387,6 +390,7 @@ def reset_password_superadmin(
         target_type="user",
         target_id=target.id,
     )
+    avisos.clave_restablecida(target, temp_password)
     return schemas.ResetPasswordResponse(temporary_password=temp_password)
 
 

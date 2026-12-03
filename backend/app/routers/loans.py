@@ -18,7 +18,6 @@ from typing import Optional
 
 from fastapi import (
     APIRouter,
-    BackgroundTasks,
     Depends,
     File,
     Form,
@@ -38,13 +37,12 @@ from .. import (
     loan_state,
     media_manager,
     models,
-    notificaciones,
-    plantillas_correo,
     rbac,
     schemas_loans,
     tz,
     user_signature,
 )
+from ..correo import avisos
 from ..database import get_db
 from ..errores import (
     ErrorEquipos,
@@ -622,7 +620,6 @@ async def subir_media(
 def confirmar_prestamo(
     loan_id: int,
     request: Request,
-    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(require_perm("equipos_prestamos", "solicitar")),
 ):
@@ -646,37 +643,10 @@ def confirmar_prestamo(
         details=prestamo.folio,
     )
 
-    # Los correos van en BackgroundTasks: un SMTP caido jamas tumba el registro
-    # del prestamo. El equipo ya salio por la puerta; que el aviso falle no puede
-    # deshacer eso (§10.15).
-    #
     # Solo los involucrados directos (25/09/2026): el beneficiario y el titular
-    # de TITULAR_FIRMA_EQUIPO. Ya no se avisa a todos los que tienen
-    # `equipos_aprobacion:autorizar_entrega` — desde que el rol base `admin`
-    # trae ese permiso, eso mandaba el correo a todos los administradores.
-    # La copia oculta la pone `SMTP_BCC` (mailer.py), no este endpoint.
-    if prestamo.responsable_email:
-        notificaciones.encolar(
-            db,
-            plantillas_correo.TIPO_CONFIRMADO_RESPONSABLE,
-            prestamo,
-            background_tasks,
-            destinatarios=[prestamo.responsable_email],
-            con_responsiva=True,
-        )
-    # Titular de TITULAR_FIRMA_EQUIPO: puede ser distinto de los aprobadores
-    # (paquetes desacoplados a proposito), asi que se avisa aparte. Si nadie
-    # tiene el paquete asignado, simplemente no hay a quien avisar todavia.
-    titular = crud_rbac.titular_firma_equipo(db)
-    if titular and titular.email:
-        notificaciones.encolar(
-            db,
-            plantillas_correo.TIPO_CONFIRMADO_TITULAR_FIRMA,
-            prestamo,
-            background_tasks,
-            destinatarios=[titular.email],
-            con_responsiva=True,
-        )
+    # de TITULAR_FIRMA_EQUIPO, no todos los que pueden autorizar. Encolar no
+    # lanza: el equipo ya salio, un correo no puede deshacer el registro.
+    avisos.prestamo_confirmado(db, prestamo)
     return _ficha(db, prestamo)
 
 
@@ -746,8 +716,7 @@ def registrar_devolucion(
         target_type="loan",
         target_id=prestamo.id,
     )
-    # Sin correo aqui a proposito: el unico disparador de correo en todo el
-    # modulo es la creacion del prestamo (`confirmar_prestamo`).
+    avisos.devolucion_registrada(db, prestamo, current_user)
     return _ficha(db, prestamo)
 
 

@@ -6,6 +6,8 @@ python-multipart>=0.0.19
 pyjwt>=2.9.0
 argon2-cffi>=23.1.0
 email-validator>=2.2.0
+# Correo (Resend): cifra en la base la API key y las contraseñas en cola.
+cryptography>=43.0.0
 # Control de Equipos: PDF de la carta responsiva (reportlab) y miniaturas +
 # validacion de imagen del modulo media (pillow).
 # Piso subido a la serie 5 tras compilar y probar la carta responsiva contra

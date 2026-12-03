@@ -134,6 +134,29 @@ export function fetchRoles() {
   return request("/roles/");
 }
 
+// Correo (Resend), solo superadmin. La API key solo viaja hacia el servidor.
+export function fetchCorreo() {
+  return request("/correo");
+}
+
+export function saveCorreo(data) {
+  return request("/correo", { method: "PUT", body: JSON.stringify(data) });
+}
+
+export function sendCorreoPrueba(destinatario) {
+  return request("/correo/prueba", { method: "POST", body: JSON.stringify({ destinatario }) });
+}
+
+export function fetchCorreoMensajes({ estado, limit }) {
+  const qs = new URLSearchParams({ limit: String(limit) });
+  if (estado) qs.set("estado", estado);
+  return request(`/correo/mensajes?${qs.toString()}`);
+}
+
+export function retryCorreoMensaje(id) {
+  return request(`/correo/mensajes/${id}/reintentar`, { method: "POST" });
+}
+
 export function fetchUserRoles(userId) {
   return request(`/users/${userId}/roles`);
 }
