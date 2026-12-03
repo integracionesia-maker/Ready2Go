@@ -82,6 +82,13 @@ Si nadie usó la app por varios periodos, el próximo `get_or_create_cycle_for_d
 
 > Ejemplo: un creador mensual no tiene ciclos desde julio. En octubre se le aprueba un ticket → se crean automáticamente los ciclos de julio, agosto, septiembre y octubre (los tres primeros con spent=0, el de octubre recibe el ticket).
 
+**Un solo ciclo por día (sin duplicados ni traslapes).**
+
+- *Peticiones simultáneas*: el frontend pide `/creators/` y `/creators/kpi` a la vez, y ambas podían crear el mismo ciclo. Ahora "consultar y crear" va serializado con un candado de proceso (`crud._cycle_lock`; producción corre un solo worker) y, para escritores de otro proceso, el índice único `ux_budget_cycles_creator_start` (creador + inicio) rechaza el segundo y se reutiliza el existente. `get_or_create_cycle_for_date` debe llamarse sin escrituras pendientes en la sesión.
+- *Cambio de periodicidad*: el primer ciclo nuevo arranca al día siguiente del último, aunque quede más corto. Ej.: julio mensual → semanal crea sábado 1 – domingo 2 de agosto y luego semanas completas. El monto de ese ciclo corto es el completo configurado.
+- *Historial anterior a la corrección*: donde haya traslapes, cada fecha se resuelve al ciclo que empezó antes (a igual inicio, el creado primero).
+- *Bases ya existentes*: correr una vez `python migrate_ciclos_duplicados.py` desde `backend/` (`--simular` para solo informar). Borra los duplicados idénticos vacíos y crea el índice; no mueve tickets ni cambia montos. **Pendiente de correr en producción.**
+
 ### 2.4 Asignación de un ticket a su ciclo — por fecha de subida, NO por fecha de aprobación
 
 **Decisión confirmada por el usuario** (Fase 1, pregunta A): un ticket se asigna al ciclo vigente el día en que se **sube** (`upload_date` = hoy), sin importar cuándo se apruebe después. Esto se fija una sola vez en `crud.create_ticket` (`budget_cycle_id = get_or_create_cycle_for_date(db, creator, date.today())`) y **`crud.approve_ticket` nunca lo recalcula** — solo usa `ticket.budget_cycle` ya asignado.
@@ -166,6 +173,7 @@ Generado 100% en el frontend (`jspdf` + `html2canvas`, cargadas con `import()` d
 ## 7. Pruebas que cubren estas reglas
 
 - `backend/tests/test_budget_cycles.py`: límites de semana/mes (incluye bisiestos), idempotencia, apertura de ciclo siguiente, relleno de huecos, que cambiar la config no toca el ciclo vigente, **asignación por fecha de subida cruzando un cambio de ciclo**, **aprobar puede dejar el ciclo en negativo**, listado de histórico, **borrado lógico revierte el descuento del ciclo** (R12).
+- `backend/tests/test_budget_cycles_duplicados.py`: peticiones simultáneas y choque con otro proceso crean un solo ciclo, el índice único, cambio de periodicidad en ambos sentidos sin traslapes y la migración de duplicados.
 - `backend/tests/test_ticket_validation.py`: ticket de creador nace pendiente y no descuenta, ticket de admin se auto-aprueba y descuenta, aprobar/rechazar un pendiente, rechazo exige motivo, el creador ve el motivo, no se puede volver a aprobar un ticket ya aprobado, un creador no puede aprobar/rechazar (403), filtro por estado, aprobar empuja el ciclo a negativo sin bloquear, **un ticket pendiente borrado no aparece en la cola de validación** (R12).
 - `backend/tests/test_brand_priority.py`: default `media`, valores válidos/inválidos al crear y editar, orden alta/media/baja, el desglose de gastos por marca incluye prioridad y solo cuenta tickets aprobados.
 - `backend/tests/test_ticket_soft_delete.py` y `backend/tests/test_general_expenses.py`: reglas de borrado y de gastos generales (R12) — ver `docs/presupuestos/borrado-tickets.md` §"Pruebas que cubren estas reglas".

@@ -1,11 +1,13 @@
 """CRUD helper functions used by API routers."""
 
 import calendar
+import threading
 from datetime import datetime, date, timedelta, timezone
 from typing import List, Optional, Tuple
 
 from sqlalchemy.orm import Session
 from sqlalchemy import func, extract, case, and_
+from sqlalchemy.exc import IntegrityError
 
 from . import models, schemas
 from .upload_manager import delete_upload
@@ -46,21 +48,31 @@ def _period_bounds(period_type: str, d: date) -> tuple:
     return _month_bounds(d)
 
 
-def get_or_create_cycle_for_date(
-    db: Session, creator: models.Creator, target_date: date
-) -> models.BudgetCycle:
-    existing = (
+# Serializa "consultar y crear". Sin esto, dos peticiones simultáneas (el
+# frontend pide /creators y /creators/kpi a la vez) no ven el ciclo de la otra y
+# lo crean dos veces. Entre procesos distintos lo frena el índice único.
+_cycle_lock = threading.Lock()
+
+
+def _find_cycle(db: Session, creator_id: int, target_date: date) -> Optional[models.BudgetCycle]:
+    """Ciclo que cubre la fecha. El orden importa en datos históricos que se
+    traslapan: gana el que empezó antes y, a igual inicio, el creado primero."""
+    return (
         db.query(models.BudgetCycle)
         .filter(
-            models.BudgetCycle.creator_id == creator.id,
+            models.BudgetCycle.creator_id == creator_id,
             models.BudgetCycle.start_date <= target_date,
             models.BudgetCycle.end_date >= target_date,
         )
+        .order_by(models.BudgetCycle.start_date, models.BudgetCycle.id)
         .first()
     )
-    if existing:
-        return existing
 
+
+def _create_cycles_until(
+    db: Session, creator: models.Creator, target_date: date
+) -> models.BudgetCycle:
+    """Materializa los ciclos que faltan hasta cubrir `target_date` y hace commit."""
     period_type = creator.cycle_period or models.CyclePeriod.MENSUAL.value
     amount = creator.cycle_budget_amount or 0.0
 
@@ -76,6 +88,11 @@ def get_or_create_cycle_for_date(
     created = None
     while True:
         start, end = _period_bounds(period_type, cursor)
+        if last_cycle:
+            # Al cambiar de periodicidad, el periodo natural puede empezar antes
+            # de que acabe el ciclo anterior: el primero nuevo arranca al día
+            # siguiente (queda más corto) para que ningún día esté en dos ciclos.
+            start = max(start, cursor)
         created = models.BudgetCycle(
             creator_id=creator.id,
             period_type=period_type,
@@ -93,6 +110,31 @@ def get_or_create_cycle_for_date(
     db.commit()
     db.refresh(created)
     return created
+
+
+def get_or_create_cycle_for_date(
+    db: Session, creator: models.Creator, target_date: date
+) -> models.BudgetCycle:
+    """Llamar sin escrituras pendientes en la sesión: puede hacer commit o
+    rollback, y no debe esperar el candado reteniendo el bloqueo de SQLite."""
+    existing = _find_cycle(db, creator.id, target_date)
+    if existing:
+        return existing
+
+    with _cycle_lock:
+        # Otra petición pudo crearlo mientras se esperaba el candado.
+        existing = _find_cycle(db, creator.id, target_date)
+        if existing:
+            return existing
+        try:
+            return _create_cycles_until(db, creator, target_date)
+        except IntegrityError:
+            # Lo creó otro proceso entre la consulta y el insert: se usa ese.
+            db.rollback()
+            existing = _find_cycle(db, creator.id, target_date)
+            if existing is None:
+                raise
+            return existing
 
 
 def list_cycles_for_creator(db: Session, creator_id: int) -> List[models.BudgetCycle]:
@@ -544,15 +586,7 @@ def _peek_cycle_budget(db: Session, creator: models.Creator, target_date: date) 
     dashboard (GET) no tiene sentido materializar un ciclo -- y menos un
     commit por creador dentro de un loop en un endpoint de solo lectura. Si
     no hay ciclo vigente, el monto es el mismo que se usaria para crear uno."""
-    existing = (
-        db.query(models.BudgetCycle)
-        .filter(
-            models.BudgetCycle.creator_id == creator.id,
-            models.BudgetCycle.start_date <= target_date,
-            models.BudgetCycle.end_date >= target_date,
-        )
-        .first()
-    )
+    existing = _find_cycle(db, creator.id, target_date)
     if existing:
         return existing.amount
     return creator.cycle_budget_amount or 0.0

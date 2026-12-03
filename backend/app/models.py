@@ -106,6 +106,10 @@ class BudgetCycle(Base):
 
     __table_args__ = (
         Index("ix_budget_cycles_creator_dates", "creator_id", "start_date", "end_date"),
+        # Un creador no puede tener dos ciclos que empiecen el mismo día. En una
+        # base ya existente lo crea migrate_ciclos_duplicados.py (create_all no
+        # agrega índices a tablas que ya existen).
+        Index("ux_budget_cycles_creator_start", "creator_id", "start_date", unique=True),
     )
 
 
