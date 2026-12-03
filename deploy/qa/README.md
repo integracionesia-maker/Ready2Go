@@ -1,5 +1,7 @@
 # Entorno QA de GOCreate — guía de implementación y operación
 
+> **En retiro (03/12/26, auditoría terminada).** Hecho: API apagada, ruta `qa.gocreate.mx` fuera del túnel de producción (copia previa `config.yml.bak-20261203`), `~/qa` borrada y copia de la base y los logs en `~/respaldos/gocreate-qa-final/` de la mini. Pendiente: el borrado con `sudo` (plists, sudoers, `/opt/go/gocreate-qa`, usuario y grupo) y el CNAME `qa` y la app de Access en Cloudflare. El resto de esta guía sirve para volver a montarlo.
+
 Segunda instancia de GOCreate (misma app, **otro proceso, otra base, otros archivos, otros secretos**, sin correo ni integraciones) para que la ingeniera de procesos y calidad la audite sin riesgo para producción. Contexto y requisitos: `AVANCES/optimizacion/08-entorno-qa-aislado.md`. Qué se aisló y qué falta: [INVENTARIO.md](INVENTARIO.md).
 
 ```
