@@ -216,6 +216,43 @@ td.r b{font-family:var(--mono);font-weight:500}
 .notes li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .foot{margin-top:28px;font-size:.78rem;color:var(--muted)}
 
+/* Desglose: cada «+» abre un grupo (marca, rubro, creador) o un gasto con su comprobante */
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary:focus-visible,.mini:focus-visible{outline:2px solid var(--orange);outline-offset:2px;border-radius:8px}
+.mas{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:6px;background:var(--soft);border:1px solid var(--line);color:var(--fg);font-family:var(--mono);font-size:.9rem;line-height:1}
+.mas::before{content:"+"}
+details[open]>summary .mas{background:var(--orange);border-color:var(--orange);color:#fff}
+details[open]>summary .mas::before{content:"−"}
+summary:hover .mas{border-color:var(--orange)}
+.bar-row .lbl .mas{margin-right:8px;vertical-align:middle}
+.lista{display:grid;margin:10px 0 4px;border-left:2px solid var(--line);padding-left:12px}
+.gasto{border-bottom:1px solid var(--hair)}
+.gasto:last-child{border-bottom:0}
+.gasto>summary{display:grid;grid-template-columns:auto 86px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 4px;font-size:.87rem}
+.gasto>summary:hover{background:var(--hair)}
+.gasto .f{font-family:var(--mono);font-size:.76rem;color:var(--muted);white-space:nowrap}
+.gasto .tx{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gasto[open]>summary .tx{white-space:normal;overflow-wrap:anywhere}
+.gasto .tx small{display:block;color:var(--muted);font-size:.76rem}
+.gasto .tx .fm{display:none}
+.gasto .val{font-family:var(--mono);font-weight:500;font-size:.82rem;color:var(--fg);text-align:right;white-space:nowrap}
+.cuerpo{display:grid;gap:10px;padding:2px 4px 14px 36px;font-size:.84rem}
+.cuerpo img{display:block;max-width:min(100%,460px);max-height:520px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+.acciones{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.acciones a,.mini{appearance:none;font:inherit;font-size:.8rem;font-weight:600;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:5px 13px;cursor:pointer;text-decoration:none}
+.acciones a:hover,.mini:hover{border-color:var(--orange)}
+.kpi .mini{justify-self:start;margin-top:6px}
+.ver>summary{display:flex;align-items:center;gap:9px;font-size:.84rem;font-weight:600;color:var(--fg)}
+.person:has(.ver[open]){grid-column:1/-1;transform:none}
+.vacio{color:var(--muted);font-size:.84rem;padding:8px 0}
+@media (max-width:560px){
+  .gasto>summary{grid-template-columns:auto minmax(0,1fr) auto}
+  .gasto .f{display:none}
+  .gasto .tx .fm{display:inline}
+  .cuerpo{padding-left:4px}
+}
+
 #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:.8rem;padding:6px 10px;border-radius:8px;z-index:50;max-width:260px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #tip[hidden]{display:none}
 
@@ -253,6 +290,11 @@ td.r b{font-family:var(--mono);font-weight:500}
   nav.tabs,#theme-btn,.seg,.go,#tip{display:none !important}
   header{backdrop-filter:none;box-shadow:none;border:1px solid var(--line)}
   section[hidden]{display:grid !important}
+  #resp-body{display:grid !important}
+  .mini,.mas,.acciones{display:none !important}
+  .panel:has(.grp),.person:has(.grp){break-inside:auto}
+  .gasto{break-inside:avoid}
+  .gasto .tx{white-space:normal}
   #view-marca,#marca-body{display:none !important}
   .panel,.person,.kpi,.alert{break-inside:avoid;box-shadow:none}
   section{break-before:page}
@@ -338,10 +380,11 @@ td.r b{font-family:var(--mono);font-weight:500}
       </div>
     </div>
 
+    <div style="display:flex;justify-content:flex-end"><button class="mini" type="button" data-expand="#resp-body">Desplegar todo</button></div>
     <div id="resp-body" class="people"></div>
 
     <div id="marca-body" class="panel" hidden>
-      <div class="panel-head"><h2>Gasto de creadores por marca</h2><p id="marca-sub"></p></div>
+      <div class="panel-head"><h2>Gasto de creadores por marca</h2><p id="marca-sub"></p><button class="mini" type="button" data-expand="#marca-bars">Desplegar todo</button></div>
       <div class="bars" id="marca-bars"></div>
     </div>
 
@@ -355,7 +398,7 @@ td.r b{font-family:var(--mono);font-weight:500}
   <section id="generales" role="tabpanel" aria-labelledby="t-generales" hidden>
     <div class="kpis" id="kpis-gen"></div>
     <div class="panel">
-      <div class="panel-head"><h2>Por marca</h2><p>Toca una marca para filtrar la lista de abajo</p></div>
+      <div class="panel-head"><h2>Por marca</h2><p>Toca «+» para ver cada gasto con su comprobante</p><button class="mini" type="button" data-expand="#gen-bars">Desplegar todo</button></div>
       <div class="chips" id="gen-chips" style="margin-bottom:16px"></div>
       <div class="bars" id="gen-bars"></div>
     </div>
@@ -369,7 +412,7 @@ td.r b{font-family:var(--mono);font-weight:500}
   <section id="operativos" role="tabpanel" aria-labelledby="t-operativos" hidden>
     <div class="kpis" id="kpis-ope"></div>
     <div class="panel">
-      <div class="panel-head"><h2>Por rubro</h2><p>Toca un rubro para filtrar la lista</p></div>
+      <div class="panel-head"><h2>Por rubro</h2><p>Toca «+» para ver cada gasto con su comprobante</p><button class="mini" type="button" data-expand="#ope-bars">Desplegar todo</button></div>
       <div class="chips" id="ope-chips" style="margin-bottom:16px"></div>
       <div class="bars" id="ope-bars"></div>
     </div>
@@ -387,6 +430,7 @@ td.r b{font-family:var(--mono);font-weight:500}
 </div>
 <div id="tip" hidden></div>
 
+__COMPROBANTES__
 <script type="application/json" id="report-data">__DATOS__</script>
 <script>
 const DATA = JSON.parse(document.getElementById('report-data').textContent);
@@ -397,6 +441,7 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 const TYPE = {cre:{n:'Creadores',c:'var(--s-cre)'}, gen:{n:'Gastos generales',c:'var(--s-gen)'}, ope:{n:'Gastos operativos',c:'var(--s-ope)'}};
 const T = DATA.totales, CI = DATA.ciclos, CMP = DATA.comparacion;
 const plural = (n, uno, varios) => n + ' ' + (n===1 ? uno : varios);
+const DET = DATA.detalle;
 
 /* ---------- Encabezado y pie ---------- */
 $('#h1').textContent = DATA.meta.titulo;
@@ -409,11 +454,14 @@ function pillCmp(k){
   if(!it || !it.txt) return '';
   return `<span class="pill ${it.dir==='down'?'good':'up'}">${esc(it.txt)}</span>`;
 }
+function verBtn(clave, tab, destino){
+  return DET[clave].length ? `<button class="mini" type="button" data-ver="${tab}" data-destino="${destino}">+ Ver desglose</button>` : '';
+}
 $('#kpis-resumen').innerHTML = `
   <div class="kpi hero"><span class="eyebrow">Gasto total del periodo</span><span class="v num">${fmt(T.total)}</span><span class="d">Creadores + generales + operativos</span></div>
-  <div class="kpi"><span class="eyebrow">Creadores</span><span class="v num">${fmt(T.cre)}</span><span class="d">${plural(T.tickets,'ticket aprobado','tickets aprobados')} ${pillCmp('cre')}</span></div>
-  <div class="kpi"><span class="eyebrow">Gastos generales</span><span class="v num">${fmt(T.gen)}</span><span class="d">${plural(T.gen_count,'gasto','gastos')} ${pillCmp('gen')}</span></div>
-  <div class="kpi"><span class="eyebrow">Gastos operativos</span><span class="v num">${fmt(T.ope)}</span><span class="d">${plural(T.ope_count,'gasto','gastos')} ${pillCmp('ope')}</span></div>`;
+  <div class="kpi"><span class="eyebrow">Creadores</span><span class="v num">${fmt(T.cre)}</span><span class="d">${plural(T.tickets,'ticket aprobado','tickets aprobados')} ${pillCmp('cre')}</span>${verBtn('cre','creadores','#resp-body')}</div>
+  <div class="kpi"><span class="eyebrow">Gastos generales</span><span class="v num">${fmt(T.gen)}</span><span class="d">${plural(T.gen_count,'gasto','gastos')} ${pillCmp('gen')}</span>${verBtn('gen','generales','#gen-bars')}</div>
+  <div class="kpi"><span class="eyebrow">Gastos operativos</span><span class="v num">${fmt(T.ope)}</span><span class="d">${plural(T.ope_count,'gasto','gastos')} ${pillCmp('ope')}</span>${verBtn('ope','operativos','#ope-bars')}</div>`;
 
 const dist = [['cre',T.cre],['gen',T.gen],['ope',T.ope]].filter(([,v])=>v>0);
 if(dist.length){
@@ -533,25 +581,110 @@ function personCard(c, focus){
     </div>
     <div class="facts num"><span>Ciclo: <b>${c.ciclo>0?fmt(c.ciclo):'Sin asignar'}</b></span><span>Usado: <b>${pct!==null?pct.toFixed(1)+'%':'—'}</b></span>${c.p>0?`<span>Pendiente: <b>${fmt(c.p)}</b></span>`:''}</div>
     ${focus?`<p class="note">${esc(note)}</p>`:''}
+    ${verTickets(DET.cre.filter(x=>x.c===c.id), focus)}
   </article>`;
 }
 function renderResp(){
   chipsResp();
-  if(!creadores.length){ $('#resp-body').innerHTML = '<p style="color:var(--muted);font-size:.9rem">Sin tickets de creadores en este periodo.</p>'; return; }
+  if(!creadores.length && !DET.cre.length){ $('#resp-body').innerHTML = '<p style="color:var(--muted);font-size:.9rem">Sin tickets de creadores en este periodo.</p>'; return; }
   const list = respSel==='todos'? creadores : creadores.filter(c=>String(c.id)===String(respSel));
-  $('#resp-body').innerHTML = list.map(c=>personCard(c, respSel!=='todos')).join('');
+  const sueltos = respSel==='todos' ? DET.cre.filter(x=>!creadores.some(c=>c.id===x.c)) : [];
+  $('#resp-body').innerHTML = list.map(c=>personCard(c, respSel!=='todos')).join('') +
+    (sueltos.length ? `<article class="person"><div class="top"><span class="name">Otros tickets (creadores sin tarjeta)</span></div>${verTickets(sueltos, false, x=>x.cn+' · '+x.m)}</article>` : '');
 }
 function selectResp(id){ respSel=String(id)==='todos'?'todos':id; renderResp(); }
 $('#resp-chips').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(b) selectResp(b.dataset.id);});
 
+/* ---------- Desglose gasto por gasto ---------- */
+const LISTAS = [];  /* cada «gasto» del DOM apunta aqui; el comprobante se arma al abrirlo */
+function filaGasto(x, sub){
+  const i = LISTAS.push(x) - 1;
+  const n = x.a.length;
+  return `<details class="gasto" data-g="${i}"><summary><span class="mas"></span><span class="f">${esc(x.f)}</span>
+    <span class="tx">${esc(x.d || 'Sin descripción')}<small><span class="fm">${esc(x.f)} · </span>${esc(sub)} · ${plural(n,'comprobante','comprobantes')}</small></span>
+    <span class="val num">${x.p?'<span class="pill warn">Pendiente</span> ':''}${fmt(x.g)}</span></summary><div class="cuerpo"></div></details>`;
+}
+const lista = (items, subFn) => `<div class="lista">${items.length ? items.map(x=>filaGasto(x, subFn(x))).join('') : '<p class="vacio">Sin gastos para desglosar.</p>'}</div>`;
+function verTickets(items, abierto, subFn){
+  if(!items.length) return '';
+  return `<details class="grp ver"${abierto?' open':''}><summary><span class="mas"></span>Ver ${plural(items.length,'ticket','tickets')}</summary>${lista(items, subFn || (x=>x.m))}</details>`;
+}
+
+const blobs = {};
+function urlDe(a){
+  if(!blobs[a.id]){
+    const crudo = atob(document.getElementById(a.id).textContent);
+    const bytes = new Uint8Array(crudo.length);
+    for(let i=0;i<crudo.length;i++) bytes[i] = crudo.charCodeAt(i);
+    blobs[a.id] = URL.createObjectURL(new Blob([bytes], {type:a.mime}));
+  }
+  return blobs[a.id];
+}
+function nodo(tag, props, hijos){
+  const el = Object.assign(document.createElement(tag), props||{});
+  (hijos||[]).forEach(h=>el.append(h));
+  return el;
+}
+function pintarComprobantes(det){
+  const x = LISTAS[+det.dataset.g], cuerpo = det.querySelector('.cuerpo');
+  if(cuerpo.childElementCount) return;
+  x.a.forEach((a,i)=>{
+    const nombre = x.a.length>1 ? `Comprobante ${i+1}` : 'Comprobante';
+    if(!a.id){
+      cuerpo.append(nodo('p',{className:'vacio', textContent: nombre + (a.e==='peso' ? ' no incluido por tamaño: descarga un periodo más corto.' : ' no disponible: el archivo no se encontró.')}));
+      return;
+    }
+    const url = urlDe(a), archivo = `comprobante-${x.f.replace(/ /g,'-')}-${i+1}.${a.ext}`;
+    const acciones = nodo('div',{className:'acciones'});
+    if(a.k!=='otro') acciones.append(nodo('a',{href:url, target:'_blank', rel:'noopener', textContent:`Abrir ${nombre.toLowerCase()}${a.k==='pdf'?' (PDF)':''}`}));
+    acciones.append(nodo('a',{href:url, download:archivo, textContent:'Descargar'}));
+    if(a.k==='img'){
+      const img = nodo('img',{src:url, alt:`${nombre} de ${x.d || 'gasto sin descripción'}`});
+      img.addEventListener('click',()=>window.open(url,'_blank','noopener'));
+      cuerpo.append(img);
+    }
+    cuerpo.append(acciones);
+  });
+}
+document.addEventListener('toggle', e=>{
+  if(e.target.matches('.gasto') && e.target.open) pintarComprobantes(e.target);
+}, true);
+
+function desplegar(destino, abrir){
+  const grupos = [...document.querySelectorAll(destino+' details.grp')];
+  const valor = abrir===undefined ? grupos.some(d=>!d.open) : abrir;
+  grupos.forEach(d=>d.open = valor);
+}
+document.addEventListener('click', e=>{
+  const todo = e.target.closest('[data-expand]');
+  if(todo) desplegar(todo.dataset.expand);
+  const ver = e.target.closest('[data-ver]');
+  if(ver){
+    showTab(ver.dataset.ver);
+    if(ver.dataset.ver==='creadores'){ setView('resp'); selectResp('todos'); }
+    desplegar(ver.dataset.destino, true);
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+});
+/* Al imprimir o guardar como PDF se listan todos los gastos; los comprobantes, solo los que se abrieron. */
+let cerrados = [];
+window.addEventListener('beforeprint', ()=>{ cerrados = [...document.querySelectorAll('details.grp:not([open])')]; cerrados.forEach(d=>d.open=true); });
+window.addEventListener('afterprint', ()=>{ cerrados.forEach(d=>d.open=false); cerrados = []; });
+
 /* Barras + chips reutilizados por marca (creadores y generales) y por rubro (operativos). Selección por índice: -1 = todas. */
-function bars(el, rows, color, sel, labelFn){
-  if(!rows.length){ $(el).innerHTML = '<p style="color:var(--muted);font-size:.9rem">Sin datos en este periodo.</p>'; return; }
-  const max = Math.max(...rows.map(r=>r.g));
-  $(el).innerHTML = rows.map((r,i)=>`<div class="bar-row${sel>=0&&sel!==i?' dim':''}">
-    <span class="lbl">${labelFn(r)}</span>
+function bars(el, rows, color, sel, labelFn, items, subFn){
+  /* Lo que no tiene barra (p. ej. una marca solo con tickets pendientes) igual se lista. */
+  const extra = [...new Set(items.map(x=>x.m))].filter(n=>!rows.some(r=>r.n===n)).map(n=>{
+    const suyos = items.filter(x=>x.m===n);
+    return {n, g:suyos.reduce((a,x)=>a+(x.p?0:x.g),0), k:suyos.length};
+  });
+  const todas = rows.concat(extra);
+  if(!todas.length){ $(el).innerHTML = '<p style="color:var(--muted);font-size:.9rem">Sin datos en este periodo.</p>'; return; }
+  const max = Math.max(...todas.map(r=>r.g));
+  $(el).innerHTML = todas.map((r,i)=>`<details class="grp"${sel===i?' open':''}><summary class="bar-row${sel>=0&&sel!==i?' dim':''}">
+    <span class="lbl"><span class="mas"></span>${labelFn(r)}</span>
     <div class="track" data-tip="${esc(r.n+': '+fmt(r.g))}"><div class="fill" style="width:${max>0?r.g/max*100:0}%;background:${color}"></div></div>
-    <span class="val num">${fmt(r.g)}</span></div>`).join('');
+    <span class="val num">${fmt(r.g)}</span></summary>${lista(items.filter(x=>x.m===r.n), subFn)}</details>`).join('');
 }
 function chipRow(el, rows, sel, allLabel){
   $(el).innerHTML = `<button class="chip" data-i="-1" aria-pressed="${sel===-1}">${allLabel}</button>` +
@@ -563,7 +696,7 @@ let marcaSel = -1;
 function renderMarca(){
   const rows = DATA.marcas_cre;
   chipRow('#marca-chips', rows, marcaSel, 'Todas');
-  bars('#marca-bars', rows, 'var(--s-cre)', marcaSel, bold);
+  bars('#marca-bars', rows, 'var(--s-cre)', marcaSel, bold, DET.cre, x=>x.cn);
   const m = rows[marcaSel];
   $('#marca-sub').textContent = m
     ? `${m.n}: ${fmt(m.g)} · ${(shareBase>0?m.g/shareBase*100:0).toFixed(0)}% del gasto de creadores · prioridad ${m.p}`
@@ -610,7 +743,7 @@ $('#kpis-gen').innerHTML = kpi('Total gastos generales', fmt(T.gen), `${plural(T
 function renderGen(){
   const rows = DATA.gen_marcas, top = DATA.gen_top;
   chipRow('#gen-chips', rows, genSel, 'Todas las marcas');
-  bars('#gen-bars', rows, 'var(--s-gen)', genSel, bold);
+  bars('#gen-bars', rows, 'var(--s-gen)', genSel, bold, DET.gen, x=>x.m);
   filtTable('#gen-table', top, genSel>=0 ? rows[genSel].n : null, 'Marca');
   const m = rows[genSel], suma = top.reduce((a,r)=>a+r.g,0);
   if(m){ const mostrado = top.filter(r=>r.m===m.n).reduce((a,r)=>a+r.g,0);
@@ -629,7 +762,7 @@ let opeSel = -1;
 function renderOpe(){
   const rows = DATA.ope_rubros, top = DATA.ope_top;
   chipRow('#ope-chips', rows, opeSel, 'Todos los rubros');
-  bars('#ope-bars', rows, 'var(--s-ope)', opeSel, r=>`<b>${esc(r.n)}</b> · ${plural(r.k,'gasto','gastos')}`);
+  bars('#ope-bars', rows, 'var(--s-ope)', opeSel, r=>`<b>${esc(r.n)}</b> · ${plural(r.k,'gasto','gastos')}`, DET.ope, x=>x.m);
   filtTable('#ope-table', top, opeSel>=0 ? rows[opeSel].n : null, 'Rubro');
   const m = rows[opeSel], suma = top.reduce((a,r)=>a+r.g,0);
   if(m){ const mostrado = top.filter(r=>r.m===m.n).reduce((a,r)=>a+r.g,0);

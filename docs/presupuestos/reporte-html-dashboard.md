@@ -14,7 +14,7 @@ El botón **Descargar reporte** del Dashboard baja un único archivo `.html` pen
 
 **Estructura = la del HTML de referencia de marketing** (encabezado con el badge "GO", pestañas, KPI destacado + 3 KPIs, barra apilada de reparto, comparativo, alertas, etc.); lo que se aplicó encima son **solo estilos** de GOCreate (`frontend/src/design/tokens.css`, `DESIGN_SYSTEM.md`): fondo oscuro con ruido y retícula de puntos, cristal en encabezado y barra de pestañas, naranja `#FB670B` como acento, tema claro con los neutros de marca. Series: Creadores naranja, Generales turquesa, Operativos violeta (paleta de gráficas de la app). Sin emojis. No cambiar el marcado del HTML para "rediseñar": si se quiere otro look, tocar el CSS.
 
-**Autocontenido y sin imágenes:** el archivo no incluye ninguna imagen (ni logo) ni pide nada a internet, así que no hay nada que pueda dejar de verse al compartirlo por correo, chat o visores. Solo las fuentes viajan en base64 (si un visor las bloquea, cae a la fuente del sistema sin perder nada). Archivos en `backend/app/reporte_assets/`: Nunito 700/800 (display), Inter 400/600 (cuerpo), JetBrains Mono 500 (cifras) — los mismos respaldos de la app mientras llegan Blauer Nue/Conthic (si el equipo que abre el archivo las tiene instaladas, las usa primero). Nunito/Inter/JetBrains son OFL (licencia de Nunito en la misma carpeta). Para cambiar la tipografía de marca cuando lleguen los woff2: reemplazar los archivos y ajustar `_RECURSOS` en `reporte_dashboard.py`.
+**Autocontenido:** el archivo no incluye imágenes de diseño (ni logo) ni pide nada a internet, así que no hay nada que pueda dejar de verse al compartirlo. Viajan en base64 las fuentes y los comprobantes del desglose; las fuentes (si un visor las bloquea, cae a la fuente del sistema sin perder nada). Archivos en `backend/app/reporte_assets/`: Nunito 700/800 (display), Inter 400/600 (cuerpo), JetBrains Mono 500 (cifras) — los mismos respaldos de la app mientras llegan Blauer Nue/Conthic (si el equipo que abre el archivo las tiene instaladas, las usa primero). Nunito/Inter/JetBrains son OFL (licencia de Nunito en la misma carpeta). Para cambiar la tipografía de marca cuando lleguen los woff2: reemplazar los archivos y ajustar `_RECURSOS` en `reporte_dashboard.py`.
 
 ## Contenido
 
@@ -22,6 +22,16 @@ Cuatro pestañas, cada una con el color de su serie: **Resumen** (KPIs, reparto 
 
 - Comparativo "vs mes pasado / año pasado": solo en periodo único (si no, la tarjeta se oculta y una nota lo explica).
 - Solo aparecen creadores con actividad (gastado o pendiente > 0), marcas y rubros con monto > 0.
+
+## Desglose gasto por gasto, con comprobante (03/12/26, para dirección)
+
+- Un «+» en cada marca (generales y creadores), rubro (operativos) y tarjeta de creador lista **todos** sus gastos del periodo: fecha, descripción, monto y comprobante. Las tarjetas KPI del Resumen tienen «+ Ver desglose», y cada bloque un «Desplegar todo».
+- Entran: tickets aprobados y pendientes (marcados, no suman), gastos generales y operativos. Rechazados y borrados no. Mismos filtros de fecha que los totales (`crud.get_expense_detail`).
+- El comprobante va **dentro del archivo** (`app/reporte_comprobantes.py`): bloque base64 por archivo, decodificado solo al abrirlo. Fotos reducidas a 1600 px en JPEG; PDF tal cual. Tope total de 80 MB antes de base64; lo que no quepa, o no esté en disco, sale como no disponible y se explica en «Notas».
+- Peso medido en producción el 03/12/26: un mes entre 8 y 17 MB; todo el histórico unos 61 MB. Arriba de ~25 MB no cabe como adjunto de correo.
+- **Quien reciba el archivo ve todos los comprobantes**, sin sesión.
+- Al imprimir o guardar como PDF se listan todos los gastos; los comprobantes, solo los que estaban abiertos.
+- Solo los comprobantes de tipo JPG, PNG o PDF se abren; cualquier otro tipo queda solo como descarga.
 
 ## Alertas y textos automáticos (reglas en `reporte_dashboard.py`)
 

@@ -820,6 +820,78 @@ def get_top_expenses(
     return items
 
 
+def get_expense_detail(
+    db: Session, start_date: Optional[date] = None, end_date: Optional[date] = None
+) -> dict:
+    """Cada gasto del periodo, uno por uno y con sus comprobantes, para el
+    desglose del reporte HTML. Mismos filtros que los totales: tickets y
+    generales por `upload_date`, operativos por `fecha_gasto`; nunca borrados.
+    De creadores entran los aprobados y, marcados aparte, los pendientes.
+    `archivos`: lista de (ruta en disco, mime). Más recientes primero."""
+    def _rango(q, columna):
+        if start_date:
+            q = q.filter(columna >= start_date)
+        if end_date:
+            q = q.filter(columna < end_date + timedelta(days=1))
+        return q.order_by(columna.desc())
+
+    tickets = _rango(
+        db.query(models.Ticket).filter(
+            models.Ticket.is_deleted == False,
+            models.Ticket.status.in_(
+                [models.TicketStatus.APROBADO.value, models.TicketStatus.PENDIENTE.value]
+            ),
+        ),
+        models.Ticket.upload_date,
+    ).all()
+    generales = _rango(
+        db.query(models.GeneralExpense).filter(models.GeneralExpense.is_deleted == False),
+        models.GeneralExpense.upload_date,
+    ).all()
+    operativos = _rango(
+        db.query(models.OperationalExpense).filter(models.OperationalExpense.is_deleted == False),
+        models.OperationalExpense.fecha_gasto,
+    ).all()
+
+    return {
+        "cre": [
+            {
+                "fecha": t.upload_date.date(),
+                "descripcion": t.notes,
+                "monto": float(t.amount),
+                "etiqueta": t.brand.name if t.brand else f"ID {t.brand_id}",
+                "creador_id": t.creator_id,
+                "creador": t.creator.name if t.creator else f"ID {t.creator_id}",
+                "pendiente": t.status == models.TicketStatus.PENDIENTE.value,
+                # Tickets anteriores a `ticket_media` solo tienen las columnas propias.
+                "archivos": [(m.file_path, m.mime_type) for m in sorted(t.media, key=lambda m: m.id)]
+                or [(t.file_path, t.mime_type)],
+            }
+            for t in tickets
+        ],
+        "gen": [
+            {
+                "fecha": g.upload_date.date(),
+                "descripcion": g.description,
+                "monto": float(g.amount),
+                "etiqueta": g.brand.name if g.brand else f"ID {g.brand_id}",
+                "archivos": [(g.file_path, g.mime_type)],
+            }
+            for g in generales
+        ],
+        "ope": [
+            {
+                "fecha": o.fecha_gasto,
+                "descripcion": o.description,
+                "monto": float(o.amount),
+                "etiqueta": o.rubro.nombre if o.rubro else f"ID {o.rubro_id}",
+                "archivos": [(o.file_path, o.mime_type)],
+            }
+            for o in operativos
+        ],
+    }
+
+
 def _calendar_month_bounds(year: int, month: int):
     """(inicio, inicio_del_siguiente_mes) del mes dado — mismo patrón `< fin`
     (exclusivo) que usa el resto del dashboard para no arrastrar el último día.

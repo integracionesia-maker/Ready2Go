@@ -200,6 +200,7 @@ def dashboard_report_html(
         "top_generales": crud.get_top_expenses(db, start_date=start_date, end_date=end_date, tipo="general", limit=5),
         "top_operativos": crud.get_top_expenses(db, start_date=start_date, end_date=end_date, tipo="operativo", limit=5),
         "tickets_per_day": crud.get_tickets_per_day(db, start_date=start_date, end_date=end_date),
+        "detalle": crud.get_expense_detail(db, start_date=start_date, end_date=end_date),
         "period_comparison": period_comparison_data,
         "periodo_unico": crud.detectar_periodo_unico(start_date, end_date),
         "start_date": start_date,

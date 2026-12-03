@@ -153,7 +153,7 @@ def test_texto_libre_no_puede_cerrar_el_script_ni_inyectar_html(logged_in_admin,
     assert _datos(resp)["gen_top"][0]["d"] == malicioso
     # ...pero en el HTML nunca aparece crudo.
     assert "<img src=x" not in resp.text
-    assert resp.text.count("</script>") == 2  # el de datos y el del código, nada más
+    assert resp.text.count("</script>") == 3  # el del comprobante, el de datos y el del código
 
 
 def test_la_plantilla_escapa_antes_de_usar_innerhtml(logged_in_admin):

@@ -6,6 +6,9 @@ plantilla y el JS del propio archivo los pinta — el HTML nunca consulta la API
 ni necesita sesión. Lo único externo son las fuentes de Google, con respaldo
 de sistema si no hay internet.
 
+El desglose gasto por gasto lleva sus comprobantes incrustados en el mismo
+archivo (ver `reporte_comprobantes.py`).
+
 Este módulo no toca la base de datos: recibe un diccionario con los datos ya
 consultados (lo arma `routers/dashboard.py`) y devuelve el HTML como `str`.
 Aquí también viven las alertas y los textos automáticos: reglas simples sobre
@@ -27,6 +30,8 @@ from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
+
+from .reporte_comprobantes import Comprobantes
 
 __all__ = ["construir_datos", "generar_html"]
 
@@ -157,7 +162,48 @@ def _frase_reparto(total: float, partes: list[tuple[str, float]], top_item: Opti
     return frase + "."
 
 
-def construir_datos(datos: dict) -> dict:
+def _detalle(detalle: dict, comprobantes: Comprobantes) -> dict:
+    """Gastos uno por uno. `m`: marca o rubro; `c`/`cn`: creador; `p`:
+    pendiente de aprobar (no cuenta en los totales); `a`: comprobantes."""
+    def _item(g: dict) -> dict:
+        item = {
+            "f": _fecha_corta(g["fecha"]),
+            "d": (g["descripcion"] or "").strip(),
+            "g": g["monto"],
+            "m": g["etiqueta"],
+            "a": [comprobantes.agregar(ruta, mime) for ruta, mime in g["archivos"]],
+        }
+        if "creador_id" in g:
+            item.update({"c": g["creador_id"], "cn": g["creador"], "p": g["pendiente"]})
+        return item
+
+    return {clave: [_item(g) for g in detalle.get(clave, [])] for clave in ("cre", "gen", "ope")}
+
+
+def _notas_comprobantes(comprobantes: Comprobantes) -> list[dict]:
+    notas = []
+    if comprobantes.incluidos:
+        notas.append({
+            "t": "Los comprobantes van dentro de este archivo.",
+            "s": "Se abren con el «+» de cada gasto, sin cuenta ni conexión; quien reciba el archivo puede verlos todos. "
+                 "Las fotos van comprimidas.",
+        })
+    if comprobantes.faltantes:
+        n = comprobantes.faltantes
+        notas.append({
+            "t": f"{n} {'comprobante registrado no se encontró' if n == 1 else 'comprobantes registrados no se encontraron'} en el servidor.",
+            "s": "El gasto sí aparece y suma; su archivo sale como no disponible.",
+        })
+    if comprobantes.omitidos:
+        n = comprobantes.omitidos
+        notas.append({
+            "t": f"{n} {'comprobante no cupo' if n == 1 else 'comprobantes no cupieron'} en el archivo por tamaño.",
+            "s": "Descarga el reporte de un periodo más corto para verlos.",
+        })
+    return notas
+
+
+def construir_datos(datos: dict, comprobantes: Optional[Comprobantes] = None) -> dict:
     """Arma el diccionario JSON-serializable que consume la plantilla."""
     summary = datos["summary"]
     kpi = datos["kpi"]
@@ -271,7 +317,12 @@ def construir_datos(datos: dict) -> dict:
         generado=generado,
     )
 
+    comprobantes = comprobantes or Comprobantes()
+    detalle = _detalle(datos.get("detalle") or {}, comprobantes)
+    notas += _notas_comprobantes(comprobantes)
+
     return {
+        "detalle": detalle,
         "meta": {
             "titulo": _titulo(start, periodo_unico),
             "periodo": _periodo_corto(start, end),
@@ -460,10 +511,12 @@ def generar_html(datos: dict) -> str:
     """HTML completo del reporte, en memoria (nunca escribe a disco). Los
     datos se sustituyen AL FINAL: así un texto libre que contenga un marcador
     (`__DATOS__`, `__F_INTER_400__`...) jamás se vuelve a interpretar."""
-    reporte = construir_datos(datos)
+    comprobantes = Comprobantes()
+    reporte = construir_datos(datos, comprobantes)
     titulo = f"{reporte['meta']['titulo']} · GOCreate"
     return (
         _plantilla_con_recursos()
         .replace("__TITULO__", html.escape(titulo))
+        .replace("__COMPROBANTES__", comprobantes.bloques_html())
         .replace("__DATOS__", _json_seguro(reporte))
     )
