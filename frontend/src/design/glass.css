@@ -14,6 +14,24 @@
   border-radius: var(--glass-radius);
 }
 
+/* Variantes de la receta, solo cambian el relleno:
+   .glass--cromo  cabecera, menú lateral y barra inferior (el fondo se percibe).
+   .glass--menu   menús desplegables (sólidos). Sin degradados de color ni
+                  resplandores que sigan al cursor (estilo NeoFilms). */
+.glass.glass--cromo {
+  background: var(--go-cromo-bg);
+}
+.glass.glass--menu {
+  background: var(--go-menu-bg);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass.glass--cromo {
+    background: var(--go-menu-bg);
+  }
+}
+
 /* Refracción real (borde que dobla la luz): filtro SVG feImage +
    feDisplacementMap + feSpecularLighting, montado una sola vez por
    <GlassFilterDefs id="go-glass-refract"> en el shell (nav + hero).
@@ -29,6 +47,6 @@
 /* Velo sólido detrás de todo texto sobre cristal. Alpha 1 siempre: si sale
    translúcido, la regla de contraste medido (4.5:1) queda violada. */
 .veil {
-  background: var(--veil-bg);
+  background: var(--go-elevado);
   border-radius: inherit;
 }

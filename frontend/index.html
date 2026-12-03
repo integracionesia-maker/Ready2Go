@@ -2,13 +2,18 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
       content="GOCreate — plataforma interna de marketing de Grupo Ortiz: presupuestos de creadores y control de préstamo de equipos."
     />
-    <!-- Barra del navegador móvil del color del fondo oscuro de la app -->
-    <meta name="theme-color" content="#262626" />
+    <!-- Barra del navegador y de la ventana instalada: el color del fondo, sigue al tema (theme-boot.js) -->
+    <meta name="theme-color" content="#09090b" />
+    <!-- Instalable como aplicación: manifiesto y metadatos de iPhone/Android -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="GOCreate" />
     <title>GOCreate — Grupo Ortiz</title>
     <!-- Entorno QA (host qa.*): prefija el título antes de que cargue la app. -->
     <script>

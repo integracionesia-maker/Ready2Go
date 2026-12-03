@@ -56,6 +56,23 @@ export function rutaInicioDe(permisos = {}) {
   return "/perfil";
 }
 
+/** A qué módulos tiene acceso alguien, según sus permisos. */
+export function accesoAModulos(permisos = {}) {
+  return {
+    presupuestos: (permisos.presupuestos || []).length > 0,
+    equipos: Object.keys(permisos).some((m) => m.startsWith("equipos_") && permisos[m].length > 0),
+  };
+}
+
+/** Entrada al módulo Equipos: quien solo puede solicitar y ver lo propio
+ * (marketing_basico) no tiene dashboard y entra directo a «Nuevo préstamo». */
+export function rutaDeEquipos(permisos = {}) {
+  const conDashboard =
+    permisos.equipos_inventario?.includes("ver") ||
+    permisos.equipos_prestamos?.some((a) => a !== "solicitar" && a !== "ver_propios");
+  return conDashboard ? "/equipos" : "/equipos/nuevo";
+}
+
 export const MODULE_NAV_ITEMS = [
   {
     to: "/",

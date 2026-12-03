@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import DateRangeFilter from "../components/DateRangeFilter";
 import DeleteConfirmModal from "../components/DeleteConfirmModal";
 import GeneralExpenseModal from "../components/GeneralExpenseModal";
@@ -107,6 +108,14 @@ export default function GeneralExpensesPage({ brands = [] }) {
   });
 
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  // `?nuevo=1` (acción «Nuevo gasto» de la portada) abre el formulario; el
+  // parámetro se retira para que recargar no lo vuelva a abrir.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (params.get("nuevo") !== "1") return;
+    setCreateModalOpen(true);
+    setParams({}, { replace: true });
+  }, [params, setParams]);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [rubrosModalOpen, setRubrosModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);

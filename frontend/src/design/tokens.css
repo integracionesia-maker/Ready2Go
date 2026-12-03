@@ -35,26 +35,43 @@
   --go-surface: var(--go-dark-800);
   --go-surface-raised: var(--go-dark-700);
   --go-surface-sunken: var(--go-dark-600);
-  --go-border: var(--go-dark-600);
+  --go-border: #323238;
   --go-text-primary: var(--go-white);
-  --go-text-secondary: var(--go-gray-2);
-  --go-text-muted: #6b7280;
+  --go-text-secondary: #dcdcd8;
+  --go-text-muted: #a1a1aa;
   --go-table-row-text: #d4d4d4;
   --go-input-bg: var(--go-dark-600);
-  --go-input-border: var(--go-dark-600);
+  --go-input-border: #3f3f46;
   --go-overlay: rgba(0, 0, 0, 0.6);
 
-  /* ── Cristal (liquid glass, WP7) — receta única, DESIGN_SYSTEM.md §Receta ─
-     Capa única semitransparente: el glass ES la superficie de texto, sin velo
-     separado. El color base es el del tema (oscuro=negro, claro=blanco) al 88%
-     de opacidad — suficiente para legibilidad 4.5:1 y para que el blur deje
-     pasar el fondo real. */
-  --glass-bg: color-mix(in srgb, var(--veil-bg) 88%, transparent);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  /* ── Cristal (liquid glass) — receta única, DESIGN_SYSTEM.md §Receta ─────
+     Estilo NeoFilms (2026-12-03): sin brillos de color. Los paneles suben un
+     escalón sobre el fondo (88%, texto legible) y se separan por su canto. */
+  --go-elevado: #1b1b1f;
+  --glass-bg: color-mix(in srgb, var(--go-elevado) 88%, transparent);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
   --glass-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.50);
   --glass-radius: 20px;
   --veil-bg: var(--go-dark-900);
+
+  /* Cromo (cabecera, menú lateral, selector de módulo y barra inferior): más
+     translúcido que un panel, para que el fondo se perciba. Los menús que se
+     despliegan van sólidos: anidados en la cabecera no pueden desenfocar. */
+  --go-cromo-bg: color-mix(in srgb, var(--go-elevado) 72%, transparent);
+  --go-menu-bg: var(--go-elevado);
+
+  /* Tarjetas planas (.go-card) */
+  --go-panel-bg: var(--go-elevado);
+  --go-panel-border: rgba(255, 255, 255, 0.11);
+  --go-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 30px -18px rgba(0, 0, 0, 0.75);
+
+  /* Sección activa en menús y velo neutro al pasar por encima */
+  --go-acento-texto: #ff8a3d;
+  --go-activo-bg: rgba(251, 103, 11, 0.13);
+  --go-activo-aro: rgba(251, 103, 11, 0.28);
+  --go-hover-bg: rgba(255, 255, 255, 0.07);
+  --go-separador: rgba(255, 255, 255, 0.16);
 
   /* ── Movimiento (`motion`) — respeta prefers-reduced-motion: reduce ──── */
   --go-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -80,16 +97,34 @@
   --go-surface: #ffffff;
   --go-surface-raised: #f7f6f0;
   --go-surface-sunken: var(--go-cream);
-  --go-border: #dcdbd0;
+  --go-border: #c5c5c5;
   --go-text-primary: var(--go-black);
   --go-text-secondary: var(--go-gray-1);
-  --go-text-muted: #8a8a8a;
+  --go-text-muted: #666666;
   --go-table-row-text: #3d3d3d;
   --go-input-bg: #ffffff;
   --go-input-border: #c5c5c5;
   --go-overlay: rgba(38, 38, 38, 0.5);
 
   --veil-bg: #ffffff;
+
+  /* Cristal y paneles en claro: el canto es OSCURO (uno blanco no se ve sobre
+     blanco), sin brillo superior y con sombra mínima. */
+  --go-elevado: #ffffff;
+  --glass-bg: color-mix(in srgb, var(--go-elevado) 88%, transparent);
+  --glass-highlight: inset 0 0 0 0 transparent;
+  --glass-rim: inset 0 0 0 1px rgba(38, 38, 38, 0.15);
+  --glass-shadow: 0 10px 30px -14px rgba(38, 38, 38, 0.22), 0 1px 3px rgba(38, 38, 38, 0.07);
+  --go-cromo-bg: color-mix(in srgb, var(--go-elevado) 72%, transparent);
+  --go-menu-bg: var(--go-elevado);
+  --go-panel-bg: var(--go-elevado);
+  --go-panel-border: rgba(38, 38, 38, 0.16);
+  --go-panel-shadow: 0 1px 3px rgba(38, 38, 38, 0.08);
+  --go-acento-texto: #b04300;
+  --go-activo-bg: rgba(251, 103, 11, 0.13);
+  --go-activo-aro: rgba(251, 103, 11, 0.32);
+  --go-hover-bg: rgba(38, 38, 38, 0.07);
+  --go-separador: rgba(38, 38, 38, 0.16);
 
   --go-glow: rgba(0, 0, 0, 0.05);
 

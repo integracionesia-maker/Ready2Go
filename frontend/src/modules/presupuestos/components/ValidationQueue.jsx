@@ -339,7 +339,7 @@ export default function ValidationQueue({ onChange }) {
 
       {/* ── Undo toast ──────────────────────────────────────────────── */}
       {undo && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 md:bottom-6">
           <div
             className="flex items-center gap-4 rounded-go px-5 py-3 shadow-lg"
             style={{ background: "var(--go-surface-raised)", border: "1px solid var(--go-border)" }}

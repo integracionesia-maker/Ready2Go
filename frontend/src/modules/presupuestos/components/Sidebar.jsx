@@ -1,7 +1,5 @@
-import { useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { LiquidGlow } from "@/design";
 import { ADMINISTRACION_ROLES, PRESUPUESTOS_ROLES, puedeValidarTickets } from "../roles";
 
 const NAV_ITEMS = [
@@ -67,7 +65,6 @@ const PROFILE_ITEM = {
  */
 export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount = 0, mobileOpen, onCloseMobile }) {
   const { user } = useAuth();
-  const asideRef = useRef(null);
 
   const labelClass = collapsed ? "md:hidden" : "";
 
@@ -89,35 +86,12 @@ export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount
       )}
 
       <aside
-        ref={asideRef}
-        className={`glass fixed left-2 md:left-3 bottom-2 md:bottom-3 top-[72px] md:top-[76px] z-40 flex h-[calc(100%-80px)] md:h-[calc(100%-88px)] w-60 flex-col transition-all duration-300 ${
+        className={`glass glass--cromo fixed left-2 md:left-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-3 top-[72px] md:top-[76px] z-40 flex md:h-[calc(100%-88px)] w-60 flex-col transition-all duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-[calc(100%+0.5rem)]"
         } md:translate-x-0 ${collapsed ? "md:w-16" : "md:w-60"}`}
-        style={{
-          borderColor: "var(--go-border)",
-          background: "color-mix(in srgb, var(--veil-bg) 68%, transparent)",
-        }}
       >
-        {/* Brillo liquid crystal: degradado base + resplandor que sigue al
-            cursor dentro del sidebar (2026-08-19). Colapsado, el brillo solo
-            se mueve en vertical (pinX). */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-          style={{ borderRadius: "inherit" }}
-        >
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(0deg, rgba(251,103,11,0.10) 0%, rgba(251,103,11,0.05) 30%, transparent 60%, rgba(251,103,11,0.03) 100%)",
-            }}
-          />
-          <LiquidGlow containerRef={asideRef} pinX={collapsed} size={240} />
-        </div>
-
         {/* ── Navigation ────────────────────────────────────────────────── */}
-        <nav aria-label="Navegacion de Presupuestos" className="flex-1 space-y-1 overflow-y-auto px-2.5 py-4">
+        <nav aria-label="Navegacion de Presupuestos" className="go-nav-lateral flex-1 space-y-1 overflow-y-auto px-2.5 py-4">
           {visibleItems.map((item) => (
             <NavLink
               key={item.to}
@@ -125,11 +99,6 @@ export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount
               end={item.end}
               title={item.label}
               onClick={onCloseMobile}
-              className="relative flex items-center gap-3 rounded-go px-3 py-3 md:py-2.5 font-display text-sm font-semibold tracking-wide transition-all duration-200"
-              style={({ isActive }) => ({
-                background: isActive ? "var(--go-surface-sunken)" : "transparent",
-                color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)",
-              })}
             >
               <svg
                 className="h-5 w-5 flex-shrink-0"
@@ -164,11 +133,7 @@ export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount
             to={PROFILE_ITEM.to}
             title={PROFILE_ITEM.label}
             onClick={onCloseMobile}
-            className="flex items-center gap-3 rounded-go px-3 py-3 font-display text-sm font-semibold tracking-wide transition-all duration-200 md:hidden"
-            style={({ isActive }) => ({
-              background: isActive ? "var(--go-surface-sunken)" : "transparent",
-              color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)",
-            })}
+            className="md:!hidden"
           >
             <svg
               className="h-5 w-5 flex-shrink-0"
@@ -184,10 +149,7 @@ export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount
         </nav>
 
         {/* ── Nuevo Ticket ──────────────────────────────────────────────── */}
-        {/* pb-20 solo <640px: deja que el botón libere el switch de módulos,
-            que flota fijo abajo (AppShell, sm:hidden) y si no lo taparía. A
-            partir de sm el switch desaparece y vuelve el padding normal. */}
-        <div className="relative z-10 px-2.5 pb-20 sm:pb-3">
+        <div className="px-2.5 pb-3">
           <button
             onClick={onNewTicket}
             title="Nuevo Ticket"
@@ -204,7 +166,7 @@ export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount
         <button
           onClick={onToggle}
           title={collapsed ? "Expandir menú" : "Minimizar menú"}
-          className="relative z-10 hidden items-center justify-center border-t py-3 transition-colors hover:bg-white/5 md:flex"
+          className="relative z-10 hidden items-center justify-center border-t py-3 transition-colors hover:bg-[var(--go-hover-bg)] md:flex"
           style={{ borderColor: "var(--go-border)", color: "var(--go-text-secondary)" }}
         >
           <svg

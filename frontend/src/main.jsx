@@ -6,7 +6,11 @@ import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ErrorBoundary, ToastProvider } from "./design";
 import App from "./App";
+import { iniciarInstalacion } from "./shell/instalacion/instalacion";
 import "./index.css";
+
+// El aviso «se puede instalar» del navegador puede llegar antes de pintar nada: se escucha desde ya.
+iniciarInstalacion();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

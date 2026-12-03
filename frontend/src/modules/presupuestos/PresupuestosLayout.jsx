@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import UploadTicketModal from "./components/UploadTicketModal";
+import BarraMovil from "@/shell/barra/BarraMovil";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoadingScreen from "./components/LoadingScreen";
 import { NotFoundPage, SkeletonShimmer } from "@/design";
@@ -145,7 +146,7 @@ export default function PresupuestosLayout() {
           sidebarCollapsed ? "md:ml-16" : "md:ml-60"
         }`}
       >
-        <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-7xl px-4 py-8 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-8 lg:px-8">
           {error && (
             <div
               className="mb-6 rounded-go border px-4 py-3 font-body text-sm"
@@ -167,6 +168,11 @@ export default function PresupuestosLayout() {
                 <HomePage
                   creators={creators}
                   onNewTicket={() => setModalOpen(true)}
+                  ticketsPendientes={pendingCount}
+                  puedeValidar={canValidate}
+                  cargando={loading}
+                  fallo={networkError || Boolean(error)}
+                  onReintentar={() => loadData()}
                 />
               }
             />
@@ -278,6 +284,15 @@ export default function PresupuestosLayout() {
           </Suspense>
         </div>
       </main>
+
+      <BarraMovil
+        modulo="presupuestos"
+        menuAbierto={mobileMenuOpen}
+        onMenu={() => setMobileMenuOpen((v) => !v)}
+        onCerrarMenu={() => setMobileMenuOpen(false)}
+        onTicket={() => setModalOpen(true)}
+        insignias={{ validacion: pendingCount }}
+      />
 
       {modalOpen && (
         <UploadTicketModal

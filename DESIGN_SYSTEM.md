@@ -19,7 +19,7 @@
 
 ## Modos
 
-Solo modo oscuro implementado (`background: var(--go-dark-900)` fijo en `App.jsx`). No hay toggle claro/oscuro como en otros proyectos del portafolio (ej. market_intelligence).
+Oscuro (por omision) y claro, con boton en la cabecera (`ThemeContext.jsx`, `tokens.css`, `public/theme-boot.js`).
 
 ## Estados
 
@@ -51,18 +51,29 @@ Space Grotesk e Inter salen. Fallbacks: `'Blauer Nue', 'Nunito', 'Poppins', sans
 
 ## Receta de cristal (fuente unica — no improvisar variantes)
 
-```css
-.glass {
-  background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);   /* Safari exige el prefijo */
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.25),      /* highlight superior */
-    inset 0 0 0 1px rgba(255,255,255,.08),    /* rim hairline */
-    0 24px 48px -12px rgba(0,0,0,.55);        /* sombra externa */
-  border-radius: 20px;
-}
-```
+Vigente desde el 2026-12-03 (estilo NeoFilms). Los valores viven en `frontend/src/design/tokens.css`; los componentes no escriben colores.
+
+| Pieza | Clase | Relleno (oscuro / claro) |
+|---|---|---|
+| Panel y modal | `.glass` | `--go-elevado` (`#1b1b1f` / `#fff`) al 88% |
+| Cabecera, menu lateral, selector de modulo | `.glass.glass--cromo` | `--go-elevado` al 72%: el fondo se percibe |
+| Barra inferior del celular | `.glass.glass--cromo.go-barra` | `--go-elevado` al 72% |
+| Menu desplegable | `.glass.glass--menu` | solido (anidado en la cabecera no puede desenfocar) |
+| Tarjeta plana | `.go-card` | solida, borde `--go-panel-border`, sombra `--go-panel-shadow`, radio 16px |
+
+Todas las de cristal: `backdrop-filter: blur(20px) saturate(180%)`, radio 20px, canto interior (`--glass-rim`: blanco 9% en oscuro,
+negro 15% en claro) y sombra externa (profunda en oscuro, corta en claro). Sin `backdrop-filter` disponible quedan solidas.
+
+- **Sin brillos:** nada de degradados naranja de fondo ni resplandores que sigan al cursor.
+- **Menu lateral** (`.go-nav-lateral`): activa con tinte y aro naranja, texto `--go-acento-texto` (`#ff8a3d` / `#b04300`) y marcador de
+  4px a la izquierda; al pasar por encima, velo neutro.
+- **Botones de cabecera** (`.go-boton-redondo`): circulos de 40px. En el perfil solo las iniciales; nombre y rol van dentro del menu.
+- **Barra inferior** (`shell/barra/BarraMovil.jsx`, solo menos de 768px): 64px, respeta el area segura; hasta tres secciones por rol,
+  accion del modulo en un circulo naranja al centro y «Menu». Queda sobre el cajon y bajo los modales; se esconde al escribir. El
+  contenido deja `6rem` de aire abajo.
+- **Al desplazar** aparece `.go-franja`: lo que pasa bajo la cabecera se desvanece en el color de la pagina.
+- **Contraste:** texto secundario `#dcdcd8` en oscuro y `#535353` en claro. Medido sobre pantalla el 2026-12-03 en cabecera, menu,
+  selector y tarjetas: minimo 4.89:1.
 
 Refraccion real (borde que dobla la luz): filtro SVG `feImage` + `feDisplacementMap` + `feSpecularLighting` aplicado como `backdrop-filter: url(#glass)`.
 
@@ -101,3 +112,5 @@ Bundle inicial < 250 KB gz. Code splitting por ruta (`equipos`, `presupuestos`, 
 | 2026-07-27 | Liquid glass en toda la app, shell nuevo, se migran las vistas de Presupuestos | Jose |
 | 2026-07-27 | Tipografia oficial de marca (Blauer Nue + Conthic + JetBrains Mono) | Jose |
 | 2026-07-27 | Acoplar el modulo de Equipos a la identidad de marca (pedido explicito en la reunion con marketing) | Marketing / Jose |
+| 2026-12-03 | Estilo NeoFilms: sin brillos, cromo negro (blanco en claro) translucido, paneles con mas contraste y botones circulares | Damian |
+| 2026-12-03 | Aplicacion instalable (icono con isotipo naranja sobre negro) y barra inferior en celular en lugar de la hamburguesa y las pestanas flotantes | Damian |

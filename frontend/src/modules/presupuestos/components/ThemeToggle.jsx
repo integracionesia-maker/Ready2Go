@@ -9,8 +9,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       title={isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
       aria-label={isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
-      className="flex h-10 w-10 sm:h-9 sm:w-9 flex-shrink-0 items-center justify-center rounded-go transition-colors hover:bg-white/5"
-      style={{ color: "var(--go-text-secondary)" }}
+      className="go-boton-redondo"
     >
       {isDark ? (
         <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">

@@ -168,6 +168,14 @@ if os.path.isdir(_frontend_dist):
         candidato = os.path.realpath(os.path.join(_frontend_dist, full_path))
         dentro = candidato == _frontend_dist or candidato.startswith(_frontend_dist + os.sep)
         if dentro and os.path.isfile(candidato):
+            if candidato.endswith(".webmanifest"):
+                # App instalable: sin el tipo explicito sale como texto plano.
+                return FileResponse(candidato, media_type="application/manifest+json",
+                                    headers={"Cache-Control": "no-cache"})
+            if os.path.basename(candidato) == "sw.js":
+                # El service worker debe revalidarse para poder reemplazarse.
+                return FileResponse(candidato, media_type="text/javascript",
+                                    headers={"Cache-Control": "no-cache"})
             if candidato.endswith(".html"):
                 # El HTML es el cascaron de la SPA: sin no-cache el navegador
                 # puede quedarse con una copia vieja (FileResponse solo manda

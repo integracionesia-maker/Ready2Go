@@ -92,9 +92,82 @@
 
   /* ── GO card ──────────────────────────────────────────────────────── */
   .go-card {
-    @apply rounded-go-lg border p-4 sm:p-6;
-    background: var(--go-surface-raised);
-    border-color: var(--go-border);
+    @apply rounded-go-xl border p-4 sm:p-6;
+    background: var(--go-panel-bg);
+    border-color: var(--go-panel-border);
+    box-shadow: var(--go-panel-shadow);
+  }
+
+  /* ── Navegación del menú lateral (estilo NeoFilms) ────────────────── */
+  .go-nav-lateral a {
+    @apply relative flex items-center gap-3 rounded-go px-3 py-3 font-display text-sm
+           font-semibold tracking-wide transition-colors duration-200 md:py-2.5;
+    color: var(--go-text-secondary);
+  }
+  .go-nav-lateral a:hover {
+    color: var(--go-text-primary);
+    background: var(--go-hover-bg);
+  }
+  /* La sección activa: tinte y aro naranjas, y un marcador sólido a la
+     izquierda que se ve igual con la barra contraída. */
+  .go-nav-lateral a[aria-current="page"] {
+    color: var(--go-acento-texto);
+    background: var(--go-activo-bg);
+    box-shadow: inset 0 0 0 1px var(--go-activo-aro);
+    font-weight: 700;
+  }
+  .go-nav-lateral a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 4px;
+    border-radius: 0 999px 999px 0;
+    background: var(--go-orange);
+  }
+
+  /* ── Botón circular de la cabecera (tema, perfil) ─────────────────── */
+  .go-boton-redondo {
+    @apply flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full
+           font-display text-xs font-bold transition-colors duration-200;
+    color: var(--go-text-secondary);
+    box-shadow: inset 0 0 0 1px var(--go-panel-border);
+  }
+  .go-boton-redondo:hover,
+  .go-boton-redondo[aria-expanded="true"] {
+    color: var(--go-text-primary);
+    background: var(--go-hover-bg);
+  }
+
+  /* ── Barra inferior del celular (shell/barra) ──────────────────────
+     Va sobre los cajones (z-40) y bajo los modales (z-50). Se despega del
+     borde lo que pida el indicador de inicio del teléfono. */
+  .go-barra {
+    @apply fixed left-2 right-2 z-[45] flex h-16 items-stretch gap-1 p-1.5;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  }
+  .go-barra-item {
+    @apply flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl
+           px-0.5 font-display text-[10px] font-bold transition-colors duration-200;
+    color: var(--go-text-secondary);
+  }
+  .go-barra-item[aria-current="page"],
+  .go-barra-item[aria-expanded="true"] {
+    color: var(--go-acento-texto);
+    background: var(--go-activo-bg);
+    box-shadow: inset 0 0 0 1px var(--go-activo-aro);
+  }
+
+  /* ── Franja bajo la cabecera ──────────────────────────────────────────
+     Aparece al desplazar: lo que pasa por debajo de la cabecera translúcida
+     se desvanece en el color de la página en vez de verse encimado. */
+  .go-franja {
+    @apply pointer-events-none fixed inset-x-0 top-0 z-30 h-20 opacity-0 transition-opacity duration-200;
+    background: linear-gradient(to bottom, var(--go-bg) calc(100% - 0.75rem), transparent);
+  }
+  .go-franja.es-visible {
+    @apply opacity-100;
   }
 
   /* ── GO input ─────────────────────────────────────────────────────── */
@@ -182,7 +255,7 @@
     color: var(--go-text-secondary);
   }
   .go-table tbody tr {
-    border-bottom: 1px solid var(--go-border);
+    border-bottom: 1px solid var(--go-separador);
     transition: background 150ms;
   }
   .go-table tbody tr:hover {

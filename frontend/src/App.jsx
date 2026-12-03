@@ -7,6 +7,7 @@ import EquiposLayout from "./modules/equipos/EquiposLayout";
 import { NotFoundPage, QaBanner, ScrollToTop, SkeletonShimmer } from "@/design";
 
 const LoginPage = lazy(() => import("./modules/presupuestos/pages/LoginPage"));
+const InstalarPage = lazy(() => import("./shell/instalacion/InstalarPage"));
 const InicioPage = lazy(() => import("./modules/equipos/pages/InicioPage"));
 const DashboardEquiposPage = lazy(() => import("./modules/equipos/pages/DashboardEquiposPage"));
 const InventarioPage = lazy(() => import("./modules/equipos/pages/InventarioPage"));
@@ -40,6 +41,15 @@ export default function App() {
         element={
           <Suspense fallback={<div className="min-h-screen" />}>
             <LoginPage />
+          </Suspense>
+        }
+      />
+      {/* Pública: se puede mandar el enlace para abrirlo en el celular antes de entrar. */}
+      <Route
+        path="/instalar"
+        element={
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <InstalarPage />
           </Suspense>
         }
       />

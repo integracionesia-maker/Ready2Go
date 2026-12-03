@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import GlassNav from "@/design/GlassNav";
-import { MODULE_NAV_ITEMS } from "./navItems";
+import { MODULE_NAV_ITEMS, accesoAModulos, rutaDeEquipos } from "./navItems";
 import { useAuth } from "@/context/AuthContext";
 
 /**
@@ -15,25 +15,13 @@ export default function ModuleTabs() {
   const { user } = useAuth();
   const permisos = user?.permisos || {};
 
-  const acceso = useMemo(
-    () => ({
-      presupuestos: (permisos.presupuestos || []).length > 0,
-      equipos: Object.keys(permisos).some((m) => m.startsWith("equipos_") && permisos[m].length > 0),
-    }),
-    [permisos]
-  );
-
-  // marketing_basico: solo solicitar préstamos y ver propios — sin dashboard.
-  const equiposDashboard =
-    permisos.equipos_inventario?.includes("ver") ||
-    permisos.equipos_prestamos?.some((a) => a !== "solicitar" && a !== "ver_propios");
-
   const items = useMemo(() => {
-    const visibles = MODULE_NAV_ITEMS.filter((item) => acceso[item.moduleKey]);
-    return visibles.map((item) =>
-      item.to === "/equipos" && !equiposDashboard ? { ...item, to: "/equipos/nuevo" } : item
+    const acceso = accesoAModulos(permisos);
+    const equipos = rutaDeEquipos(permisos);
+    return MODULE_NAV_ITEMS.filter((item) => acceso[item.moduleKey]).map((item) =>
+      item.moduleKey === "equipos" ? { ...item, to: equipos } : item
     );
-  }, [acceso, equiposDashboard]);
+  }, [permisos]);
 
   // Con acceso a un solo módulo, no hay nada que conmutar.
   if (items.length < 2) return null;

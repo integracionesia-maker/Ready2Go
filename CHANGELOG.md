@@ -4,6 +4,75 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-03 — GOCreate se instala en el celular y tiene barra inferior
+
+Solo en local; sin publicar. Falta probar la instalación en un teléfono real (necesita HTTPS, es decir, desplegar).
+
+### Agregado
+
+- Aplicación instalable: manifiesto, iconos (isotipo naranja sobre negro), ventana propia sin barra del navegador y pantalla de «sin conexión».
+- Pantalla pública «Descargar aplicación» (`/instalar`), con botón de instalar donde el navegador lo ofrece y pasos por equipo donde no. Se llega desde el menú de perfil.
+- Barra inferior en celular (menos de 768 px): hasta tres secciones según el rol, botón central para nuevo ticket o nuevo préstamo y «Menú». Se esconde mientras se escribe. La lógica está en `shell/barra/logica.js` (`node --test src/shell/barra/logica.test.mjs`).
+- El servidor entrega `sw.js` y el manifiesto con su tipo y `Cache-Control: no-cache`.
+
+### Actualizado
+
+- El color de la barra del sistema sigue al tema (negro o blanco).
+
+### Eliminado
+
+- En celular, las pestañas flotantes de módulo y el botón de hamburguesa de la cabecera: los sustituye la barra inferior.
+
+El service worker solo guarda la pantalla de «sin conexión» y su icono: no deja datos ni pantallas de la aplicación en el teléfono.
+
+---
+
+## 2026-12-03 — Estilo NeoFilms en cabecera, menús y paneles
+
+Solo en local; sin publicar. Detalle de valores: `DESIGN_SYSTEM.md` §Receta de cristal.
+
+### Actualizado
+
+- Cabecera, menús laterales y selector Presupuestos / Equipos: negros (blancos en tema claro) y translúcidos, sin degradado naranja ni resplandor.
+- Paneles y tarjetas con fondo un escalón arriba del de la página y canto visible; texto secundario y atenuado con más contraste; líneas entre filas de tabla más marcadas.
+- Sección activa del menú con tinte y aro naranja y marcador a la izquierda.
+- Botón de tema y de perfil circulares e iguales; en la cabecera quedan las iniciales y el nombre y rol pasan al menú.
+- Al desplazar, el contenido que pasa bajo la cabecera se desvanece.
+
+### Eliminado
+
+- `design/LiquidGlow.jsx` (el resplandor que seguía al cursor).
+
+---
+
+## 2026-12-03 — Inicios de Presupuestos y Equipos con pendientes y acciones por rol
+
+Solo en local; sin publicar. Receta: `AVANCES/optimizacion/07-pagina-inicio-tarjetas-de-funciones.md`.
+
+### Actualizado
+
+- La portada de Presupuestos saluda y muestra arriba las acciones principales (Nuevo gasto, Nuevo ticket, Nuevo préstamo, según el rol) y los pendientes: tickets por validar, préstamos atrasados, firmas, colas de aprobación y borradores. Cada pendiente lleva a su pantalla.
+- Las tarjetas de acceso se filtran por rol y ahora incluyen Validación; `SectionCard` pasa de cristal a superficie plana.
+- El rol creador conserva su presupuesto y el conteo de sus tickets.
+- «Nuevo gasto» abre el formulario en Gastos Generales (`/gastos-generales?nuevo=1`).
+- El menú de Equipos toma sus destinos de `modules/equipos/navegacion.js`, compartido con las portadas.
+- La lógica de qué se muestra está en `shell/inicio/logica.js` (`node --test src/shell/inicio/logica.test.mjs`).
+- La portada de Equipos sigue el mismo orden. Sus tarjetas son las del menú (un creador ya no ve Dashboard, Activos ni Aprobaciones) y marketing básico ya no recibe un error al entrar.
+
+### Corregido
+
+- «Requiere atención» del inicio de Equipos mostraba a un creador préstamos que no podía abrir. Ahora se arma con el listado de préstamos, que el servidor acota por persona.
+
+- Móvil: las pestañas flotantes de módulo ya no quedan encima de los formularios (`z-[45]`, debajo de los modales) ni tapan el final de las páginas.
+- Móvil: en pantallas bajas «Registrar Ticket» quedaba fuera de la ventana; ahora el formulario se desplaza (probado a 375×780, 375×667 y 320×568).
+
+### Pendiente
+
+- El formulario de gasto (`GeneralExpenseModal`) tiene el mismo recorte en pantallas bajas: a 320×568 no se alcanza «Registrar Gasto».
+- `/api/equipment/dashboard` sigue sin filtrar por usuario: la portada ya no lo usa, pero el endpoint entrega folios y responsables de todos a quien tenga `equipos_inventario:ver`.
+
+---
+
 ## 2026-12-03 — Correo por Resend con diseño propio
 
 ### Agregado

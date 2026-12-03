@@ -1,10 +1,10 @@
 import { Outlet } from "react-router-dom";
 import GlassFilterDefs from "@/design/GlassFilterDefs";
-import ModuleTabs from "./ModuleTabs";
 
 /**
  * Chrome genérico del shell (B-I04).
- * ModuleTabs en header (desktop) y flotante abajo (móvil).
+ * ModuleTabs vive en el header; en celular el cambio de módulo está en la barra
+ * inferior que monta cada layout (shell/barra/BarraMovil.jsx).
  * GlassFilterDefs se monta una sola vez aquí.
  */
 export default function AppShell() {
@@ -12,10 +12,6 @@ export default function AppShell() {
     <>
       <GlassFilterDefs />
       <Outlet />
-      {/* Mobile: floating module switch pinned to bottom */}
-      <div className="fixed bottom-3 left-2 right-2 z-50 flex justify-center sm:hidden">
-        <ModuleTabs />
-      </div>
     </>
   );
 }

@@ -17,6 +17,8 @@ import { motion, useReducedMotion } from "motion/react";
  * prefers-reduced-motion no se mueve, solo cambia de opacidad (requisito no
  * opcional de 01-I1-shell.md).
  */
+const PILDORA = { background: "var(--go-activo-bg)", boxShadow: "inset 0 0 0 1px var(--go-activo-aro)" };
+
 export default function GlassNav({ items, ariaLabel, refract = true, transparent = false }) {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
@@ -24,17 +26,10 @@ export default function GlassNav({ items, ariaLabel, refract = true, transparent
   return (
     <nav
       aria-label={ariaLabel}
-      className={`glass ${refract && !transparent ? "glass--refract" : ""} relative inline-flex items-center gap-1 p-1.5`}
-      style={transparent ? { background: "color-mix(in srgb, var(--veil-bg) 55%, transparent)", backdropFilter: "blur(14px) saturate(140%)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.04), 0 1px 3px rgba(0,0,0,0.18)" } : undefined}
+      className={`glass ${transparent ? "glass--cromo" : refract ? "glass--refract" : ""} relative inline-flex items-center gap-1 p-1`}
+      style={transparent ? { borderRadius: 999, boxShadow: "inset 0 0 0 1px var(--go-panel-border)" } : undefined}
     >
-      <div className={`${transparent ? "" : "veil"} absolute inset-0 -z-10`} aria-hidden="true" />
-      {transparent && (
-        <div
-          className="absolute inset-0 -z-10"
-          aria-hidden="true"
-          style={{ background: "color-mix(in srgb, var(--veil-bg) 55%, transparent)", borderRadius: "inherit" }}
-        />
-      )}
+      {!transparent && <div className="veil absolute inset-0 -z-10" aria-hidden="true" />}
       {items.map((item) => {
         const isActive = item.isActive
           ? item.isActive(location.pathname)
@@ -50,7 +45,7 @@ export default function GlassNav({ items, ariaLabel, refract = true, transparent
             onClick={(e) => {
               if (item.disabled) e.preventDefault();
             }}
-            className={`relative z-10 flex items-center gap-2 rounded-go px-4 py-2 font-display text-sm font-semibold transition-colors duration-200 ${
+            className={`relative z-10 flex items-center gap-2 rounded-full px-4 py-2 font-display text-sm font-semibold transition-colors duration-200 ${
               item.disabled ? "pointer-events-none opacity-40" : ""
             }`}
           >
@@ -58,8 +53,8 @@ export default function GlassNav({ items, ariaLabel, refract = true, transparent
               (reduceMotion ? (
                 <motion.span
                   key="pill"
-                  className="absolute inset-0 -z-[1] rounded-go"
-                  style={{ background: "var(--go-surface-sunken)" }}
+                  className="absolute inset-0 -z-[1] rounded-full"
+                  style={PILDORA}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.15 }}
@@ -67,12 +62,12 @@ export default function GlassNav({ items, ariaLabel, refract = true, transparent
               ) : (
                 <motion.span
                   layoutId="go-nav-pill"
-                  className="absolute inset-0 -z-[1] rounded-go"
-                  style={{ background: "var(--go-surface-sunken)" }}
+                  className="absolute inset-0 -z-[1] rounded-full"
+                  style={PILDORA}
                   transition={{ type: "spring", stiffness: 500, damping: 40 }}
                 />
               ))}
-            <span className="relative" style={{ color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)" }}>
+            <span className="relative" style={{ color: isActive ? "var(--go-acento-texto)" : "var(--go-text-secondary)" }}>
               {item.label}
             </span>
           </NavLink>
