@@ -1,7 +1,7 @@
 # GOCreate — Plataforma de Marketing (Presupuestos + Control de Equipos) — Grupo Ortiz
 
 <!-- observatorio-regla:inicio -->
-## REGLA DE TRABAJO PERMANENTE — Observatorio (regla de Damián, 04/11/26; actualizada el 30/11/26 al modelo de avance comprometido — aplica a TODA sesión)
+## REGLA DE TRABAJO PERMANENTE — Observatorio (regla de Damián, 04/11/26; actualizada el 30/11/26 al modelo de avance comprometido y endurecida el 01/12/26: tarjeta al empezar, JAMÁS al terminar — aplica a TODA sesión)
 
 Tienes conectado el Observatorio de Grupo Ortiz por MCP (herramientas `mcp__observatorio__*`; si aparecen diferidas, cárgalas con
 ToolSearch en UNA sola llamada: `quien_soy`, `mis_proyectos`, `mi_tablero`, `mis_entregables`, `crear_tarjeta`, `editar_tarjeta`,
@@ -53,8 +53,8 @@ que ella puede. Cada persona usa SU llave; no se comparten.
    el sistema fusiona los duplicados.
 3. Llama a `mis_entregables` con el slug del proyecto y elige el **entregable**:
    - Si hay uno abierto, a nombre de la persona, que claramente corresponde: úsalo y dile cuál.
-   - Si ninguno corresponde, hay duda o el que corresponde es de otra persona: **pregunta antes de ligar o crear**. Hazlo al arrancar;
-     puedes avanzar mientras contesta y creas la tarjeta en cuanto responda.
+   - Si ninguno corresponde, hay duda o el que corresponde es de otra persona: **pregunta antes de ligar o crear**, al arrancar, y **espera la
+     respuesta antes del primer cambio** (leer y explorar sí puedes mientras tanto). La tarjeta se crea en cuanto responda y antes de modificar nada.
    - Un entregable nuevo nace «no comprometido». Va con `entregable_nuevo` (el resultado, en pocas palabras) y `entregable_detalle`
      (lo que debe cumplir para darse por entregado, comprobable: es el criterio con el que se verifica). Nunca crees uno parecido a
      otro que ya existe.
@@ -65,8 +65,20 @@ que ella puede. Cada persona usa SU llave; no se comparten.
    «slug-tema-AAAAMMDD»).
 5. Máximo 3 tarjetas en curso. Si no cabe, créala en `por_hacer` (sin `en_curso`), avisa y **trabaja igual, sin pedir permiso**.
 
-Abre la tarjeta al empezar, no al terminar. Si de plano se olvidó y el trabajo ya está hecho, crea UNA sola por entregable que agrupe lo
-hecho y dilo en el detalle («registro posterior»); nunca una por cada cosa.
+**REGLA ESTRICTA — la tarjeta se abre al EMPEZAR, JAMÁS al terminar.**
+
+- La tarjeta se crea con `en_curso=true` **antes del primer cambio del paso**: antes de editar o crear archivos, correr comandos que
+  modifiquen algo, hacer commits o desplegar. Leer, explorar y consultar el Observatorio sí van antes.
+- El tiempo entre abrir y cerrar una tarjeta es el tiempo real del trabajo, y de ahí salen las métricas de la persona. Crear una tarjeta
+  de algo ya terminado, o crearla y cerrarla en la misma respuesta, inventa tareas de menos de un minuto y falsea esas métricas.
+- **Prohibido el registro posterior.** Si al ir a cerrar un paso descubres que no abriste su tarjeta, NO la crees ni la cierres: ni una
+  que «agrupe lo hecho», ni con la nota «registro posterior», ni varias. Díselo a la persona en tu respuesta («no abrí la tarjeta al
+  empezar») con una línea de lo que se hizo, y deja que decida: sumarlo como evidencia (`adjuntar_evidencia`) de una tarjeta que sí esté
+  abierta, o registrarlo ella misma en la página del Observatorio. Si te lo pide al final, explícale que eso falsea sus métricas y
+  remítela a la página.
+- **Antes de crear, pregúntate:** «¿ya modifiqué algo en esta sesión para este paso?». Si sí y no hay tarjeta abierta, aplica el punto
+  anterior.
+- Nunca subas por lote tarjetas de trabajo ya hecho, ni muevas varias tarjetas a «hecho» seguidas al final de la sesión.
 
 **5. Mientras trabajas**
 
@@ -79,6 +91,8 @@ hecho y dilo en el detalle («registro posterior»); nunca una por cada cosa.
 
 **6. Al terminar (lo más importante)**
 
+- **Solo cierras tarjetas que abriste al empezar su paso** (regla estricta de la sección 4). Nunca crees una tarjeta para cerrarla en el
+  mismo momento.
 - **La tarjeta se cierra cuando su paso quedó hecho y con evidencia.** Con código basta el commit local: no esperes push, despliegue ni
   merge. `adjuntar_evidencia` con el enlace de CADA commit
   (`https://github.com/<dueño>/<repo>/commit/<sha completo de 40 caracteres>`, sácalo de `git log`) y luego `mover_tarjeta` a "hecho"
