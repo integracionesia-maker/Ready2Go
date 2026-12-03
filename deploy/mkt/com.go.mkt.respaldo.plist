@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  LaunchAgent del respaldo diario de la Mac mini de marketing (usuario integraciones), 03:30.
+  Instalar:
+    mkdir -p ~/respaldos ~/Library/LaunchAgents
+    cp com.go.mkt.respaldo.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.go.mkt.respaldo.plist
+  Correr ahora (prueba):  launchctl kickstart gui/$(id -u)/com.go.mkt.respaldo
+  Quitar:                 launchctl bootout gui/$(id -u)/com.go.mkt.respaldo
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.go.mkt.respaldo</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/integraciones/respaldos/respaldo_diario.sh</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>3</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/Users/integraciones/Library/Logs/respaldo-mkt.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/integraciones/Library/Logs/respaldo-mkt.log</string>
+</dict>
+</plist>
