@@ -421,6 +421,38 @@ def crear(db: Session, datos: dict, actor: User) -> Loan:
     return prestamo
 
 
+CAMPOS_EDITABLES_DEL_BORRADOR = (
+    "area",
+    "empresa",
+    "motivo",
+    "notas_responsiva",
+    "fecha_entrega",
+    "fecha_regreso_esperada",
+)
+
+
+def actualizar_borrador(db: Session, prestamo: Loan, datos: dict, actor: User) -> Loan:
+    """Corrige los datos del paso 1 de un borrador (boton "Atras" del wizard).
+
+    Solo cambia lo que llega. El beneficiario sigue la misma regla que `crear`:
+    un creador SIEMPRE es su propio beneficiario (se ignora lo que mande), y para
+    el resto, si llega cualquier dato del responsable se recalculan los tres con
+    los mismos valores por defecto que el alta (el "Otro" sin cuenta no trae
+    `responsable_user_id`, y entonces el responsable queda como quien llena el
+    formulario). El router ya valido que sea un borrador.
+    """
+    cambios = {campo: datos[campo] for campo in CAMPOS_EDITABLES_DEL_BORRADOR if campo in datos}
+
+    if actor.role != "creador" and any(
+        campo in datos for campo in ("responsable_user_id", "responsable_nombre", "responsable_email")
+    ):
+        cambios["responsable_user_id"] = datos.get("responsable_user_id") or actor.id
+        cambios["responsable_nombre"] = datos.get("responsable_nombre") or actor.full_name
+        cambios["responsable_email"] = datos.get("responsable_email") or actor.email
+
+    return actualizar(db, prestamo, cambios)
+
+
 def actualizar(db: Session, prestamo: Loan, cambios: dict) -> Loan:
     for campo, valor in cambios.items():
         setattr(prestamo, campo, valor)

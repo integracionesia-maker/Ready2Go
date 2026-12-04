@@ -7,6 +7,7 @@ import { usePermisos } from "../permisos/usePermisos";
 import RequierePermiso from "../permisos/RequierePermiso";
 import EquipmentCard from "../components/EquipmentCard";
 import EquipmentFormModal from "../components/EquipmentFormModal";
+import { categoriasDelInventario } from "../categorias";
 import EquipmentAuditModal from "../components/EquipmentAuditModal";
 import EquipmentFichaModal from "../components/EquipmentFichaModal";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
@@ -88,7 +89,7 @@ export default function InventarioPage() {
     SORTABLE_COLUMNS
   );
 
-  async function cargar() {
+  async function cargar({ refrescarCategorias = false } = {}) {
     setLoading(true);
     setError(null);
     setPermisosNoDisponibles(false);
@@ -102,12 +103,13 @@ export default function InventarioPage() {
         offset: filtros.offset,
       });
       setResultado(data);
-      if (categoriasConocidas.length === 0) {
-        // Semilla única de opciones de filtro: no hay enum de categorías en
-        // el contrato (es texto libre), así que se aprende del propio
-        // inventario en vez de inventar una lista fija.
+      if (categoriasConocidas.length === 0 || refrescarCategorias) {
+        // Catálogo de categorías: no hay enum en el contrato (es texto), así
+        // que se aprende del propio inventario. Sirve de filtro y de catálogo
+        // al registrar o editar un equipo; tras guardar uno se vuelve a leer
+        // para que una categoría nueva ya aparezca.
         const todas = await fetchEquipmentList({ limit: 200 });
-        setCategoriasConocidas([...new Set(todas.items.map((i) => i.categoria))].sort());
+        setCategoriasConocidas(categoriasDelInventario(todas.items));
       }
     } catch (e) {
       if (esCodigo(e, "PERMISOS_NO_DISPONIBLES")) {
@@ -395,20 +397,22 @@ export default function InventarioPage() {
 
       {modalCrear && (
         <EquipmentFormModal
+          categorias={categoriasConocidas}
           onClose={() => setModalCrear(false)}
           onSuccess={() => {
             setModalCrear(false);
-            cargar();
+            cargar({ refrescarCategorias: true });
           }}
         />
       )}
       {modalEditar && (
         <EquipmentFormModal
           equipo={modalEditar}
+          categorias={categoriasConocidas}
           onClose={() => setModalEditar(null)}
           onSuccess={() => {
             setModalEditar(null);
-            cargar();
+            cargar({ refrescarCategorias: true });
           }}
         />
       )}

@@ -134,6 +134,42 @@ def crear_prestamo(
     return _ficha(db, prestamo)
 
 
+@router.patch("/{loan_id:int}", response_model=schemas_loans.LoanDetail)
+def editar_borrador(
+    loan_id: int,
+    data: schemas_loans.LoanUpdate,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(require_perm("equipos_prestamos", "solicitar")),
+):
+    """Corrige los datos del paso 1 de un borrador (boton "Atras" del wizard de
+    Nuevo prestamo, hallazgo de QA). Aditivo al contrato: ninguna ruta ni campo
+    congelado cambia.
+
+    Solo un borrador: una vez confirmado ya hay carta responsiva con esos datos
+    y cambiarlos en silencio la dejaria desfasada (la fecha de regreso esperada
+    tiene su propia ruta, abierta a todo el ciclo de vida). Mismo permiso que
+    crear el borrador y los renglones: `solicitar`.
+    """
+    prestamo = _prestamo_visible(request, db, current_user, loan_id)
+    if prestamo.estado != EstadoPrestamo.BORRADOR.value:
+        raise TransicionInvalida(
+            "Solo se pueden editar los datos de un borrador. Este prestamo ya se confirmo."
+        )
+
+    cambios = data.model_dump(exclude_unset=True)
+    prestamo = crud_loans.actualizar_borrador(db, prestamo, cambios, current_user)
+    crud.log_audit(
+        db,
+        actor_user_id=current_user.id,
+        action="loan.update_borrador",
+        target_type="loan",
+        target_id=prestamo.id,
+        details=", ".join(sorted(cambios)) or None,
+    )
+    return _ficha(db, prestamo)
+
+
 @router.get("/", response_model=schemas_loans.LoanListResponse)
 def listar_prestamos(
     request: Request,

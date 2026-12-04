@@ -193,6 +193,21 @@ test.describe.serial("Flujo completo de un préstamo de Equipos (extremo a extre
     await page.locator('button[type="submit"]').click();
     await page.waitForSelector("text=Equipos disponibles", { timeout: 10_000 });
 
+    // Hallazgo de QA: del paso 2 se puede volver al 1 para corregir datos. El
+    // formulario conserva lo capturado, y al guardar se edita el MISMO borrador
+    // (PATCH) en vez de crear otro.
+    await page.getByTestId("paso2-atras").click();
+    await expect(page.locator('input[type="text"]').nth(0)).toHaveValue("Contenido");
+    await expect(page.locator('input[type="text"]').nth(1)).toHaveValue(MOTIVO);
+    await page.locator('input[type="text"]').nth(0).fill("Contenido Digital");
+    const [respuestaPatch] = await Promise.all([
+      page.waitForResponse((r) => r.request().method() === "PATCH" && /\/api\/loans\/\d+$/.test(r.url())),
+      page.locator('button[type="submit"]').click(),
+    ]);
+    expect(respuestaPatch.status()).toBe(200);
+    expect((await respuestaPatch.json()).area).toBe("Contenido Digital");
+    await page.waitForSelector("text=Equipos disponibles", { timeout: 10_000 });
+
     async function agregarPrimeroDisponible() {
       await page.getByRole("button", { name: "+ Agregar" }).first().click();
       const cargador = page.locator("select.go-select");

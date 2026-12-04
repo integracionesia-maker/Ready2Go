@@ -4,6 +4,39 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-04 — Equipos: categorías de un catálogo y botón «Atrás» en Nuevo préstamo (hallazgos de QA)
+
+Solo en local; sin publicar. Con luz verde de Jose para estos dos cambios en Control de Equipos.
+
+### Agregado
+
+- **Categoría del equipo con catálogo** (Inventario → alta/edición): un selector con las categorías que ya existen en el inventario y la opción «Otra categoría…» para escribir una nueva. Una categoría nueva se compara sin importar mayúsculas ni acentos contra las existentes para no duplicarla («camara» reutiliza «Cámara»). Solo frontend (`categorias.js`); el campo `categoria` de la API sigue siendo texto libre.
+- **Botón «Atrás» en el paso 2 de Nuevo préstamo**: regresa al paso 1 con lo capturado y, al guardar, corrige el mismo borrador en vez de crear otro. Backend: `PATCH /api/loans/{id}` (aditivo al contrato; solo borradores; auditoría `loan.update_borrador`).
+
+### Documentado, sin cambios de código
+
+- Tres observaciones de QA son diseño vigente y quedaron explicadas en `docs/equipos/hallazgos-qa-2026-12.md`: autorizar una entrega no exige firmas, registrar una devolución no exige autorización previa, y solo el titular de la firma (hoy Melisa Avendaño) puede firmar como quien entrega.
+
+---
+
+## 2026-12-04 — Los gastos se pueden editar y se corrigen cuatro hallazgos de QA en Presupuestos
+
+Solo en local; sin publicar.
+
+### Agregado
+
+- **Editar un gasto general u operativo ya registrado** (`PUT /api/general-expenses/{id}` y `PUT /api/operational-expenses/{id}`): cambia solo lo que se manda (marca o rubro, monto, descripción y, en operativos, la fecha del gasto). El comprobante es opcional: sin archivo nuevo se conserva el actual; con uno nuevo se reemplaza y el anterior se borra del disco hasta que el cambio ya quedó guardado. Un gasto borrado no se edita (404), sin cambios responde 400, `upload_date` no se toca y cada edición queda en la bitácora (`general-expense.update`, `operational-expense.update`). Cambiar la fecha de un operativo lo mueve de mes en el Dashboard y los reportes.
+- Acción «Editar» en cada fila de Gastos Generales; reutiliza el formulario de alta con los valores del gasto, sin selector de tipo y con el comprobante opcional.
+
+### Corregido
+
+- **Hora:** las fechas con hora de tickets, gastos, usuarios y paquetes salían sin zona y el navegador las mostraba 6 horas adelantadas (un gasto registrado a las 10:45 aparecía a las 4:45 pm). Ahora viajan con `+00:00` (tipo `FechaHoraUTC` en `tz.py`).
+- **Usuario al editar:** la edición de usuario muestra el usuario, en solo lectura.
+- **Observaciones al validar:** las observaciones que escribe el creador se ven al aprobar o rechazar un ticket.
+- **Comprobante:** el visor confirma la sesión antes de cargar el archivo y reintenta una vez; antes dejaba de verse pasados los 15 minutos de la cookie de sesión.
+
+---
+
 ## 2026-12-03 — Cada pantalla tiene su tarjeta de título y todo el contenido va en un panel
 
 Solo en local; sin publicar.
