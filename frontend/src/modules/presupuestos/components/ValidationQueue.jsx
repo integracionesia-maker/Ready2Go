@@ -19,6 +19,25 @@ function formatDate(iso) {
   });
 }
 
+// Lo que escribió el creador al subir el ticket: quien decide debe verlo antes
+// de aprobar o rechazar (hallazgo de QA). Sin observaciones no se pinta nada.
+function ObservacionesDelCreador({ notes }) {
+  const texto = (notes || "").trim();
+  if (!texto) return null;
+  return (
+    <div
+      className="rounded-go border px-4 py-3"
+      style={{ background: "var(--go-surface)", borderColor: "var(--go-border)" }}
+      data-testid="observaciones-ticket"
+    >
+      <p className="go-eyebrow mb-1">Observaciones del creador</p>
+      <p className="whitespace-pre-wrap break-words font-body text-sm" style={{ color: "var(--go-text-primary)" }}>
+        {texto}
+      </p>
+    </div>
+  );
+}
+
 const UNDO_SECONDS = 5;
 
 const SORTABLE_COLUMNS = [
@@ -259,6 +278,7 @@ export default function ValidationQueue({ onChange }) {
               ¿Aprobar el ticket de <strong>{approveTarget.creator_name}</strong> por{" "}
               <strong>{formatMXN(approveTarget.amount)}</strong>?
             </p>
+            <ObservacionesDelCreador notes={approveTarget.notes} />
             {wouldGoNegative && (
               <div
                 className="rounded-go border px-4 py-3 font-body text-sm"
@@ -287,6 +307,7 @@ export default function ValidationQueue({ onChange }) {
               Rechazar el ticket de <strong>{rejectTarget.creator_name}</strong> por{" "}
               <strong>{formatMXN(rejectTarget.amount)}</strong>. El motivo es obligatorio y lo verá el creador.
             </p>
+            <ObservacionesDelCreador notes={rejectTarget.notes} />
             <div>
               <label className="go-eyebrow mb-1.5 block">Motivo del rechazo</label>
               <textarea

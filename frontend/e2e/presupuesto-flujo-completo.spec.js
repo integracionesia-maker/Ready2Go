@@ -43,6 +43,7 @@ const BRAND_NAME = `Marca Flujo ${RUN_ID}`;
 const TRAS_DESHACER = { timeout: 12_000 };
 const TICKET_AMOUNT = 500; // < 2000 (monto del ciclo semanal), no fuerza negativo
 const REJECTION_REASON = `Comprobante ilegible E2E ${RUN_ID}`;
+const OBSERVACION_CREADOR = `Compra urgente para la sesion E2E ${RUN_ID}`;
 
 async function login(page, identificador, password) {
   await page.goto("/login");
@@ -225,6 +226,7 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
       mimeType: "application/pdf",
       buffer: ticketFileBuffer(),
     });
+    await modal.locator("textarea").fill(OBSERVACION_CREADOR);
     await modal.locator('button:has-text("Registrar Ticket")').click();
     await expect(modal.getByText("Ticket registrado exitosamente.")).toBeVisible();
 
@@ -238,6 +240,8 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
     const row = page.locator("tr", { hasText: CREATOR_NAME });
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Aprobar" }).click();
+    // Hallazgo de QA: las observaciones del creador se ven al aprobar.
+    await expect(page.locator(".fixed.inset-0").getByTestId("observaciones-ticket")).toContainText(OBSERVACION_CREADOR);
     await page.locator(".fixed.inset-0").getByRole("button", { name: "Aprobar", exact: true }).click();
     await expect(page.locator("tr", { hasText: CREATOR_NAME })).toHaveCount(0, TRAS_DESHACER);
 

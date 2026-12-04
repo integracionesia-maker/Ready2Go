@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchMe } from "@/api";
 import SkeletonShimmer from "./SkeletonShimmer";
 import { useMobile } from "./useMobile";
 
@@ -42,7 +43,7 @@ function acotar(valor, min, max) {
 }
 
 export default function MediaViewer({
-  url,
+  url: urlRecibida,
   fileName = "archivo",
   // Por defecto imagen: es el caso de las fotos de Equipos, donde el backend
   // no expone el mime en el listado.
@@ -60,6 +61,26 @@ export default function MediaViewer({
   onNext,
 }) {
   const esMovil = useMobile();
+
+  // El archivo se pide por URL con la cookie de sesión, que dura 15 minutos. Un
+  // <img> o un <iframe> no pueden reintentar tras un 401 como lo hace `fetch`:
+  // si la sesión caducó con la pantalla abierta, el comprobante "desaparecía"
+  // (hallazgo de QA). Se confirma la sesión antes de darle la URL al navegador;
+  // `fetchMe` renueva la cookie solo si hace falta.
+  const [sesionLista, setSesionLista] = useState(false);
+  const [reintento, setReintento] = useState(0);
+  useEffect(() => {
+    let vivo = true;
+    fetchMe()
+      .catch(() => {})
+      .finally(() => {
+        if (vivo) setSesionLista(true);
+      });
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  const url = sesionLista ? urlRecibida : null;
 
   const [vista, setVista] = useState(VISTA_INICIAL);
   const [imgError, setImgError] = useState(false);
@@ -402,10 +423,21 @@ export default function MediaViewer({
 
             {url && esImagen && !imgError && (
               <img
+                key={reintento}
                 src={url}
                 alt={title || fileName}
                 onLoad={alCargarImagen}
-                onError={() => setImgError(true)}
+                onError={() => {
+                  // Primer fallo: la sesión pudo caducar entre la comprobación y
+                  // la carga. Se renueva y se pide una vez más antes de rendirse.
+                  if (reintento === 0) {
+                    fetchMe()
+                      .catch(() => {})
+                      .finally(() => setReintento(1));
+                    return;
+                  }
+                  setImgError(true);
+                }}
                 draggable={false}
                 className="max-h-full max-w-full select-none object-contain"
                 style={{
