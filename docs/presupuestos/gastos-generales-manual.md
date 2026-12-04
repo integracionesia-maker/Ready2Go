@@ -50,6 +50,16 @@ La tabla principal combina **ambos tipos** en un solo listado (más recientes pr
 
 Los dos tipos se exportan por separado (dos flujos de exportación independientes, cada uno con sus propios meses) — no hay, por ahora, un PDF combinado de ambos tipos a la vez. Esta exportación es independiente del reporte PDF del Dashboard (`docs/presupuestos/presupuestos-y-validacion.md` §6).
 
+## Editar un gasto
+
+Si un gasto se capturó con un dato equivocado, no hace falta borrarlo y volver a subir el comprobante: en su fila, menú de acciones → **Editar**. El formulario se abre con los valores del gasto y se puede cambiar:
+
+- **General:** marca, monto y descripción.
+- **Operativo:** rubro, monto, descripción y fecha del gasto (cambiarla lo mueve de mes en el Dashboard y los reportes).
+- **Comprobante (los dos):** opcional. Si no eliges otro archivo se conserva el actual; si subes uno, reemplaza al anterior.
+
+El tipo (general u operativo) no se cambia. Un gasto ya eliminado no se puede editar, la fecha en que se registró no cambia y cada edición queda en la bitácora de auditoría (`general-expense.update` / `operational-expense.update`). Mismo permiso que crear y eliminar: `admin`, `superadmin`, `marketing_presupuestos` y `marketing_admin`. Endpoints: `PUT /api/general-expenses/{id}` y `PUT /api/operational-expenses/{id}` (multipart; solo cambia lo que se manda).
+
 ## Eliminar un gasto
 
 Botón **"Eliminar"** en cada fila:

@@ -192,7 +192,10 @@ export default function UploadTicketModal({
   /* ── Render ──────────────────────────────────────────────────────────── */
 
   return (
-    <div className="fixed inset-0 !m-0 z-50 flex items-center justify-center p-4" style={{ background: "var(--go-overlay)" }} onClick={submitting ? undefined : onClose}>
+    // La capa se desplaza completa: en pantallas bajas el formulario es más alto
+    // que la ventana y centrado sin scroll dejaba el botón de envío fuera.
+    <div className="fixed inset-0 !m-0 z-50 overflow-y-auto" style={{ background: "var(--go-overlay)" }} onClick={submitting ? undefined : onClose}>
+      <div className="flex min-h-full items-center justify-center p-4">
       <div
         className="glass relative w-full max-w-lg overflow-hidden"
         onClick={(e) => e.stopPropagation()}
@@ -509,6 +512,7 @@ export default function UploadTicketModal({
             </button>
           </div>
         </form>
+      </div>
       </div>
       </div>
     </div>

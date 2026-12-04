@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { EmptyState, GlassPanel, SkeletonShimmer, useToast, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { EmptyState, SkeletonShimmer, useToast, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
 import { esCodigo } from "@/api";
 import { fetchLoans, fetchLoanById, loanResponsivaUrl } from "../api";
 import { usePermisos } from "../permisos/usePermisos";
 import RegistrarDevolucionModal from "../components/RegistrarDevolucionModal";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const ESTADOS_ACTIVOS = ["prestado", "pendiente_confirmacion", "incompleto"];
 
@@ -164,12 +165,10 @@ export default function ActivosPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <h1 className="font-display text-lg font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
-        Préstamos activos <span style={{ color: "var(--go-orange)" }}>({filtrados.length})</span>
-      </h1>
+    <div className="go-pagina">
+      <CabeceraDePagina subtitulo={`${filtrados.length} préstamos en curso`} />
 
-      <GlassPanel className="flex flex-wrap items-end gap-3 p-4 sm:p-5">
+      <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[220px] flex-1">
           <label className="go-eyebrow mb-1.5 block">Buscar</label>
           <input
@@ -201,12 +200,12 @@ export default function ActivosPage() {
             ))}
           </select>
         </div>
-      </GlassPanel>
+      </div>
 
       {pageItems.length === 0 ? (
         <EmptyState title="Sin préstamos activos" message="Ningún préstamo coincide con estos filtros." />
       ) : (
-        <GlassPanel className="p-4 sm:p-6">
+        <div className="min-w-0">
         <div className="go-table-scroll-wrapper">
           <div className="overflow-x-auto rounded-go-lg border go-table-scroll" style={{ borderColor: "var(--go-border)" }}>
             <table className="go-table w-full">
@@ -286,7 +285,7 @@ export default function ActivosPage() {
             </table>
           </div>
         </div>
-        </GlassPanel>
+        </div>
       )}
 
       {pageItems.length > 0 && (

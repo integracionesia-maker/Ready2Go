@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Modal from "../components/Modal";
 import DateRangeFilter from "../components/DateRangeFilter";
-import { GlassPanel, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
 import { fetchAuditLogs, fetchUsers } from "@/api";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
@@ -163,14 +164,10 @@ export default function AuditLogPage() {
   }, [users]);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-lg font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
-          Auditoría del Sistema <span style={{ color: "var(--go-orange)" }}>({total})</span>
-        </h1>
-      </div>
+    <div className="go-pagina">
+      <CabeceraDePagina subtitulo={`${total} eventos registrados`} />
 
-      <GlassPanel className="p-4 sm:p-6 space-y-4">
+      <div className="space-y-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[220px] flex-1">
             <label className="go-eyebrow mb-1.5 block">Buscar</label>
@@ -237,7 +234,7 @@ export default function AuditLogPage() {
           endDate={filters.endDate}
           onChange={(start, end) => handleFilterChange({ startDate: start, endDate: end })}
         />
-      </GlassPanel>
+      </div>
 
       {error && (
         <div
@@ -266,7 +263,7 @@ export default function AuditLogPage() {
           <p>No hay entradas de auditoría con estos filtros.</p>
         </div>
       ) : (
-        <GlassPanel className="p-4 sm:p-6">
+        <div className="min-w-0">
           <div className="go-table-scroll-wrapper">
             <div className="overflow-x-auto rounded-go-lg border go-table-scroll" style={{ borderColor: "var(--go-border)" }}>
               <table className="go-table w-full">
@@ -389,7 +386,7 @@ export default function AuditLogPage() {
               </div>
             </div>
           </div>
-        </GlassPanel>
+        </div>
       )}
 
       {detailLog && (

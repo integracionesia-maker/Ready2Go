@@ -39,7 +39,7 @@ export default class ErrorBoundary extends Component {
 
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
-        <div className="glass w-full max-w-md">
+        <div className="glass glass--liso w-full max-w-md">
           <div className="veil px-6 py-10 text-center">
             <p
               className="font-mono text-4xl font-bold leading-none"

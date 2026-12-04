@@ -5,6 +5,7 @@ import { esCodigo, fetchBrands, fetchCreators } from "@/api";
 import { useAuth } from "@/context/AuthContext";
 import {
   createLoan,
+  updateLoan,
   fetchLoans,
   fetchLoanById,
   addLoanItem,
@@ -201,16 +202,17 @@ export default function NuevoPrestamoPage() {
 
     setEnviandoPaso1(true);
     try {
-      const nuevo = await conManejoDeSesion(() =>
-        createLoan({
-          ...beneficiario,
-          area,
-          empresa: empresaSel,
-          motivo,
-          fecha_regreso_esperada: fechaRegreso,
-          notas_responsiva: notas || null,
-        })
-      );
+      const datos = {
+        ...beneficiario,
+        area,
+        empresa: empresaSel,
+        motivo,
+        fecha_regreso_esperada: fechaRegreso,
+        notas_responsiva: notas || null,
+      };
+      // Con «Atrás» el borrador ya existe en el servidor: se corrige ese mismo
+      // (con sus equipos) en vez de crear otro.
+      const nuevo = await conManejoDeSesion(() => (loan ? updateLoan(loan.id, datos) : createLoan(datos)));
       setLoan(nuevo);
       setPaso(2);
     } catch (e) {
@@ -506,7 +508,7 @@ export default function NuevoPrestamoPage() {
 
           <div className="flex justify-end">
             <button type="submit" disabled={enviandoPaso1} className="btn-go">
-              {enviandoPaso1 ? "Creando..." : "Siguiente"}
+              {enviandoPaso1 ? (loan ? "Guardando..." : "Creando...") : "Siguiente"}
             </button>
           </div>
         </GlassPanel>
@@ -591,7 +593,10 @@ export default function NuevoPrestamoPage() {
                 ))}
               </ul>
             )}
-            <div className="mt-4 flex justify-end">
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <button type="button" onClick={() => setPaso(1)} className="btn-go-ghost" data-testid="paso2-atras">
+                Atrás
+              </button>
               <button type="button" disabled={loan.items.length === 0} onClick={() => setPaso(3)} className="btn-go disabled:opacity-40">
                 Siguiente
               </button>

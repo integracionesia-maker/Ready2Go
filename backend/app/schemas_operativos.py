@@ -11,10 +11,12 @@ necesita el id para pedir el comprobante a `GET /{id}/file`.
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date
 from typing import List, Optional
 
 from pydantic import BaseModel, Field
+
+from .tz import FechaHoraUTC
 
 
 # ── Rubros (catalogo) ────────────────────────────────────────────────────────
@@ -49,10 +51,10 @@ class OperationalExpenseResponse(BaseModel):
     fecha_gasto: date
     file_name: str
     mime_type: str
-    upload_date: datetime
+    upload_date: FechaHoraUTC
     created_by_user_id: Optional[int] = None
     is_deleted: bool
-    deleted_at: Optional[datetime] = None
+    deleted_at: Optional[FechaHoraUTC] = None
 
     model_config = {"from_attributes": True}
 

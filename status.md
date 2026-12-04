@@ -42,7 +42,7 @@ Detalle: `CHANGELOG.md` (hasta 19/10/26). Reglas vigentes: `CLAUDE.md`.
 1. Cabeceras de seguridad (CSP, HSTS, `nosniff`) y su verificacion en el borde; ver `SECURITY.md` gaps 1-2.
 2. Respaldos programados de DB y `uploads/` (hoy solo en cada deploy); BACKLOG #3.
 3. Correr `migrate_rbac_aditivo.py` en produccion para sembrar `ADMIN_USUARIOS`.
-4. Confirmar con Damian el estado real del correo en produccion (`NOTIF_ENABLED`, SMTP).
+4. Desplegar el correo por Resend y activarlo en Administración del Sistema → Correo (`docs/correo/correo-resend.md`).
 
 ## Stack
 

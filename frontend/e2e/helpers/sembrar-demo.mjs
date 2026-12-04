@@ -18,18 +18,14 @@
 // contraseña forzada quedan a cargo de quien llama (varían: auth.spec.js
 // rota la contraseña del superadmin, otros specs no).
 
+import { crearCreadorPorUI } from "./preparar.mjs";
+
 function ticketFileBuffer(sufijo, indice) {
   return Buffer.from(`%PDF-1.4\n% comprobante de prueba sembrar-demo ${sufijo}-${indice}\n`);
 }
 
-async function crearCreador(page, nombre, montoCiclo, ciclo) {
-  await page.click('button:has-text("Nuevo Creador")');
-  const modal = page.locator(".fixed.inset-0");
-  await modal.locator('input[type="text"]').fill(nombre);
-  await modal.locator('input[type="number"]').fill(String(montoCiclo));
-  await modal.locator("select").selectOption(ciclo);
-  await modal.locator('button:has-text("Crear")').click();
-  await modal.waitFor({ state: "detached" }).catch(() => {});
+async function crearCreador(page, nombre, montoCiclo, ciclo, usuario) {
+  await crearCreadorPorUI(page, { nombre, usuario, correo: `${usuario}@test.com`, monto: montoCiclo, periodo: ciclo });
   await page.locator("tr", { hasText: nombre }).first().waitFor({ state: "visible" });
 }
 
@@ -93,7 +89,7 @@ export async function sembrarDemo(page, {
   await page.click('button:has-text("Creadores")');
   for (let i = 0; i < numCreadores; i++) {
     const nombre = `Creador Demo ${sufijo}-${i}`;
-    await crearCreador(page, nombre, montoCiclo, cicloPeriodo);
+    await crearCreador(page, nombre, montoCiclo, cicloPeriodo, `demo.${sufijo}.${i}`);
     creadores.push(nombre);
   }
 

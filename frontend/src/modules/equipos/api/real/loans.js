@@ -11,6 +11,11 @@ export function createLoan(data) {
   return request("/loans/", { method: "POST", body: JSON.stringify(data) });
 }
 
+/** Corrige los datos del paso 1 de un borrador (botón «Atrás» del wizard). */
+export function updateLoan(loanId, data) {
+  return request(`/loans/${loanId}`, { method: "PATCH", body: JSON.stringify(data) });
+}
+
 export function fetchLoans({ estado, mios, q, desde, hasta, limit, offset } = {}) {
   const params = new URLSearchParams();
   if (estado) params.set("estado", estado);

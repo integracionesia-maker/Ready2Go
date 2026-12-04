@@ -1,6 +1,7 @@
 import { GlassPanel, usePageTitle } from "@/design";
 
 import { formatMXN } from "@/design";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const MONTH_ABBR = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
@@ -123,17 +124,8 @@ export default function CreatorList({ creators }) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2
-          className="font-display text-lg font-bold uppercase tracking-[0.06em]"
-          style={{ color: "var(--go-text-primary)" }}
-        >
-          Creadores{" "}
-          <span style={{ color: "var(--go-orange)" }}>({activos.length})</span>
-        </h2>
-        <span className="go-eyebrow">Ciclo vigente por creador</span>
-      </div>
+    <div className="go-pagina">
+      <CabeceraDePagina subtitulo={`${activos.length} activos · ciclo vigente por creador`} />
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {activos.map((c) => (

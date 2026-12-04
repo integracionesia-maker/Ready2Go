@@ -4,6 +4,167 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-04 — Equipos: categorías de un catálogo y botón «Atrás» en Nuevo préstamo (hallazgos de QA)
+
+Solo en local; sin publicar. Con luz verde de Jose para estos dos cambios en Control de Equipos.
+
+### Agregado
+
+- **Categoría del equipo con catálogo** (Inventario → alta/edición): un selector con las categorías que ya existen en el inventario y la opción «Otra categoría…» para escribir una nueva. Una categoría nueva se compara sin importar mayúsculas ni acentos contra las existentes para no duplicarla («camara» reutiliza «Cámara»). Solo frontend (`categorias.js`); el campo `categoria` de la API sigue siendo texto libre.
+- **Botón «Atrás» en el paso 2 de Nuevo préstamo**: regresa al paso 1 con lo capturado y, al guardar, corrige el mismo borrador en vez de crear otro. Backend: `PATCH /api/loans/{id}` (aditivo al contrato; solo borradores; auditoría `loan.update_borrador`).
+
+### Documentado, sin cambios de código
+
+- Tres observaciones de QA son diseño vigente y quedaron explicadas en `docs/equipos/hallazgos-qa-2026-12.md`: autorizar una entrega no exige firmas, registrar una devolución no exige autorización previa, y solo el titular de la firma (hoy Melisa Avendaño) puede firmar como quien entrega.
+
+---
+
+## 2026-12-04 — Los gastos se pueden editar y se corrigen cuatro hallazgos de QA en Presupuestos
+
+Solo en local; sin publicar.
+
+### Agregado
+
+- **Editar un gasto general u operativo ya registrado** (`PUT /api/general-expenses/{id}` y `PUT /api/operational-expenses/{id}`): cambia solo lo que se manda (marca o rubro, monto, descripción y, en operativos, la fecha del gasto). El comprobante es opcional: sin archivo nuevo se conserva el actual; con uno nuevo se reemplaza y el anterior se borra del disco hasta que el cambio ya quedó guardado. Un gasto borrado no se edita (404), sin cambios responde 400, `upload_date` no se toca y cada edición queda en la bitácora (`general-expense.update`, `operational-expense.update`). Cambiar la fecha de un operativo lo mueve de mes en el Dashboard y los reportes.
+- Acción «Editar» en cada fila de Gastos Generales; reutiliza el formulario de alta con los valores del gasto, sin selector de tipo y con el comprobante opcional.
+
+### Corregido
+
+- **Hora:** las fechas con hora de tickets, gastos, usuarios y paquetes salían sin zona y el navegador las mostraba 6 horas adelantadas (un gasto registrado a las 10:45 aparecía a las 4:45 pm). Ahora viajan con `+00:00` (tipo `FechaHoraUTC` en `tz.py`).
+- **Usuario al editar:** la edición de usuario muestra el usuario, en solo lectura.
+- **Observaciones al validar:** las observaciones que escribe el creador se ven al aprobar o rechazar un ticket.
+- **Comprobante:** el visor confirma la sesión antes de cargar el archivo y reintenta una vez; antes dejaba de verse pasados los 15 minutos de la cookie de sesión.
+
+---
+
+## 2026-12-03 — Cada pantalla tiene su tarjeta de título y todo el contenido va en un panel
+
+Solo en local; sin publicar.
+
+### Actualizado
+
+- Todas las pantallas con sesión, de Presupuestos y de Equipos, se arman igual: una tarjeta de título (nombre, descripción o cifras, acciones e ícono de la sección) y debajo un panel con el contenido.
+- La separación entre cabecera, menú, tarjeta de título, panel y bordes es la misma: 12 px (8 px en celular).
+- Las acciones y pestañas de cada pantalla pasaron a la tarjeta de título; los filtros y las tablas van directo en el panel, sin tarjetas que los envuelvan.
+- Los títulos ya no van en mayúsculas.
+
+---
+
+## 2026-12-03 — El fondo punteado se ve a través de la cabecera, los menús y los paneles
+
+Solo en local; sin publicar.
+
+### Actualizado
+
+- Cabecera, menú lateral, selector de módulo, tarjetas y paneles son translúcidos y sin desenfoque, como en NeoFilms. El punteado del fondo es un poco más marcado.
+- La barra inferior y el menú abierto del celular, los menús desplegables, los diálogos y los avisos siguen desenfocando lo que tapan.
+- Al desplazar, la franja bajo la cabecera conserva el punteado.
+
+### Corregido
+
+- El texto rojo de comparación del Dashboard ya llega a 4.5:1 de contraste en tema oscuro.
+
+---
+
+## 2026-12-03 — Control de Equipos avisa cuando falta la razón social emisora
+
+Solo en local; sin publicar.
+
+### Corregido
+
+- Sin una razón social activa con RFC, confirmar un préstamo respondía error 500. Ahora responde 409 `EMISORA_NO_CONFIGURADA` con un aviso legible y el préstamo sigue en borrador.
+- En el mismo caso, una firma subida quedaba guardada sin que la carta se regenerara, y ya no se podía volver a subir. Ahora se rechaza antes de guardarla.
+
+---
+
+## 2026-12-03 — GOCreate se instala en el celular y tiene barra inferior
+
+Solo en local; sin publicar. Falta probar la instalación en un teléfono real (necesita HTTPS, es decir, desplegar).
+
+### Agregado
+
+- Aplicación instalable: manifiesto, iconos (isotipo naranja sobre negro), ventana propia sin barra del navegador y pantalla de «sin conexión».
+- Pantalla pública «Descargar aplicación» (`/instalar`), con botón de instalar donde el navegador lo ofrece y pasos por equipo donde no. Se llega desde el menú de perfil.
+- Barra inferior en celular (menos de 768 px): hasta tres secciones según el rol, botón central para nuevo ticket o nuevo préstamo y «Menú». Se esconde mientras se escribe. La lógica está en `shell/barra/logica.js` (`node --test src/shell/barra/logica.test.mjs`).
+- El servidor entrega `sw.js` y el manifiesto con su tipo y `Cache-Control: no-cache`.
+
+### Actualizado
+
+- El color de la barra del sistema sigue al tema (negro o blanco).
+
+### Eliminado
+
+- En celular, las pestañas flotantes de módulo y el botón de hamburguesa de la cabecera: los sustituye la barra inferior.
+
+El service worker solo guarda la pantalla de «sin conexión» y su icono: no deja datos ni pantallas de la aplicación en el teléfono.
+
+---
+
+## 2026-12-03 — Estilo NeoFilms en cabecera, menús y paneles
+
+Solo en local; sin publicar. Detalle de valores: `DESIGN_SYSTEM.md` §Receta de cristal.
+
+### Actualizado
+
+- Cabecera, menús laterales y selector Presupuestos / Equipos: negros (blancos en tema claro) y translúcidos, sin degradado naranja ni resplandor.
+- Paneles y tarjetas con fondo un escalón arriba del de la página y canto visible; texto secundario y atenuado con más contraste; líneas entre filas de tabla más marcadas.
+- Sección activa del menú con tinte y aro naranja y marcador a la izquierda.
+- Botón de tema y de perfil circulares e iguales; en la cabecera quedan las iniciales y el nombre y rol pasan al menú.
+- Al desplazar, el contenido que pasa bajo la cabecera se desvanece.
+
+### Eliminado
+
+- `design/LiquidGlow.jsx` (el resplandor que seguía al cursor).
+
+---
+
+## 2026-12-03 — Inicios de Presupuestos y Equipos con pendientes y acciones por rol
+
+Solo en local; sin publicar. Receta: `AVANCES/optimizacion/07-pagina-inicio-tarjetas-de-funciones.md`.
+
+### Actualizado
+
+- La portada de Presupuestos saluda y muestra arriba las acciones principales (Nuevo gasto, Nuevo ticket, Nuevo préstamo, según el rol) y los pendientes: tickets por validar, préstamos atrasados, firmas, colas de aprobación y borradores. Cada pendiente lleva a su pantalla.
+- Las tarjetas de acceso se filtran por rol y ahora incluyen Validación; `SectionCard` pasa de cristal a superficie plana.
+- El rol creador conserva su presupuesto y el conteo de sus tickets.
+- «Nuevo gasto» abre el formulario en Gastos Generales (`/gastos-generales?nuevo=1`).
+- El menú de Equipos toma sus destinos de `modules/equipos/navegacion.js`, compartido con las portadas.
+- La lógica de qué se muestra está en `shell/inicio/logica.js` (`node --test src/shell/inicio/logica.test.mjs`).
+- La portada de Equipos sigue el mismo orden. Sus tarjetas son las del menú (un creador ya no ve Dashboard, Activos ni Aprobaciones) y marketing básico ya no recibe un error al entrar.
+
+### Corregido
+
+- «Requiere atención» del inicio de Equipos mostraba a un creador préstamos que no podía abrir. Ahora se arma con el listado de préstamos, que el servidor acota por persona.
+
+- Móvil: las pestañas flotantes de módulo ya no quedan encima de los formularios (`z-[45]`, debajo de los modales) ni tapan el final de las páginas.
+- Móvil: en pantallas bajas «Registrar Ticket» quedaba fuera de la ventana; ahora el formulario se desplaza (probado a 375×780, 375×667 y 320×568).
+
+### Pendiente
+
+- El formulario de gasto (`GeneralExpenseModal`) tiene el mismo recorte en pantallas bajas: a 320×568 no se alcanza «Registrar Gasto».
+- `/api/equipment/dashboard` sigue sin filtrar por usuario: la portada ya no lo usa, pero el endpoint entrega folios y responsables de todos a quien tenga `equipos_inventario:ver`.
+
+---
+
+## 2026-12-03 — Correo por Resend con diseño propio
+
+### Agregado
+
+- Envío por la API de Resend con bandeja de salida, reintentos sin duplicar y modos simulado / prueba / producción.
+- Pestaña **Correo** en Administración del Sistema (solo superadmin): API key cifrada, remitente, modo, avisos, correo de prueba y bandeja.
+- Plantillas con diseño propio y avisos nuevos: préstamo autorizado, devolución registrada, préstamo vencido, ticket por validar, ticket resuelto, cuenta creada y contraseña restablecida.
+- Dependencia `cryptography`. Detalle: `docs/correo/correo-resend.md`.
+
+### Eliminado
+
+- Envío por SMTP (`mailer.py`, `notificaciones.py`, `plantillas_correo.py`, `/api/notifications`). La tabla `notification_log` queda como historial.
+
+### Pendiente en cada entorno
+
+- Capturar la API key y el remitente en la pestaña y activar el modo. **Pendiente en producción.**
+
+---
+
 ## 2026-10-19 — Paquete `ADMIN_USUARIOS`: administrar cuentas sin ser superadmin
 
 ### Agregado

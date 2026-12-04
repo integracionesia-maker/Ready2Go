@@ -16,7 +16,10 @@ UTC naive y se convierte a CDMX solo al serializar.
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from typing import Annotated
 from zoneinfo import ZoneInfo
+
+from pydantic import PlainSerializer
 
 ZONA = ZoneInfo("America/Mexico_City")
 
@@ -28,6 +31,8 @@ __all__ = [
     "a_cdmx",
     "iso_cdmx",
     "iso_fecha",
+    "iso_utc",
+    "FechaHoraUTC",
     "dias_de_atraso",
     "esta_atrasado",
 ]
@@ -92,3 +97,20 @@ def dias_de_atraso(fecha_regreso_esperada: date | None, referencia: date | None 
 
 def esta_atrasado(fecha_regreso_esperada: date | None, referencia: date | None = None) -> bool:
     return dias_de_atraso(fecha_regreso_esperada, referencia) > 0
+
+
+def iso_utc(valor: datetime) -> str:
+    """UTC naive (como esta en la base) -> ISO-8601 con `+00:00`.
+
+    Sin offset, el navegador lee `2026-12-04T16:45:00` como hora LOCAL y muestra
+    la hora de Greenwich (6 horas adelantada en CDMX). Con el offset, JS convierte
+    solo a la zona de quien mira.
+    """
+    if valor.tzinfo is None:
+        valor = valor.replace(tzinfo=timezone.utc)
+    return valor.isoformat()
+
+
+# Para los schemas de Presupuestos y Usuarios: se serializa a JSON con offset;
+# en Python (`model_dump()`) sigue siendo un `datetime`.
+FechaHoraUTC = Annotated[datetime, PlainSerializer(iso_utc, return_type=str, when_used="json")]

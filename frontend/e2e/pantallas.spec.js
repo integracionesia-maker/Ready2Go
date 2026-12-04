@@ -4,13 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { RUTAS, ANCHOS, medirPantalla, pantallaVacia, dashboardSinGraficos } from "./helpers/pantallas.mjs";
-import { ratio, alphaDe } from "./helpers/contraste.mjs";
+import { ratio, sobre } from "./helpers/contraste.mjs";
 import { sembrarDemo } from "./helpers/sembrar-demo.mjs";
 
 // Formaliza el verificador de capturas (B-I05): recorre las 10 rutas en
 // 1280x800 y 390x844 (20 capturas), falla si una pantalla sale vacía o si
 // el dashboard monta cero gráficos Apex (R-I04), y mide el contraste real
-// del velo de cada superficie de cristal del shell. Un solo login con
+// del texto sobre las superficies de cristal. Un solo login con
 // storageState para las 20 capturas (rate limit 30/15min por IP).
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -99,53 +99,65 @@ test.describe.serial("Verificador de pantallas (B-I05)", () => {
     }
   }
 
-  // "/" tiene el nav de módulos del shell; "/dashboard" agrega las 2 KpiTile
-  // con glass=true (I2) — cristal nuevo que este mismo verificador todavía
-  // no habia visitado. Medir ahi tambien, no solo asumir que el patron de "/"
-  // se sostiene en toda pantalla que use .glass.
-  for (const ruta of ["/", "/dashboard"]) {
-    test(`contraste medido en ${ruta}: velo de cada superficie de cristal >= 4.5:1`, async ({ browser }) => {
-      const context = await browser.newContext({
-        storageState: STORAGE_STATE_PATH,
-        viewport: { width: 1280, height: 800 },
-      });
-      const page = await context.newPage();
-      await page.goto(ruta, { waitUntil: "networkidle" });
+  // El cromo (cabecera, menú, barra inferior) es translúcido a propósito, así que
+  // se mide lo que de verdad se ve: cada capa pintada sobre el color de la
+  // página, que es lo que queda debajo (la franja de la cabecera oculta lo que
+  // pasa al desplazar). Los textos con fondo sólido propio (botones, insignias)
+  // no están «sobre cristal» y quedan fuera.
+  // Un solo test con comprobaciones suaves: así se listan todas las fallas y no
+  // solo la primera (el bloque es serial y una falla salta lo que sigue).
+  test("contraste medido: texto sobre cristal >= 4.5:1", async ({ browser }) => {
+    test.setTimeout(60_000);
+    for (const ancho of ANCHOS) {
+      for (const ruta of ["/", "/dashboard"]) {
+        const context = await browser.newContext({
+          storageState: STORAGE_STATE_PATH,
+          viewport: { width: ancho.width, height: ancho.height },
+        });
+        const page = await context.newPage();
+        await page.goto(ruta, { waitUntil: "networkidle" });
+        await page.waitForTimeout(500); // las entradas animadas parten de opacidad 0
 
-      const glassSurfaces = await page.locator(".glass").all();
-      expect(glassSurfaces.length, `Ninguna superficie .glass montada en ${ruta}`).toBeGreaterThan(0);
-
-      for (const glass of glassSurfaces) {
-        // El velo puede ser hijo (GlassPanel/GlassModal/Toast) o hermano en
-        // capa de fondo (GlassNav, con -z-10) — se busca dentro del propio
-        // contenedor .glass, no se asume una relación padre-hijo fija.
-        const { veilBg, textColor } = await glass.evaluate((el) => {
-          const veil = el.querySelector(".veil") || el;
-          // El nodo que de verdad pinta el texto visible es el más profundo
-          // con un nodo de texto propio — un <a> que envuelve un <span> con
-          // color explícito matchea el selector primero por orden de
-          // documento, pero su color computado no es el que se ve en pantalla.
-          const candidates = Array.from(el.querySelectorAll("span, p, h1, h2, h3, button, a")).reverse();
-          const leaf = candidates.find((node) =>
-            Array.from(node.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())
-          );
-          const textEl = leaf || el;
-          return {
-            veilBg: getComputedStyle(veil).backgroundColor,
-            textColor: getComputedStyle(textEl).color,
+        const textos = await page.evaluate(() => {
+          const alfa = (c) => {
+            if (c === "transparent") return 0;
+            const m = c.match(/^rgba\([^)]*,\s*([\d.]+)\)$/) || c.match(/\/\s*([\d.]+)\)$/);
+            return m ? Number(m[1]) : 1;
           };
+          const fondo = (el) => getComputedStyle(el).backgroundColor;
+          const pagina = [fondo(document.documentElement), fondo(document.body)].filter((c) => alfa(c) > 0);
+          const salida = [];
+          for (const cristal of document.querySelectorAll(".glass, .go-titulo, .go-panel")) {
+            if (!cristal.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+            for (const nodo of [cristal, ...cristal.querySelectorAll("*")]) {
+              const texto = Array.from(nodo.childNodes)
+                .filter((n) => n.nodeType === 3)
+                .map((n) => n.textContent.trim())
+                .join(" ")
+                .trim();
+              if (!texto || !nodo.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+              if (nodo.getBoundingClientRect().width < 2 || nodo.closest(":disabled")) continue;
+              const camino = [];
+              for (let el = nodo; el && el !== cristal; el = el.parentElement) camino.unshift(el);
+              if (camino.some((el) => !el.classList.contains("veil") && alfa(fondo(el)) === 1)) continue;
+              const capas = [...pagina, ...[cristal, ...camino].map(fondo).filter((c) => alfa(c) > 0)];
+              salida.push({ texto: texto.slice(0, 40), color: getComputedStyle(nodo).color, capas });
+            }
+          }
+          return salida;
         });
 
-        expect(alphaDe(veilBg), `Velo translúcido (alpha != 1): ${veilBg}`).toBe(1);
+        expect(textos.length, `Ningún texto sobre cristal en ${ruta}`).toBeGreaterThan(0);
+        const medidos = textos.map(({ texto, color, capas }) => {
+          const detras = sobre(capas);
+          return { texto, contraste: Number(ratio(sobre([detras, color]), detras).toFixed(2)), color, detras };
+        });
+        const bajos = medidos.filter((m) => m.contraste < 4.5);
+        expect.soft(bajos, `Contraste insuficiente en ${ruta} (${ancho.nombre})`).toEqual([]);
+        console.log(`  ${ruta} ${ancho.nombre}: ${medidos.length} textos, mínimo ${Math.min(...medidos.map((m) => m.contraste))}:1`);
 
-        const contraste = ratio(textColor, veilBg);
-        expect(
-          contraste,
-          `Contraste ${contraste.toFixed(2)}:1 insuficiente — texto ${textColor} sobre velo ${veilBg}`
-        ).toBeGreaterThanOrEqual(4.5);
+        await context.close();
       }
-
-      await context.close();
-    });
-  }
+    }
+  });
 });

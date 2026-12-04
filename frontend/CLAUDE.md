@@ -7,7 +7,11 @@
 Fuente de verdad: `IDENTIDAD DE MARCA/context_design.md` (repo `context_desing_go`).
 Naranja GO `#FB670B` + neutros `#262626` `#535353` `#C5C5C5` `#ECEBE0` `#FFFFFF` ya aplicados en `tailwind.config.js`.
 Tipografia: **decidido 27/07** — Blauer Nue (display/UI) + Conthic (cuerpo) autohospedadas + JetBrains Mono (folios, series, cifras). Space Grotesk/Inter salen en WP7. Cierra el pendiente historico del BACKLOG.
-Direccion visual: **liquid glass** (dark-first, naranja como unico acento). Reglas duras y limites reales (SVG `backdrop-filter` solo Chromium; prohibido cristal en tablas y contenedores con scroll; velo solido detras de todo texto sobre cristal, contraste 4.5:1 medido) en `DESIGN_SYSTEM.md` y §8 del plan.
+Direccion visual: **liquid glass** (dark-first, naranja como unico acento). Reglas duras y limites reales (SVG `backdrop-filter` solo Chromium; prohibido cristal en tablas y contenedores con scroll; relleno denso y desenfoque en el cristal que tapa contenido, contraste 4.5:1 medido) en `DESIGN_SYSTEM.md` y §8 del plan.
+
+## Marco de página
+
+Toda pantalla con sesión se dibuja dentro de `shell/pagina/MarcoDePagina.jsx` (tarjeta de título + panel de contenido). No pongas un `<h1>` propio ni márgenes de página: agrega la ruta en `shell/pagina/secciones.js` y usa `<CabeceraDePagina subtitulo acciones etiquetas datos />` para lo que cambie. Ver `DESIGN_SYSTEM.md` §Marco de página.
 
 ## Gotchas
 

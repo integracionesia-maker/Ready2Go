@@ -23,6 +23,7 @@ from .. import (
     models,
     schemas_loans,
 )
+from ..correo import avisos
 from ..database import get_db
 from ..errores import ErrorEquipos, NoEncontrado, TransicionInvalida
 from ..models_equipos import DecisionDevolucion
@@ -98,6 +99,7 @@ def autorizar_entrega(
         target_id=prestamo.id,
         details=prestamo.folio,
     )
+    avisos.entrega_autorizada(db, prestamo, current_user)
     return crud_loans.serializar_detalle(db, prestamo)
 
 

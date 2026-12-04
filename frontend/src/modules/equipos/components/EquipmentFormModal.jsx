@@ -1,16 +1,34 @@
 import { useState } from "react";
 import { GlassModal } from "@/design";
 import { createEquipment, updateEquipment } from "../api";
+import { limpiarCategoria, resolverCategoria } from "../categorias";
+
+// Valor de la opción que abre el campo para capturar una categoría nueva.
+const OTRA_CATEGORIA = "__otra__";
 
 // Metadata de inventario (equipos_inventario:crear/:editar). La condición
 // (bueno/atencion), estado_fisico, comentario_auditoria y fecha_auditoria
 // NO viven aquí: son el permiso y el formulario separado de "auditoria"
 // (EquipmentAuditModal) — dos acciones del contrato, dos formularios.
-export default function EquipmentFormModal({ equipo, onClose, onSuccess }) {
+export default function EquipmentFormModal({ equipo, categorias = [], onClose, onSuccess }) {
   const editando = Boolean(equipo);
 
   const [nombre, setNombre] = useState(equipo?.nombre || "");
-  const [categoria, setCategoria] = useState(equipo?.categoria || "");
+  // Catálogo: las categorías del inventario, más la del propio equipo si por
+  // algo no viniera en la lista. Sin catálogo (primer equipo del inventario) se
+  // captura directo.
+  const opcionesCategoria = (() => {
+    const propia = limpiarCategoria(equipo?.categoria);
+    const base = categorias.map(limpiarCategoria).filter(Boolean);
+    return propia && !base.some((c) => resolverCategoria(propia, [c]) === c) ? [...base, propia] : base;
+  })();
+  const categoriaInicial = limpiarCategoria(equipo?.categoria);
+  const [categoriaSel, setCategoriaSel] = useState(() => {
+    if (opcionesCategoria.length === 0) return OTRA_CATEGORIA;
+    return categoriaInicial ? resolverCategoria(categoriaInicial, opcionesCategoria) : "";
+  });
+  const [categoriaNueva, setCategoriaNueva] = useState("");
+  const capturandoCategoriaNueva = categoriaSel === OTRA_CATEGORIA;
   const [marca, setMarca] = useState(equipo?.marca || "");
   const [modelo, setModelo] = useState(equipo?.modelo || "");
   const [numeroSerie, setNumeroSerie] = useState(equipo?.numero_serie || "");
@@ -24,14 +42,19 @@ export default function EquipmentFormModal({ equipo, onClose, onSuccess }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!nombre.trim() || !categoria.trim()) {
+    // Una categoría nueva que ya existe con otra escritura (mayúsculas, acentos,
+    // espacios) se junta con la existente en vez de crear una duplicada.
+    const categoria = capturandoCategoriaNueva
+      ? resolverCategoria(categoriaNueva, opcionesCategoria)
+      : categoriaSel;
+    if (!nombre.trim() || !categoria) {
       setError("Nombre y categoría son obligatorios.");
       return;
     }
 
     const data = {
       nombre: nombre.trim(),
-      categoria: categoria.trim(),
+      categoria,
       marca: marca.trim() || null,
       modelo: modelo.trim() || null,
       numero_serie: numeroSerie.trim() || null,
@@ -89,7 +112,35 @@ export default function EquipmentFormModal({ equipo, onClose, onSuccess }) {
         </div>
         <div>
           <label className="go-eyebrow mb-1.5 block">Categoría</label>
-          <input type="text" value={categoria} onChange={(e) => setCategoria(e.target.value)} className="go-input" required />
+          {opcionesCategoria.length > 0 && (
+            <select
+              value={categoriaSel}
+              onChange={(e) => setCategoriaSel(e.target.value)}
+              className="go-select"
+              data-testid="categoria-select"
+              required
+            >
+              <option value="">Selecciona una categoría...</option>
+              {opcionesCategoria.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+              <option value={OTRA_CATEGORIA}>Otra categoría...</option>
+            </select>
+          )}
+          {capturandoCategoriaNueva && (
+            <input
+              type="text"
+              value={categoriaNueva}
+              onChange={(e) => setCategoriaNueva(e.target.value)}
+              placeholder="Nombre de la categoría nueva"
+              maxLength={120}
+              className={opcionesCategoria.length > 0 ? "go-input mt-2" : "go-input"}
+              data-testid="categoria-nueva"
+              required
+            />
+          )}
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>

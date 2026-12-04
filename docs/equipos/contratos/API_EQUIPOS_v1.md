@@ -32,6 +32,7 @@
 | `MEDIA_INVALIDA` | 422 | Archivo que no pasa validacion por magic bytes |
 | `MEDIA_MUY_GRANDE` | 413 | Excede 3 MB (foto) o 250 KB (firma) |
 | `NO_ENCONTRADO` | 404 | Incluye recursos con borrado logico |
+| `EMISORA_NO_CONFIGURADA` | 409 | No hay razon social emisora activa con RFC, asi que no se puede generar la carta: aplica a `POST /confirmar` y a subir una firma. No se guarda nada. |
 
 **Paginacion:** listados aceptan `?limit=` (default 50, max 200) y `?offset=`. Responden `{items: [...], total: N}`.
 
@@ -116,6 +117,7 @@
 | Metodo | Ruta | Permiso |
 |---|---|---|
 | POST | `/api/loans/` | `equipos_prestamos:solicitar` (crea `borrador`) |
+| PATCH | `/api/loans/{id}` | `equipos_prestamos:solicitar` (solo un `borrador`; ver nota abajo) |
 | GET | `/api/loans/` | `ver_propios` / `ver_global` |
 | GET | `/api/loans/{id}` | participante o `ver_global` |
 | GET | `/api/loans/by-folio/{folio}` | participante o `ver_global` |
@@ -127,6 +129,8 @@
 | POST | `/api/loans/{id}/devolucion` | `equipos_prestamos:registrar_devolucion` |
 | GET | `/api/loans/{id}/responsiva.pdf` | participante o `ver_global` |
 | GET | `/api/loans/export` | `equipos_prestamos:exportar` (CSV) |
+
+`PATCH /api/loans/{id}` (aditivo, 2026-12-04) — corrige los datos del paso 1 de un **borrador** (`area`, `empresa`, `motivo`, `notas_responsiva`, `fecha_entrega`, `fecha_regreso_esperada` y el beneficiario). Solo cambia lo que llega (body parcial, schema `LoanUpdate`). Un creador siempre queda como su propio beneficiario. Un prestamo que ya no es `borrador` responde `409 TRANSICION_INVALIDA`; de otra persona, `403`; inexistente, `404`. Lo usa el boton "Atras" del wizard de Nuevo prestamo. Deja auditoria `loan.update_borrador`.
 
 `GET /api/loans/` — query: `estado`, `mios` (bool), `q`, `desde`, `hasta`, `limit`, `offset`.
 **`?estado=borrador&mios=1` es como el wizard recupera un borrador propio** si la persona cerro la pestaña. Sin eso el borrador queda huerfano.

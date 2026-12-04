@@ -112,6 +112,22 @@ export async function createLoan(data = {}) {
   return clone(loan);
 }
 
+export async function updateLoan(loanId, data = {}) {
+  checkGlobalInjection();
+  const loan = findLoan(loanId);
+  // Igual que el servidor: solo un borrador se edita.
+  if (loan.estado !== "borrador") throwFixtureError("TRANSICION_INVALIDA");
+  for (const campo of ["area", "empresa", "motivo", "notas_responsiva", "fecha_regreso_esperada"]) {
+    if (campo in data) loan[campo] = data[campo] ?? null;
+  }
+  if (data.responsable_user_id != null) {
+    loan.responsable = { user_id: data.responsable_user_id, nombre: data.responsable_nombre, email: data.responsable_email };
+  } else if ("responsable_nombre" in data || "responsable_email" in data) {
+    loan.responsable = { ...(loan.responsable || {}), nombre: data.responsable_nombre, email: data.responsable_email };
+  }
+  return clone(loan);
+}
+
 export async function addLoanItem(loanId, { equipmentId, accesoriosSeleccionados, accesoriosOtros, cargadorCon } = {}) {
   checkGlobalInjection();
   checkInjection("EQUIPO_OCUPADO");

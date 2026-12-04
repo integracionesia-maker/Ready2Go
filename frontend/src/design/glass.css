@@ -7,11 +7,57 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .glass {
-  background: var(--glass-bg);
+  background: var(--go-flotante-bg);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   box-shadow: var(--glass-highlight), var(--glass-rim), var(--glass-shadow);
   border-radius: var(--glass-radius);
+}
+
+/* Variantes de la receta (estilo NeoFilms: sin degradados de color ni
+   resplandores que sigan al cursor). `.glass` a secas es lo que flota sobre
+   contenido (diálogos, avisos).
+   .glass--liso   panel de la página: translúcido y sin desenfoque, para que el
+                  punteado del fondo se vea a través.
+   .glass--cromo  cabecera y menú lateral: igual, un poco más transparentes.
+   .glass--sobre-contenido  barra inferior y cajón del celular: desenfocan.
+   .glass--menu   menús desplegables. */
+.glass.glass--liso {
+  background: var(--glass-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.glass.glass--liso > .veil {
+  background: transparent;
+}
+.glass.glass--cromo {
+  background: var(--go-cromo-bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.glass.glass--menu {
+  background: var(--go-menu-bg);
+}
+.glass.glass--cromo.glass--sobre-contenido {
+  background: var(--go-sobre-contenido-bg);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+}
+@media (max-width: 767.98px) {
+  .glass.glass--cromo.glass--cajon {
+    background: var(--go-sobre-contenido-bg);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass.glass--menu,
+  .glass.glass--cromo.glass--sobre-contenido,
+  .glass.glass--cromo.glass--cajon {
+    background: var(--go-elevado);
+  }
 }
 
 /* Refracción real (borde que dobla la luz): filtro SVG feImage +
@@ -29,6 +75,6 @@
 /* Velo sólido detrás de todo texto sobre cristal. Alpha 1 siempre: si sale
    translúcido, la regla de contraste medido (4.5:1) queda violada. */
 .veil {
-  background: var(--veil-bg);
+  background: var(--go-elevado);
   border-radius: inherit;
 }

@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-import { createGeneralExpense, createOperationalExpense } from "@/api";
+import { createGeneralExpense, createOperationalExpense, updateGeneralExpense, updateOperationalExpense } from "@/api";
 import { CameraCaptureButton, useMobile } from "@/design";
 
 function hoyISO() {
@@ -24,19 +24,30 @@ function extensionDe(nombre) {
   return partes.length > 1 ? `.${partes.pop().toLowerCase()}` : "";
 }
 
-export default function GeneralExpenseModal({ brands, rubros, onClose, onSuccess }) {
-  const [tipo, setTipo] = useState("general"); // "general" | "operativo" — el distintivo
-  const [brandId, setBrandId] = useState("");
-  const [rubroId, setRubroId] = useState("");
-  const [fechaGasto, setFechaGasto] = useState(hoyISO());
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
+/**
+ * Alta y edición de un gasto (general u operativo). Con `gasto` (una fila del
+ * listado: `{ tipo, id, raw }`) el modal edita ese gasto: el tipo ya no se
+ * cambia, los campos salen con sus valores y el comprobante es opcional (si no
+ * se elige otro, se conserva el actual).
+ */
+export default function GeneralExpenseModal({ brands, rubros, gasto, onClose, onSuccess }) {
+  const editando = Boolean(gasto);
+  const actual = gasto?.raw;
+
+  const [tipo, setTipo] = useState(gasto?.tipo ?? "general"); // "general" | "operativo" — el distintivo
+  const [brandId, setBrandId] = useState(actual?.brand_id != null ? String(actual.brand_id) : "");
+  const [rubroId, setRubroId] = useState(actual?.rubro_id != null ? String(actual.rubro_id) : "");
+  const [fechaGasto, setFechaGasto] = useState(actual?.fecha_gasto ?? hoyISO());
+  const [description, setDescription] = useState(actual?.description ?? "");
+  const [amount, setAmount] = useState(actual?.amount != null ? String(actual.amount) : "");
   const [file, setFile] = useState(null);
   const [dragOver, setDragOver] = useState(false);
   const esMovil = useMobile();
 
-  const activeBrands = (brands || []).filter((b) => b.is_active);
-  const activeRubros = (rubros || []).filter((r) => r.is_active);
+  // Al editar, la marca o el rubro actuales siguen eligiéndose aunque hoy estén
+  // inactivos: de lo contrario el selector quedaría vacío y no se podría guardar.
+  const activeBrands = (brands || []).filter((b) => b.is_active || (editando && b.id === actual?.brand_id));
+  const activeRubros = (rubros || []).filter((r) => r.is_active || (editando && r.id === actual?.rubro_id));
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -131,14 +142,47 @@ export default function GeneralExpenseModal({ brands, rubros, onClose, onSuccess
       setError("El monto debe ser mayor a $0.");
       return;
     }
-    if (!file) {
+    if (!file && !editando) {
       setError("Adjunta el comprobante del gasto.");
       return;
     }
 
+    if (editando) {
+      const sinCambios =
+        !file &&
+        description.trim() === (actual.description ?? "") &&
+        Number(amount) === actual.amount &&
+        (tipo === "general"
+          ? Number(brandId) === actual.brand_id
+          : Number(rubroId) === actual.rubro_id && fechaGasto === actual.fecha_gasto);
+      if (sinCambios) {
+        setError("No hiciste ningún cambio.");
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
-      if (tipo === "general") {
+      if (editando) {
+        if (tipo === "general") {
+          await updateGeneralExpense(gasto.id, {
+            brandId: Number(brandId),
+            amount: Number(amount),
+            description,
+            file,
+          });
+          setSuccessMsg("Gasto general actualizado.");
+        } else {
+          await updateOperationalExpense(gasto.id, {
+            rubroId: Number(rubroId),
+            amount: Number(amount),
+            description,
+            fechaGasto,
+            file,
+          });
+          setSuccessMsg("Gasto operativo actualizado.");
+        }
+      } else if (tipo === "general") {
         await createGeneralExpense({
           brandId: Number(brandId),
           amount: Number(amount),
@@ -184,7 +228,7 @@ export default function GeneralExpenseModal({ brands, rubros, onClose, onSuccess
             className="font-display text-base font-bold uppercase tracking-[0.06em]"
             style={{ color: "var(--go-text-primary)" }}
           >
-            Nuevo Gasto
+            {editando ? "Editar Gasto" : "Nuevo Gasto"}
           </h2>
           <button
             onClick={onClose}
@@ -201,7 +245,9 @@ export default function GeneralExpenseModal({ brands, rubros, onClose, onSuccess
 
         {/* ── Body ────────────────────────────────────────────────── */}
         <form onSubmit={handleSubmit} className="space-y-4 px-4 sm:px-6 py-5">
-          {/* Distintivo: tipo de gasto (general = ligado a marca, operativo = ligado a rubro) */}
+          {/* Distintivo: tipo de gasto (general = ligado a marca, operativo = ligado a rubro).
+              Al editar no se cambia: un general y un operativo son tablas distintas. */}
+          {!editando && (
           <div>
             <label className="go-eyebrow mb-1.5 block">Tipo de gasto</label>
             <div className="flex gap-2">
@@ -221,6 +267,7 @@ export default function GeneralExpenseModal({ brands, rubros, onClose, onSuccess
               </button>
             </div>
           </div>
+          )}
 
           {tipo === "general" ? (
             /* Brand selector */
@@ -318,6 +365,13 @@ export default function GeneralExpenseModal({ brands, rubros, onClose, onSuccess
           {/* File drop zone */}
           <div>
             <label className="go-eyebrow mb-1.5 block">Comprobante</label>
+            {editando && (
+              <p className="mb-2 font-body text-xs" style={{ color: "var(--go-text-muted)" }} data-testid="comprobante-actual">
+                {file
+                  ? "Se reemplazará el comprobante actual."
+                  : `Se conserva el comprobante actual (${actual.file_name}). Sube otro solo si quieres reemplazarlo.`}
+              </p>
+            )}
             <div
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
@@ -449,8 +503,10 @@ export default function GeneralExpenseModal({ brands, rubros, onClose, onSuccess
               {submitting ? (
                 <>
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                  Registrando...
+                  {editando ? "Guardando..." : "Registrando..."}
                 </>
+              ) : editando ? (
+                "Guardar cambios"
               ) : (
                 "Registrar Gasto"
               )}

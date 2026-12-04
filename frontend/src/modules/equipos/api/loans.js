@@ -3,6 +3,9 @@ const backend = import.meta.env.VITE_EQUIPOS_MOCK === "1" ? import("./mock/loans
 export async function createLoan(data) {
   return (await backend).createLoan(data);
 }
+export async function updateLoan(loanId, data) {
+  return (await backend).updateLoan(loanId, data);
+}
 export async function fetchLoans(params) {
   return (await backend).fetchLoans(params);
 }

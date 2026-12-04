@@ -3,6 +3,8 @@ import { Routes, Route } from "react-router-dom";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import UploadTicketModal from "./components/UploadTicketModal";
+import BarraMovil from "@/shell/barra/BarraMovil";
+import MarcoDePagina from "@/shell/pagina/MarcoDePagina";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoadingScreen from "./components/LoadingScreen";
 import { NotFoundPage, SkeletonShimmer } from "@/design";
@@ -140,144 +142,152 @@ export default function PresupuestosLayout() {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <main
-        className={`min-h-screen pt-20 transition-all duration-300 ${
-          sidebarCollapsed ? "md:ml-16" : "md:ml-60"
-        }`}
-      >
-        <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          {error && (
-            <div
-              className="mb-6 rounded-go border px-4 py-3 font-body text-sm"
-              style={{
-                background: "rgba(229,62,62,0.08)",
-                borderColor: "rgba(229,62,62,0.25)",
-                color: "var(--go-error)",
-              }}
-            >
-              {error}
-            </div>
-          )}
+      <MarcoDePagina contraido={sidebarCollapsed}>
+        {error && (
+          <div
+            className="mb-6 rounded-go border px-4 py-3 font-body text-sm"
+            style={{
+              background: "rgba(229,62,62,0.08)",
+              borderColor: "rgba(229,62,62,0.25)",
+              color: "var(--go-error)",
+            }}
+          >
+            {error}
+          </div>
+        )}
 
-          <Suspense fallback={<SkeletonShimmer className="h-64 w-full" />}>
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <HomePage
-                  creators={creators}
-                  onNewTicket={() => setModalOpen(true)}
-                />
-              }
-            />
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
-                  {loading || networkError ? (
-                    <LoadingScreen isOffline={networkError} onRetry={loadData} />
-                  ) : (
-                    <Dashboard
-                      kpi={kpi}
-                      dateRange={dateRange}
-                      onDateRangeChange={(start, end) =>
-                        setDateRange({ start, end })
-                      }
-                    />
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/creadores"
-              element={
-                <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
-                  {loading || networkError ? (
-                    <LoadingScreen isOffline={networkError} onRetry={loadData} />
-                  ) : (
-                    <CreatorList creators={creators} />
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/transacciones"
-              element={
-                <ProtectedRoute roles={TICKETS_ROLES}>
-                  {loading || networkError ? (
-                    <LoadingScreen isOffline={networkError} onRetry={loadData} />
-                  ) : (
-                    <TransactionTable
-                      creators={creators}
-                      brands={brands}
-                      onChange={() => loadData({ silent: true })}
-                    />
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/administracion"
-              element={
-                <ProtectedRoute roles={ADMINISTRACION_ROLES}>
-                  {loading || networkError ? (
-                    <LoadingScreen isOffline={networkError} onRetry={loadData} />
-                  ) : (
-                    <AdminView
-                      creators={creators}
-                      brands={brands}
-                      onChange={() => loadData({ silent: true })}
-                    />
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/validacion"
-              element={
-                <ProtectedRoute roles={ADMIN_ROLES} allow={canValidate}>
-                  <ValidationQueue onChange={() => loadData({ silent: true })} />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/gastos-generales"
-              element={
-                <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
-                  <GeneralExpensesPage brands={brands} />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/administracion-sistema"
-              element={
-                <ProtectedRoute roles={SUPERADMIN_ONLY} allow={puedeAdministrarUsuarios(user)}>
-                  {loading || networkError ? (
-                    <LoadingScreen isOffline={networkError} onRetry={loadData} />
-                  ) : (
-                    <SystemAdminPage
-                      creators={creators}
-                      onCreatorsChange={() => loadData({ silent: true })}
-                    />
-                  )}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/auditoria"
-              element={
-                <ProtectedRoute roles={SUPERADMIN_ONLY}>
-                  <AuditLogPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="/perfil" element={<ProfilePage />} />
-            <Route path="/403" element={<ForbiddenPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-          </Suspense>
-        </div>
-      </main>
+        <Suspense fallback={<SkeletonShimmer className="h-64 w-full" />}>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                creators={creators}
+                onNewTicket={() => setModalOpen(true)}
+                ticketsPendientes={pendingCount}
+                puedeValidar={canValidate}
+                cargando={loading}
+                fallo={networkError || Boolean(error)}
+                onReintentar={() => loadData()}
+              />
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
+                {loading || networkError ? (
+                  <LoadingScreen isOffline={networkError} onRetry={loadData} />
+                ) : (
+                  <Dashboard
+                    kpi={kpi}
+                    dateRange={dateRange}
+                    onDateRangeChange={(start, end) =>
+                      setDateRange({ start, end })
+                    }
+                  />
+                )}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/creadores"
+            element={
+              <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
+                {loading || networkError ? (
+                  <LoadingScreen isOffline={networkError} onRetry={loadData} />
+                ) : (
+                  <CreatorList creators={creators} />
+                )}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/transacciones"
+            element={
+              <ProtectedRoute roles={TICKETS_ROLES}>
+                {loading || networkError ? (
+                  <LoadingScreen isOffline={networkError} onRetry={loadData} />
+                ) : (
+                  <TransactionTable
+                    creators={creators}
+                    brands={brands}
+                    onChange={() => loadData({ silent: true })}
+                  />
+                )}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/administracion"
+            element={
+              <ProtectedRoute roles={ADMINISTRACION_ROLES}>
+                {loading || networkError ? (
+                  <LoadingScreen isOffline={networkError} onRetry={loadData} />
+                ) : (
+                  <AdminView
+                    creators={creators}
+                    brands={brands}
+                    onChange={() => loadData({ silent: true })}
+                  />
+                )}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/validacion"
+            element={
+              <ProtectedRoute roles={ADMIN_ROLES} allow={canValidate}>
+                <ValidationQueue onChange={() => loadData({ silent: true })} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/gastos-generales"
+            element={
+              <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
+                <GeneralExpensesPage brands={brands} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/administracion-sistema"
+            element={
+              <ProtectedRoute roles={SUPERADMIN_ONLY} allow={puedeAdministrarUsuarios(user)}>
+                {loading || networkError ? (
+                  <LoadingScreen isOffline={networkError} onRetry={loadData} />
+                ) : (
+                  <SystemAdminPage
+                    creators={creators}
+                    onCreatorsChange={() => loadData({ silent: true })}
+                  />
+                )}
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/auditoria"
+            element={
+              <ProtectedRoute roles={SUPERADMIN_ONLY}>
+                <AuditLogPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/perfil" element={<ProfilePage />} />
+          <Route path="/403" element={<ForbiddenPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+        </Suspense>
+      </MarcoDePagina>
+
+      <BarraMovil
+        modulo="presupuestos"
+        menuAbierto={mobileMenuOpen}
+        onMenu={() => setMobileMenuOpen((v) => !v)}
+        onCerrarMenu={() => setMobileMenuOpen(false)}
+        onTicket={() => setModalOpen(true)}
+        insignias={{ validacion: pendingCount }}
+      />
 
       {modalOpen && (
         <UploadTicketModal

@@ -18,7 +18,6 @@ from typing import Optional
 
 from fastapi import (
     APIRouter,
-    BackgroundTasks,
     Depends,
     File,
     Form,
@@ -33,20 +32,21 @@ from starlette.concurrency import run_in_threadpool
 
 from .. import (
     crud,
+    crud_empresas,
     crud_loans,
     crud_rbac,
     loan_state,
     media_manager,
     models,
-    notificaciones,
-    plantillas_correo,
     rbac,
     schemas_loans,
     tz,
     user_signature,
 )
+from ..correo import avisos
 from ..database import get_db
 from ..errores import (
+    EmisoraFaltante,
     ErrorEquipos,
     EquipoOcupado,
     NoEncontrado,
@@ -103,6 +103,13 @@ def _exigir_estado(prestamo, accion: str, decisiones: list[str] | None = None) -
         raise TransicionInvalida(exc.detalle) from exc
 
 
+def _exigir_emisora(db: Session) -> None:
+    """Confirmar y firmar generan una version de la responsiva, y sin razon social
+    emisora no hay carta. Se llama antes de mutar o guardar nada."""
+    if crud_empresas.emisora_por_defecto(db) is None:
+        raise EmisoraFaltante()
+
+
 def _ficha(db: Session, prestamo) -> dict:
     return crud_loans.serializar_detalle(db, prestamo)
 
@@ -123,6 +130,42 @@ def crear_prestamo(
         action="loan.create",
         target_type="loan",
         target_id=prestamo.id,
+    )
+    return _ficha(db, prestamo)
+
+
+@router.patch("/{loan_id:int}", response_model=schemas_loans.LoanDetail)
+def editar_borrador(
+    loan_id: int,
+    data: schemas_loans.LoanUpdate,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(require_perm("equipos_prestamos", "solicitar")),
+):
+    """Corrige los datos del paso 1 de un borrador (boton "Atras" del wizard de
+    Nuevo prestamo, hallazgo de QA). Aditivo al contrato: ninguna ruta ni campo
+    congelado cambia.
+
+    Solo un borrador: una vez confirmado ya hay carta responsiva con esos datos
+    y cambiarlos en silencio la dejaria desfasada (la fecha de regreso esperada
+    tiene su propia ruta, abierta a todo el ciclo de vida). Mismo permiso que
+    crear el borrador y los renglones: `solicitar`.
+    """
+    prestamo = _prestamo_visible(request, db, current_user, loan_id)
+    if prestamo.estado != EstadoPrestamo.BORRADOR.value:
+        raise TransicionInvalida(
+            "Solo se pueden editar los datos de un borrador. Este prestamo ya se confirmo."
+        )
+
+    cambios = data.model_dump(exclude_unset=True)
+    prestamo = crud_loans.actualizar_borrador(db, prestamo, cambios, current_user)
+    crud.log_audit(
+        db,
+        actor_user_id=current_user.id,
+        action="loan.update_borrador",
+        target_type="loan",
+        target_id=prestamo.id,
+        details=", ".join(sorted(cambios)) or None,
     )
     return _ficha(db, prestamo)
 
@@ -515,6 +558,9 @@ async def subir_media(
         )
         if ya_existe:
             raise TransicionInvalida("Esa firma ya fue capturada; no se puede reemplazar.")
+        # Antes de guardar: una firma guardada sin carta nueva ya no se podria
+        # re-subir, y el documento se quedaria sin ella.
+        _exigir_emisora(db)
 
     if loan_item_id is not None:
         item = db.get(LoanItem, loan_item_id)
@@ -622,7 +668,6 @@ async def subir_media(
 def confirmar_prestamo(
     loan_id: int,
     request: Request,
-    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(require_perm("equipos_prestamos", "solicitar")),
 ):
@@ -632,6 +677,7 @@ def confirmar_prestamo(
     faltas = crud_loans.faltantes_para_confirmar(db, prestamo)
     if faltas:
         raise TransicionInvalida(" ".join(faltas))
+    _exigir_emisora(db)
 
     if prestamo.entregado_por_user_id is None:
         prestamo.entregado_por_user_id = current_user.id
@@ -646,37 +692,10 @@ def confirmar_prestamo(
         details=prestamo.folio,
     )
 
-    # Los correos van en BackgroundTasks: un SMTP caido jamas tumba el registro
-    # del prestamo. El equipo ya salio por la puerta; que el aviso falle no puede
-    # deshacer eso (§10.15).
-    #
     # Solo los involucrados directos (25/09/2026): el beneficiario y el titular
-    # de TITULAR_FIRMA_EQUIPO. Ya no se avisa a todos los que tienen
-    # `equipos_aprobacion:autorizar_entrega` — desde que el rol base `admin`
-    # trae ese permiso, eso mandaba el correo a todos los administradores.
-    # La copia oculta la pone `SMTP_BCC` (mailer.py), no este endpoint.
-    if prestamo.responsable_email:
-        notificaciones.encolar(
-            db,
-            plantillas_correo.TIPO_CONFIRMADO_RESPONSABLE,
-            prestamo,
-            background_tasks,
-            destinatarios=[prestamo.responsable_email],
-            con_responsiva=True,
-        )
-    # Titular de TITULAR_FIRMA_EQUIPO: puede ser distinto de los aprobadores
-    # (paquetes desacoplados a proposito), asi que se avisa aparte. Si nadie
-    # tiene el paquete asignado, simplemente no hay a quien avisar todavia.
-    titular = crud_rbac.titular_firma_equipo(db)
-    if titular and titular.email:
-        notificaciones.encolar(
-            db,
-            plantillas_correo.TIPO_CONFIRMADO_TITULAR_FIRMA,
-            prestamo,
-            background_tasks,
-            destinatarios=[titular.email],
-            con_responsiva=True,
-        )
+    # de TITULAR_FIRMA_EQUIPO, no todos los que pueden autorizar. Encolar no
+    # lanza: el equipo ya salio, un correo no puede deshacer el registro.
+    avisos.prestamo_confirmado(db, prestamo)
     return _ficha(db, prestamo)
 
 
@@ -746,8 +765,7 @@ def registrar_devolucion(
         target_type="loan",
         target_id=prestamo.id,
     )
-    # Sin correo aqui a proposito: el unico disparador de correo en todo el
-    # modulo es la creacion del prestamo (`confirmar_prestamo`).
+    avisos.devolucion_registrada(db, prestamo, current_user)
     return _ficha(db, prestamo)
 
 

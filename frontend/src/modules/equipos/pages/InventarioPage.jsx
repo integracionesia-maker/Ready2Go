@@ -7,8 +7,10 @@ import { usePermisos } from "../permisos/usePermisos";
 import RequierePermiso from "../permisos/RequierePermiso";
 import EquipmentCard from "../components/EquipmentCard";
 import EquipmentFormModal from "../components/EquipmentFormModal";
+import { categoriasDelInventario } from "../categorias";
 import EquipmentAuditModal from "../components/EquipmentAuditModal";
 import EquipmentFichaModal from "../components/EquipmentFichaModal";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const LIMIT = 20;
 
@@ -87,7 +89,7 @@ export default function InventarioPage() {
     SORTABLE_COLUMNS
   );
 
-  async function cargar() {
+  async function cargar({ refrescarCategorias = false } = {}) {
     setLoading(true);
     setError(null);
     setPermisosNoDisponibles(false);
@@ -101,12 +103,13 @@ export default function InventarioPage() {
         offset: filtros.offset,
       });
       setResultado(data);
-      if (categoriasConocidas.length === 0) {
-        // Semilla única de opciones de filtro: no hay enum de categorías en
-        // el contrato (es texto libre), así que se aprende del propio
-        // inventario en vez de inventar una lista fija.
+      if (categoriasConocidas.length === 0 || refrescarCategorias) {
+        // Catálogo de categorías: no hay enum en el contrato (es texto), así
+        // que se aprende del propio inventario. Sirve de filtro y de catálogo
+        // al registrar o editar un equipo; tras guardar uno se vuelve a leer
+        // para que una categoría nueva ya aparezca.
         const todas = await fetchEquipmentList({ limit: 200 });
-        setCategoriasConocidas([...new Set(todas.items.map((i) => i.categoria))].sort());
+        setCategoriasConocidas(categoriasDelInventario(todas.items));
       }
     } catch (e) {
       if (esCodigo(e, "PERMISOS_NO_DISPONIBLES")) {
@@ -165,65 +168,65 @@ export default function InventarioPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-lg font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
-          Inventario <span style={{ color: "var(--go-orange)" }}>({resultado.total})</span>
-        </h1>
-        <div className="flex items-center gap-2">
-          {/* Switch rejilla / tabla — solo iconos, estilo toggle */}
-          <div className="flex items-center rounded-go p-0.5" style={{ background: "var(--go-surface)" }}>
-            <button
-              type="button"
-              onClick={() => setVista("grid")}
-              title="Vista en rejilla"
-              aria-label="Vista en rejilla"
-              aria-pressed={vista === "grid"}
-              className={`flex h-8 w-8 items-center justify-center rounded-go transition-all duration-200 ${
-                vista === "grid"
-                  ? "text-white"
-                  : "hover:text-white/70"
-              }`}
-              style={{ background: vista === "grid" ? "var(--go-orange)" : "transparent", color: vista === "grid" ? "#fff" : "var(--go-text-secondary)" }}
-            >
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              onClick={() => setVista("tabla")}
-              title="Vista en tabla"
-              aria-label="Vista en tabla"
-              aria-pressed={vista === "tabla"}
-              className={`flex h-8 w-8 items-center justify-center rounded-go transition-all duration-200 ${
-                vista === "tabla"
-                  ? "text-white"
-                  : "hover:text-white/70"
-              }`}
-              style={{ background: vista === "tabla" ? "var(--go-orange)" : "transparent", color: vista === "tabla" ? "#fff" : "var(--go-text-secondary)" }}
-            >
-              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
-                {/* Borde exterior — marco de la tabla */}
-                <rect x="3" y="4" width="18" height="16" rx="2" strokeLinecap="round" strokeLinejoin="round" />
-                {/* Header */}
-                <path d="M3 9h18M8 4v16M14 4v16" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
+    <div className="go-pagina">
+      <CabeceraDePagina
+        subtitulo={`${resultado.total} equipos en el catálogo`}
+        acciones={
+          <div className="flex items-center gap-2">
+            {/* Switch rejilla / tabla — solo iconos, estilo toggle */}
+            <div className="flex items-center rounded-go p-0.5" style={{ background: "var(--go-surface)" }}>
+              <button
+                type="button"
+                onClick={() => setVista("grid")}
+                title="Vista en rejilla"
+                aria-label="Vista en rejilla"
+                aria-pressed={vista === "grid"}
+                className={`flex h-8 w-8 items-center justify-center rounded-go transition-all duration-200 ${
+                  vista === "grid"
+                    ? "text-white"
+                    : "hover:text-white/70"
+                }`}
+                style={{ background: vista === "grid" ? "var(--go-orange)" : "transparent", color: vista === "grid" ? "#fff" : "var(--go-text-secondary)" }}
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => setVista("tabla")}
+                title="Vista en tabla"
+                aria-label="Vista en tabla"
+                aria-pressed={vista === "tabla"}
+                className={`flex h-8 w-8 items-center justify-center rounded-go transition-all duration-200 ${
+                  vista === "tabla"
+                    ? "text-white"
+                    : "hover:text-white/70"
+                }`}
+                style={{ background: vista === "tabla" ? "var(--go-orange)" : "transparent", color: vista === "tabla" ? "#fff" : "var(--go-text-secondary)" }}
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                  {/* Borde exterior — marco de la tabla */}
+                  <rect x="3" y="4" width="18" height="16" rx="2" strokeLinecap="round" strokeLinejoin="round" />
+                  {/* Header */}
+                  <path d="M3 9h18M8 4v16M14 4v16" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <RequierePermiso modulo="equipos_inventario" accion="crear">
+              <button type="button" onClick={() => setModalCrear(true)} className="btn-go">
+                <svg className="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Nuevo equipo
+              </button>
+            </RequierePermiso>
           </div>
-          <RequierePermiso modulo="equipos_inventario" accion="crear">
-            <button type="button" onClick={() => setModalCrear(true)} className="btn-go">
-              <svg className="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              Nuevo equipo
-            </button>
-          </RequierePermiso>
-        </div>
-      </div>
+        }
+      />
 
       {/* Filtros en la URL: sobreviven a un F5, se pueden compartir por link. */}
-      <GlassPanel className="flex flex-wrap items-end gap-3 p-4 sm:p-5">
+      <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[180px] flex-1">
           <label className="go-eyebrow mb-1.5 block">Buscar</label>
           <input
@@ -261,7 +264,7 @@ export default function InventarioPage() {
             <option value="false">No disponible</option>
           </select>
         </div>
-      </GlassPanel>
+      </div>
 
       {resultado.items.length === 0 ? (
         <EmptyState title="Sin equipos" message="Ningún equipo coincide con estos filtros." />
@@ -394,20 +397,22 @@ export default function InventarioPage() {
 
       {modalCrear && (
         <EquipmentFormModal
+          categorias={categoriasConocidas}
           onClose={() => setModalCrear(false)}
           onSuccess={() => {
             setModalCrear(false);
-            cargar();
+            cargar({ refrescarCategorias: true });
           }}
         />
       )}
       {modalEditar && (
         <EquipmentFormModal
           equipo={modalEditar}
+          categorias={categoriasConocidas}
           onClose={() => setModalEditar(null)}
           onSuccess={() => {
             setModalEditar(null);
-            cargar();
+            cargar({ refrescarCategorias: true });
           }}
         />
       )}

@@ -6,4 +6,6 @@
   var saved = localStorage.getItem("theme");
   var theme = saved === "light" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", theme);
+  var barra = document.querySelector('meta[name="theme-color"]');
+  if (barra) barra.setAttribute("content", theme === "light" ? "#ffffff" : "#09090b");
 })();

@@ -5,9 +5,10 @@ import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 import MediaViewerModal from "./MediaViewerModal";
 import Modal from "./Modal";
-import { GlassPanel, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
 
 import { formatMXN } from "@/design";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 function formatDate(iso) {
   if (!iso) return "—";
@@ -16,6 +17,25 @@ function formatDate(iso) {
     month: "short",
     day: "numeric",
   });
+}
+
+// Lo que escribió el creador al subir el ticket: quien decide debe verlo antes
+// de aprobar o rechazar (hallazgo de QA). Sin observaciones no se pinta nada.
+function ObservacionesDelCreador({ notes }) {
+  const texto = (notes || "").trim();
+  if (!texto) return null;
+  return (
+    <div
+      className="rounded-go border px-4 py-3"
+      style={{ background: "var(--go-surface)", borderColor: "var(--go-border)" }}
+      data-testid="observaciones-ticket"
+    >
+      <p className="go-eyebrow mb-1">Observaciones del creador</p>
+      <p className="whitespace-pre-wrap break-words font-body text-sm" style={{ color: "var(--go-text-primary)" }}>
+        {texto}
+      </p>
+    </div>
+  );
 }
 
 const UNDO_SECONDS = 5;
@@ -162,13 +182,8 @@ export default function ValidationQueue({ onChange }) {
     approveTarget && approveTarget.cycle_amount != null && approveTarget.amount > approveTarget.cycle_amount - approveTarget.cycle_spent;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
-          Validación de Tickets
-        </h2>
-        <span className="go-eyebrow">{tickets.length} pendientes</span>
-      </div>
+    <div className="go-pagina">
+      <CabeceraDePagina subtitulo={loading ? undefined : `${tickets.length} pendientes de validar`} />
 
       {errorBanner}
 
@@ -184,7 +199,7 @@ export default function ValidationQueue({ onChange }) {
           <p>No hay tickets pendientes de validación.</p>
         </div>
       ) : (
-        <GlassPanel className="p-4 sm:p-6">
+        <div className="min-w-0">
         <div className="go-table-scroll-wrapper">
         <div className="overflow-x-auto go-table-scroll rounded-go-lg border" style={{ borderColor: "var(--go-border)" }}>
           <table className="go-table">
@@ -251,7 +266,7 @@ export default function ValidationQueue({ onChange }) {
           </table>
         </div>
         </div>
-        </GlassPanel>
+        </div>
       )}
 
       {viewerTicket && <MediaViewerModal ticket={viewerTicket} onClose={() => setViewerTicket(null)} />}
@@ -263,6 +278,7 @@ export default function ValidationQueue({ onChange }) {
               ¿Aprobar el ticket de <strong>{approveTarget.creator_name}</strong> por{" "}
               <strong>{formatMXN(approveTarget.amount)}</strong>?
             </p>
+            <ObservacionesDelCreador notes={approveTarget.notes} />
             {wouldGoNegative && (
               <div
                 className="rounded-go border px-4 py-3 font-body text-sm"
@@ -291,6 +307,7 @@ export default function ValidationQueue({ onChange }) {
               Rechazar el ticket de <strong>{rejectTarget.creator_name}</strong> por{" "}
               <strong>{formatMXN(rejectTarget.amount)}</strong>. El motivo es obligatorio y lo verá el creador.
             </p>
+            <ObservacionesDelCreador notes={rejectTarget.notes} />
             <div>
               <label className="go-eyebrow mb-1.5 block">Motivo del rechazo</label>
               <textarea
@@ -339,7 +356,7 @@ export default function ValidationQueue({ onChange }) {
 
       {/* ── Undo toast ──────────────────────────────────────────────── */}
       {undo && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 md:bottom-6">
           <div
             className="flex items-center gap-4 rounded-go px-5 py-3 shadow-lg"
             style={{ background: "var(--go-surface-raised)", border: "1px solid var(--go-border)" }}

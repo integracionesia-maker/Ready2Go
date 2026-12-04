@@ -3,7 +3,8 @@ import { createCreator, updateCreator, createBrand, updateBrand, fetchCreatorCyc
 import { useAuth } from "@/context/AuthContext";
 import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import Modal from "./Modal";
-import { GlassPanel, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const CREATOR_COLUMNS = [
   { key: "name", label: "Nombre", type: "string" },
@@ -367,42 +368,37 @@ export default function AdminView({ creators, brands, onChange }) {
   /* ── Render ──────────────────────────────────────────────────────────── */
 
   return (
-    <div className="space-y-6">
-      {/* ── Header + section tabs ──────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2
-          className="font-display text-lg font-bold uppercase tracking-[0.06em]"
-          style={{ color: "var(--go-text-primary)" }}
-        >
-          Administración
-        </h2>
-        <nav
-          aria-label="Secciones de Administracion"
-          className="flex items-center gap-1 rounded-go p-1"
-          style={{ background: "var(--go-surface)" }}
-        >
-          {visibleSections.map((s) => {
-            const isActive = section === s.key;
-            return (
-              <button
-                key={s.key}
-                onClick={() => setSection(s.key)}
-                className="rounded-go px-3 sm:px-4 py-1.5 font-display text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200"
-                style={{
-                  background: isActive ? "var(--go-surface-sunken)" : "transparent",
-                  color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)",
-                }}
-              >
-                {s.label}
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+    <div className="go-pagina">
+      <CabeceraDePagina
+        acciones={
+          <nav
+            aria-label="Secciones de Administracion"
+            className="flex items-center gap-1 rounded-go p-1"
+            style={{ background: "var(--go-surface)" }}
+          >
+            {visibleSections.map((s) => {
+              const isActive = section === s.key;
+              return (
+                <button
+                  key={s.key}
+                  onClick={() => setSection(s.key)}
+                  className="rounded-go px-3 sm:px-4 py-1.5 font-display text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200"
+                  style={{
+                    background: isActive ? "var(--go-surface-sunken)" : "transparent",
+                    color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)",
+                  }}
+                >
+                  {s.label}
+                </button>
+              );
+            })}
+          </nav>
+        }
+      />
 
       {/* ── Creators section ───────────────────────────────────────────── */}
       {section === "creators" && (
-        <GlassPanel className="space-y-4 p-4 sm:p-6">
+        <div className="min-w-0 space-y-4">
           <div className="flex items-center justify-between">
             <span className="go-eyebrow">{creators.length} creadores</span>
             <button onClick={() => openCreatorForm()} className="btn-go">
@@ -532,12 +528,12 @@ export default function AdminView({ creators, brands, onChange }) {
             </div>
             </div>
           )}
-        </GlassPanel>
+        </div>
       )}
 
       {/* ── Brands section ─────────────────────────────────────────────── */}
       {section === "brands" && (
-        <GlassPanel className="space-y-4 p-4 sm:p-6">
+        <div className="min-w-0 space-y-4">
           <div className="flex items-center justify-between">
             <span className="go-eyebrow">{brands.length} marcas</span>
             <button onClick={() => openBrandForm()} className="btn-go">
@@ -625,7 +621,7 @@ export default function AdminView({ creators, brands, onChange }) {
             </div>
             </div>
           )}
-        </GlassPanel>
+        </div>
       )}
 
       {/* ── Creator create/edit modal ──────────────────────────────────── */}

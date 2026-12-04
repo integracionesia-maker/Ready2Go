@@ -19,7 +19,7 @@
 | 13 | Comprobantes de ticket validados solo por extension y MIME declarado; archivo leido completo a memoria antes del tope | Medio | 2026-08-18 (reverificado 2026-11-05) | Contenido falso como comprobante; consumo de memoria con archivos enormes | Portar la validacion por firma de bytes de `media_manager.py`; BACKLOG #13 |
 | 14 | `must_change_password` solo lo exige la pantalla | Medio | 2026-08-18 (reverificado 2026-11-05) | Una contrasena temporal sirve por API indefinidamente | Exigirlo en el backend; BACKLOG #14 |
 | 15 | Datos personales reales en el repo (`seed_usuarios_mkt.py`) y copias de la base sin ignorar por git (`presupuesto.db.bak-*`) | Medio | 2026-11-05 | Fuga o commit accidental de datos y hashes | `.gitignore` y saneo; BACKLOG #17 |
-| 16 | Aviso de correo sin confirmar en produccion y recordatorio de vencidos retirado (14/09/26) | Medio | 2026-11-05 | Prestamos vencidos sin aviso; la aprobadora puede no enterarse de una autorizacion pendiente | Confirmar `NOTIF_ENABLED`/SMTP con Damian; decidir si se reabre E10 |
+| 16 | Correo por Resend construido pero sin activar en produccion (03/12/26): sale en Simulado hasta capturar la API key, verificar el dominio y elegir Produccion | Medio | 2026-12-03 | Mientras siga en Simulado nadie recibe avisos ni contraseñas temporales por correo | Tras desplegar: Administracion del Sistema → Correo, enviar prueba y activar; `docs/correo/correo-resend.md` |
 | 17 | Paquete `ADMIN_USUARIOS` aun no sembrado en produccion | Bajo | 2026-10-19 | La delegacion de cuentas no funciona hasta correr la migracion | `migrate_rbac_aditivo.py`; BACKLOG #15 |
 
 ## Cerrados

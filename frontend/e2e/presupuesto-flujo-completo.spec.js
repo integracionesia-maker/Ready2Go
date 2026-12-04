@@ -1,5 +1,6 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
+import { crearCreadorPorUI } from "./helpers/preparar.mjs";
 
 // Cubre el flujo de negocio completo introducido por el paquete R1-R11:
 // ciclos de presupuesto, validación de tickets, prioridad de marcas, visor
@@ -28,18 +29,21 @@ const ADMIN = {
   newPassword: "AdminFlujoClaveNueva123!",
 };
 
+// La cuenta del creador nace con su alta: la contraseña temporal se conoce ahí.
 const CREADOR = {
   username: `creador.flujo.${RUN_ID}`,
   email: `creador.flujo.${RUN_ID}@test.com`,
-  fullName: `Persona Flujo ${RUN_ID}`,
-  password: "CreadorFlujoClave123!",
+  password: "",
   newPassword: "CreadorFlujoClaveNueva123!",
 };
 
 const CREATOR_NAME = `Creador Flujo ${RUN_ID}`;
 const BRAND_NAME = `Marca Flujo ${RUN_ID}`;
+// Aprobar o rechazar se aplica al vencer la ventana de «Deshacer» (5 s).
+const TRAS_DESHACER = { timeout: 12_000 };
 const TICKET_AMOUNT = 500; // < 2000 (monto del ciclo semanal), no fuerza negativo
 const REJECTION_REASON = `Comprobante ilegible E2E ${RUN_ID}`;
+const OBSERVACION_CREADOR = `Compra urgente para la sesion E2E ${RUN_ID}`;
 
 async function login(page, identificador, password) {
   await page.goto("/login");
@@ -125,12 +129,13 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
 
     await page.goto("/administracion");
     await page.click('button:has-text("Creadores")');
-    await page.click('button:has-text("Nuevo Creador")');
-    modal = page.locator(".fixed.inset-0");
-    await modal.locator('input[type="text"]').fill(CREATOR_NAME);
-    await modal.locator('input[type="number"]').fill("2000");
-    await modal.locator("select").selectOption("semanal");
-    await modal.locator('button:has-text("Crear")').click();
+    CREADOR.password = await crearCreadorPorUI(page, {
+      nombre: CREATOR_NAME,
+      usuario: CREADOR.username,
+      correo: CREADOR.email,
+      monto: 2000,
+      periodo: "semanal",
+    });
     const creatorRow = page.locator("tr", { hasText: CREATOR_NAME });
     await expect(creatorRow).toBeVisible();
     await expect(creatorRow).toContainText("Semanal");
@@ -145,17 +150,6 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
     const brandRow = page.locator("tr", { hasText: BRAND_NAME });
     await expect(brandRow).toBeVisible();
     await expect(brandRow).toContainText("Alta");
-
-    await page.goto("/administracion-sistema");
-    await page.click('button:has-text("Nuevo Usuario")');
-    modal = page.locator(".fixed.inset-0");
-    await modal.locator('input[type="text"]').nth(0).fill(CREADOR.username);
-    await modal.locator('input[type="text"]').nth(1).fill(CREADOR.fullName);
-    await modal.locator('input[type="email"]').fill(CREADOR.email);
-    await modal.locator("select").nth(1).selectOption({ label: CREATOR_NAME });
-    await modal.locator('input[type="password"]').fill(CREADOR.password);
-    await modal.locator('button:has-text("Crear")').click();
-    await expect(page.getByRole("cell", { name: CREADOR.username, exact: true })).toBeVisible();
 
     await logout(page);
   });
@@ -208,7 +202,7 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
     const rejectModal = page.locator(".fixed.inset-0");
     await rejectModal.locator("textarea").fill(REJECTION_REASON);
     await rejectModal.locator('button:has-text("Rechazar")').click();
-    await expect(page.locator("tr", { hasText: CREATOR_NAME })).toHaveCount(0);
+    await expect(page.locator("tr", { hasText: CREATOR_NAME })).toHaveCount(0, TRAS_DESHACER);
 
     await logout(page);
   });
@@ -232,6 +226,7 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
       mimeType: "application/pdf",
       buffer: ticketFileBuffer(),
     });
+    await modal.locator("textarea").fill(OBSERVACION_CREADOR);
     await modal.locator('button:has-text("Registrar Ticket")').click();
     await expect(modal.getByText("Ticket registrado exitosamente.")).toBeVisible();
 
@@ -245,11 +240,13 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
     const row = page.locator("tr", { hasText: CREATOR_NAME });
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: "Aprobar" }).click();
+    // Hallazgo de QA: las observaciones del creador se ven al aprobar.
+    await expect(page.locator(".fixed.inset-0").getByTestId("observaciones-ticket")).toContainText(OBSERVACION_CREADOR);
     await page.locator(".fixed.inset-0").getByRole("button", { name: "Aprobar", exact: true }).click();
-    await expect(page.locator("tr", { hasText: CREATOR_NAME })).toHaveCount(0);
+    await expect(page.locator("tr", { hasText: CREATOR_NAME })).toHaveCount(0, TRAS_DESHACER);
 
     await page.goto("/creadores");
-    const card = page.locator(".go-card", { hasText: CREATOR_NAME });
+    const card = page.locator(".glass", { hasText: CREATOR_NAME });
     await expect(card).toContainText("$500.00"); // gastado
     await expect(card).toContainText("$1,500.00"); // restante = 2000 - 500
 
@@ -334,9 +331,13 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
       expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
     }
 
+    // En celular el menú y la acción principal viven en la barra inferior.
     await page.goto("/");
-    await page.click('button[aria-label="Abrir menú"]');
-    await page.click('button:has-text("Nuevo Ticket")');
+    const barra = page.getByRole("navigation", { name: "Barra inferior" });
+    await barra.getByRole("button", { name: "Abrir menú" }).click();
+    await expect(page.getByRole("navigation", { name: "Navegacion de Presupuestos" })).toBeVisible();
+    await barra.getByRole("button", { name: "Cerrar menú" }).click();
+    await barra.getByRole("button", { name: "Nuevo ticket", exact: true }).click();
     await expect(page.getByText("Registrar Nuevo Ticket")).toBeVisible();
     await page.getByRole("button", { name: "Cerrar" }).click();
   });

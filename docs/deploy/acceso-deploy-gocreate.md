@@ -97,14 +97,8 @@ ssh gocreate-prod "curl -s http://127.0.0.1:8000/api/health"
 # Que el commit desplegado sea el esperado (requiere sudo -u _gocreate: deploy/ no es legible para integraciones):
 ssh gocreate-prod "sudo -n -u _gocreate cat /opt/go/gocreate/deploy/current.sha"
 
-# Config de correo cargando bien, SIN mandar nada (lee el .env real, no envía):
-ssh gocreate-prod "sudo -n -u _gocreate /opt/go/gocreate/releases/\$(ls -t /opt/go/gocreate/releases | head -1)/backend/venv/bin/python -c \"
-import sys; sys.path.insert(0, '/opt/go/gocreate/releases/CAMBIAR/backend')
-from dotenv import load_dotenv; load_dotenv('/opt/go/gocreate/shared/env/.env')
-from app import mailer
-cfg = mailer.config()
-print(cfg.habilitado, cfg.host, cfg.remitente, cfg.bcc)
-\""
+# Correo: se revisa en la app, Administración del Sistema → Correo (modo, llave y bandeja).
+# Ver docs/correo/correo-resend.md.
 ```
 
 ## 4. Gotchas encontrados armando esto (14/09/2026)

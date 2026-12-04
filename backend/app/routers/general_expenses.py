@@ -139,6 +139,81 @@ def create_general_expense(
         db.close()
 
 
+@router.put("/{expense_id}", response_model=schemas.GeneralExpenseResponse)
+def update_general_expense(
+    expense_id: int,
+    brand_id: Optional[int] = Form(None, gt=0),
+    amount: Optional[float] = Form(None, gt=0),
+    description: Optional[str] = Form(None, max_length=500),
+    file: Optional[UploadFile] = File(None),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(require_role("admin", "superadmin", "marketing_presupuestos", "marketing_admin")),
+):
+    """Corrige un gasto general ya registrado (hallazgo de QA).
+
+    Solo cambia lo que llega: marca, monto, descripcion y, si se manda un archivo
+    nuevo, el comprobante (el anterior se borra del disco hasta que el cambio ya
+    quedo guardado). Un gasto borrado no se edita. `upload_date` no se toca.
+    """
+    expense = crud.get_general_expense(db, expense_id)
+    if not expense or expense.is_deleted:
+        raise HTTPException(status_code=404, detail="Gasto general no encontrado.")
+
+    cambios: dict = {}
+    resumen: list[str] = []
+
+    if brand_id is not None and brand_id != expense.brand_id:
+        brand = crud.get_brand(db, brand_id)
+        if not brand:
+            raise HTTPException(status_code=404, detail="Marca no encontrada.")
+        if not brand.is_active:
+            raise HTTPException(status_code=400, detail="La marca está inactiva.")
+        resumen.append(f"brand_id: {expense.brand_id}->{brand_id}")
+        cambios["brand_id"] = brand_id
+
+    if amount is not None and amount != expense.amount:
+        resumen.append(f"amount: {expense.amount}->{amount}")
+        cambios["amount"] = amount
+
+    if description is not None:
+        texto = description.strip()
+        if not texto:
+            raise HTTPException(status_code=400, detail="La descripción es obligatoria.")
+        if texto != expense.description:
+            resumen.append("description")
+            cambios["description"] = texto
+
+    nuevo_archivo: Optional[str] = None
+    archivo_anterior = expense.file_path
+    if file is not None and file.filename:
+        file_name, nuevo_archivo, mime_type = save_upload(file)
+        resumen.append("comprobante")
+        cambios.update(file_name=file_name, file_path=nuevo_archivo, mime_type=mime_type)
+
+    if not cambios:
+        raise HTTPException(status_code=400, detail="No hay cambios que guardar.")
+
+    try:
+        expense = crud.update_general_expense(db, expense, cambios)
+        crud.log_audit(
+            db,
+            actor_user_id=current_user.id,
+            action="general-expense.update",
+            target_type="general_expense",
+            target_id=expense.id,
+            details="; ".join(resumen),
+        )
+    except Exception as exc:
+        db.rollback()
+        if nuevo_archivo:
+            delete_upload(nuevo_archivo)
+        raise HTTPException(status_code=500, detail=f"Error inesperado al editar el gasto general: {exc}")
+
+    if nuevo_archivo:
+        delete_upload(archivo_anterior)
+    return _expense_to_response(expense)
+
+
 @router.post("/{expense_id}/soft-delete", response_model=schemas.GeneralExpenseResponse)
 def soft_delete_general_expense(
     expense_id: int,

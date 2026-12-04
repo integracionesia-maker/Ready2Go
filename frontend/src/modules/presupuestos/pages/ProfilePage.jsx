@@ -3,6 +3,7 @@ import { useAuth } from "@/context/AuthContext";
 import { changePassword, deleteMySignature, fetchCreators, mySignatureUrl, saveMySignature, updateMe } from "@/api";
 import { GlassPanel, usePageTitle } from "@/design";
 import SignaturePad from "@/modules/equipos/components/SignaturePad";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const ROLE_LABELS = {
   superadmin: "Superadministrador",
@@ -214,18 +215,8 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h2
-          className="font-display text-lg font-bold uppercase tracking-[0.06em]"
-          style={{ color: "var(--go-text-primary)" }}
-        >
-          Mi Perfil
-        </h2>
-        <p className="mt-1 font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-          {ROLE_LABELS[user.role] || user.role}
-        </p>
-      </div>
+    <div className="go-pagina max-w-2xl">
+      <CabeceraDePagina subtitulo={ROLE_LABELS[user.role] || user.role} />
 
       {forcedChange && (
         <Banner type="error">

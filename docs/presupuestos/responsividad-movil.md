@@ -44,6 +44,19 @@ Usado en: `TransactionTable.jsx`, `ValidationQueue.jsx`, `AdminView.jsx` (tablas
 
 ---
 
+## Barra inferior y aplicación instalable (2026-12-03)
+
+Bajo 768 px el cajón lateral se abre desde «Menú», en la barra inferior; la cabecera ya no tiene hamburguesa ni hay pestañas flotantes de módulo.
+
+- `shell/barra/{BarraMovil.jsx,logica.js}`: qué ve cada rol. La lógica es pura y tiene pruebas (`node --test src/shell/barra/logica.test.mjs`).
+- Los dos layouts dejan `pb-[calc(6rem+env(safe-area-inset-bottom))]` en móvil; los avisos flotantes (`Toast`, deshacer de Validación) suben a `bottom-24`.
+- Capas: barra `z-[45]`, sobre cajones (`z-40`) y bajo modales (`z-50`).
+- `index.html` usa `viewport-fit=cover`; la barra suma `env(safe-area-inset-bottom)`.
+- Instalación: `public/{manifest.webmanifest,sw.js,sin-conexion.html}` y `shell/instalacion/`. El service worker solo se registra en el build de producción y solo guarda la pantalla de «sin conexión» y su icono. `backend/app/main.py` los sirve sin caché.
+- La instalación en un teléfono real necesita HTTPS: queda por probar después de desplegar.
+
+---
+
 ## Qué se resolvió, por hallazgo
 
 | Hallazgo | Archivo(s) | Cómo |

@@ -1,64 +1,7 @@
-import { useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { LiquidGlow } from "@/design";
-import { ADMINISTRACION_ROLES, PRESUPUESTOS_ROLES, puedeValidarTickets } from "../roles";
-
-const NAV_ITEMS = [
-  {
-    to: "/",
-    end: true,
-    label: "Inicio",
-    icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
-    roles: null,
-  },
-  {
-    to: "/dashboard",
-    label: "Dashboard",
-    icon: "M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 8a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zm12 0a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z",
-    roles: PRESUPUESTOS_ROLES,
-  },
-  {
-    to: "/creadores",
-    label: "Creadores",
-    icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z",
-    roles: PRESUPUESTOS_ROLES,
-  },
-  {
-    to: "/transacciones",
-    label: "Transacciones",
-    icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
-    roles: null,
-  },
-  {
-    to: "/validacion",
-    label: "Validación",
-    icon: "M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
-    // Especial: no se filtra con `roles` (ver puedeValidarTickets abajo) —
-    // combina rol base (admin/superadmin) con el paquete aditivo
-    // APROBADOR_PRESUPUESTOS.
-    roles: null,
-    badgeKey: "pendingCount",
-  },
-  {
-    to: "/gastos-generales",
-    label: "Gastos Generales",
-    icon: "M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z",
-    roles: PRESUPUESTOS_ROLES,
-  },
-  {
-    to: "/administracion",
-    label: "Administración",
-    icon: "M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z",
-    roles: ADMINISTRACION_ROLES,
-  },
-];
-
-const PROFILE_ITEM = {
-  to: "/perfil",
-  label: "Mi Perfil",
-  icon: "M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z",
-};
+import { puedeValidarTickets } from "../roles";
+import { NAV_ITEMS, PROFILE_ITEM } from "../navegacion";
 
 /**
  * Sidebar (R1/R3): en escritorio (≥md) es la barra colapsable de siempre,
@@ -67,7 +10,6 @@ const PROFILE_ITEM = {
  */
 export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount = 0, mobileOpen, onCloseMobile }) {
   const { user } = useAuth();
-  const asideRef = useRef(null);
 
   const labelClass = collapsed ? "md:hidden" : "";
 
@@ -89,35 +31,12 @@ export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount
       )}
 
       <aside
-        ref={asideRef}
-        className={`glass fixed left-2 md:left-3 bottom-2 md:bottom-3 top-[72px] md:top-[76px] z-40 flex h-[calc(100%-80px)] md:h-[calc(100%-88px)] w-60 flex-col transition-all duration-300 ${
+        className={`glass glass--cromo glass--cajon fixed left-2 sm:left-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-3 top-[72px] sm:top-20 z-40 flex w-60 flex-col transition-all duration-300 ${
           mobileOpen ? "translate-x-0" : "-translate-x-[calc(100%+0.5rem)]"
         } md:translate-x-0 ${collapsed ? "md:w-16" : "md:w-60"}`}
-        style={{
-          borderColor: "var(--go-border)",
-          background: "color-mix(in srgb, var(--veil-bg) 68%, transparent)",
-        }}
       >
-        {/* Brillo liquid crystal: degradado base + resplandor que sigue al
-            cursor dentro del sidebar (2026-08-19). Colapsado, el brillo solo
-            se mueve en vertical (pinX). */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-          style={{ borderRadius: "inherit" }}
-        >
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(0deg, rgba(251,103,11,0.10) 0%, rgba(251,103,11,0.05) 30%, transparent 60%, rgba(251,103,11,0.03) 100%)",
-            }}
-          />
-          <LiquidGlow containerRef={asideRef} pinX={collapsed} size={240} />
-        </div>
-
         {/* ── Navigation ────────────────────────────────────────────────── */}
-        <nav aria-label="Navegacion de Presupuestos" className="flex-1 space-y-1 overflow-y-auto px-2.5 py-4">
+        <nav aria-label="Navegacion de Presupuestos" className="go-nav-lateral flex-1 space-y-1 overflow-y-auto px-2.5 py-4">
           {visibleItems.map((item) => (
             <NavLink
               key={item.to}
@@ -125,11 +44,6 @@ export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount
               end={item.end}
               title={item.label}
               onClick={onCloseMobile}
-              className="relative flex items-center gap-3 rounded-go px-3 py-3 md:py-2.5 font-display text-sm font-semibold tracking-wide transition-all duration-200"
-              style={({ isActive }) => ({
-                background: isActive ? "var(--go-surface-sunken)" : "transparent",
-                color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)",
-              })}
             >
               <svg
                 className="h-5 w-5 flex-shrink-0"
@@ -164,11 +78,7 @@ export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount
             to={PROFILE_ITEM.to}
             title={PROFILE_ITEM.label}
             onClick={onCloseMobile}
-            className="flex items-center gap-3 rounded-go px-3 py-3 font-display text-sm font-semibold tracking-wide transition-all duration-200 md:hidden"
-            style={({ isActive }) => ({
-              background: isActive ? "var(--go-surface-sunken)" : "transparent",
-              color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)",
-            })}
+            className="md:!hidden"
           >
             <svg
               className="h-5 w-5 flex-shrink-0"
@@ -184,10 +94,7 @@ export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount
         </nav>
 
         {/* ── Nuevo Ticket ──────────────────────────────────────────────── */}
-        {/* pb-20 solo <640px: deja que el botón libere el switch de módulos,
-            que flota fijo abajo (AppShell, sm:hidden) y si no lo taparía. A
-            partir de sm el switch desaparece y vuelve el padding normal. */}
-        <div className="relative z-10 px-2.5 pb-20 sm:pb-3">
+        <div className="px-2.5 pb-3">
           <button
             onClick={onNewTicket}
             title="Nuevo Ticket"
@@ -204,7 +111,7 @@ export default function Sidebar({ collapsed, onToggle, onNewTicket, pendingCount
         <button
           onClick={onToggle}
           title={collapsed ? "Expandir menú" : "Minimizar menú"}
-          className="relative z-10 hidden items-center justify-center border-t py-3 transition-colors hover:bg-white/5 md:flex"
+          className="relative z-10 hidden items-center justify-center border-t py-3 transition-colors hover:bg-[var(--go-hover-bg)] md:flex"
           style={{ borderColor: "var(--go-border)", color: "var(--go-text-secondary)" }}
         >
           <svg

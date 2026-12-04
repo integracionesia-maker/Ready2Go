@@ -127,6 +127,32 @@ def test_spa_index_va_con_cache_control_no_cache(client, tmp_path, monkeypatch):
     assert resp_otra.headers.get("cache-control") == "no-cache"
 
 
+def test_app_instalable_manifiesto_y_service_worker_sin_cache(client, tmp_path, monkeypatch):
+    """03/12/26: el manifiesto sale con su tipo y, junto con el service worker,
+    con `Cache-Control: no-cache` para que una version nueva se tome."""
+    import app.main as main_module
+
+    rutas = [r for r in main_module.app.routes if getattr(r, "path", "") == "/{full_path:path}"]
+    if not rutas:
+        pytest.skip("fallback SPA no registrado: frontend/dist no existe en este entorno")
+
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_bytes(b"<html>SPA</html>")
+    (dist / "manifest.webmanifest").write_bytes(b'{"name": "GOCreate"}')
+    (dist / "sw.js").write_bytes(b"// sw")
+
+    monkeypatch.setattr(main_module, "_frontend_dist", str(dist))
+    monkeypatch.setattr(main_module, "_index_html", str(dist / "index.html"))
+
+    manifiesto = client.get("/manifest.webmanifest")
+    assert manifiesto.headers.get("content-type", "").startswith("application/manifest+json")
+    assert manifiesto.headers.get("cache-control") == "no-cache"
+    trabajador = client.get("/sw.js")
+    assert trabajador.headers.get("content-type", "").startswith("text/javascript")
+    assert trabajador.headers.get("cache-control") == "no-cache"
+
+
 class TestCreatorsPermissions:
     def test_creador_sees_only_own_creator_in_list(self, logged_in_creador, creator_a, creator_b):
         resp = logged_in_creador.get("/api/creators/")

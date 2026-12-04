@@ -1175,6 +1175,22 @@ def soft_delete_general_expense(
     return expense
 
 
+def update_general_expense(
+    db: Session, expense: models.GeneralExpense, cambios: dict
+) -> models.GeneralExpense:
+    """Aplica solo los campos permitidos de un gasto general ya registrado.
+
+    `upload_date` (cuando se registro) y `created_by_user_id` nunca cambian: la
+    edicion corrige el contenido, no reescribe quien lo registro ni cuando.
+    """
+    for campo in ("brand_id", "amount", "description", "file_name", "file_path", "mime_type"):
+        if campo in cambios:
+            setattr(expense, campo, cambios[campo])
+    db.commit()
+    db.refresh(expense)
+    return expense
+
+
 def hard_delete_general_expense(db: Session, expense: models.GeneralExpense) -> None:
     file_path = expense.file_path
     db.delete(expense)

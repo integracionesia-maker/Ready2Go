@@ -160,6 +160,87 @@ def create_expense(
         db.close()
 
 
+@router.put("/{expense_id}", response_model=schemas.OperationalExpenseResponse)
+def update_expense(
+    expense_id: int,
+    rubro_id: Optional[int] = Form(None, gt=0),
+    amount: Optional[float] = Form(None, gt=0),
+    description: Optional[str] = Form(None, max_length=500),
+    fecha_gasto: Optional[date] = Form(None),
+    file: Optional[UploadFile] = File(None),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(require_role("admin", "superadmin", "marketing_presupuestos", "marketing_admin")),
+):
+    """Corrige un gasto operativo ya registrado (hallazgo de QA).
+
+    Solo cambia lo que llega. Cambiar `fecha_gasto` lo mueve de mes en los
+    reportes (se calculan en vivo). Con archivo nuevo, el comprobante anterior se
+    borra del disco hasta que el cambio ya quedo guardado. Un gasto borrado no se
+    edita. `upload_date` no se toca.
+    """
+    expense = crud_operativos.get_expense(db, expense_id)
+    if not expense or expense.is_deleted:
+        raise HTTPException(status_code=404, detail="Gasto operativo no encontrado.")
+
+    cambios: dict = {}
+    resumen: list[str] = []
+
+    if rubro_id is not None and rubro_id != expense.rubro_id:
+        rubro = crud_operativos.get_rubro(db, rubro_id)
+        if not rubro:
+            raise HTTPException(status_code=404, detail="Rubro no encontrado.")
+        if not rubro.is_active:
+            raise HTTPException(status_code=400, detail="El rubro está inactivo.")
+        resumen.append(f"rubro_id: {expense.rubro_id}->{rubro_id}")
+        cambios["rubro_id"] = rubro_id
+
+    if amount is not None and amount != expense.amount:
+        resumen.append(f"amount: {expense.amount}->{amount}")
+        cambios["amount"] = amount
+
+    if fecha_gasto is not None and fecha_gasto != expense.fecha_gasto:
+        resumen.append(f"fecha_gasto: {expense.fecha_gasto}->{fecha_gasto}")
+        cambios["fecha_gasto"] = fecha_gasto
+
+    if description is not None:
+        texto = description.strip()
+        if not texto:
+            raise HTTPException(status_code=400, detail="La descripción es obligatoria.")
+        if texto != expense.description:
+            resumen.append("description")
+            cambios["description"] = texto
+
+    nuevo_archivo: Optional[str] = None
+    archivo_anterior = expense.file_path
+    if file is not None and file.filename:
+        file_name, nuevo_archivo, mime_type = save_upload(file)
+        resumen.append("comprobante")
+        cambios.update(file_name=file_name, file_path=nuevo_archivo, mime_type=mime_type)
+
+    if not cambios:
+        raise HTTPException(status_code=400, detail="No hay cambios que guardar.")
+
+    try:
+        expense = crud_operativos.update_expense(db, expense, cambios)
+        crud.log_audit(
+            db,
+            actor_user_id=current_user.id,
+            action="operational-expense.update",
+            target_type="operational_expense",
+            target_id=expense.id,
+            details="; ".join(resumen),
+        )
+    except Exception as exc:  # noqa: BLE001
+        db.rollback()
+        if nuevo_archivo:
+            delete_upload(nuevo_archivo)
+        raise HTTPException(status_code=500, detail=f"Error inesperado al editar el gasto operativo: {exc}")
+
+    if nuevo_archivo:
+        delete_upload(archivo_anterior)
+    return _to_response(expense)
+
+
 @router.post("/{expense_id}/soft-delete", response_model=schemas.OperationalExpenseResponse)
 def soft_delete_expense(
     expense_id: int,

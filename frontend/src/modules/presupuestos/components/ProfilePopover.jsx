@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { AboutPanel, APP_VERSION, ICONS } from "@/design";
 import { puedeAdministrarUsuarios } from "../roles";
+import { estaInstalada } from "../../../shell/instalacion/instalacion";
 
 /** Clics sobre la versión que abren el panel "acerca de" (design/AboutPanel.jsx). */
 const TAPS_PARA_ABRIR = 7;
@@ -94,54 +95,26 @@ export default function ProfilePopover({ onBeforeToggle }) {
 
   return (
     <div className="relative" ref={containerRef}>
+      {/* Mismo círculo que el botón de tema (estilo NeoFilms): en la cabecera
+          solo las iniciales; nombre y rol viven dentro del menú. */}
       <button
+        type="button"
         onClick={() => { if (onBeforeToggle) onBeforeToggle(); setOpen((o) => !o); }}
         aria-expanded={open}
         aria-haspopup="true"
-        className="flex min-h-[44px] items-center gap-2.5 rounded-go px-2 py-1.5 transition-colors hover:bg-white/5"
+        aria-label="Tu cuenta"
+        title="Tu cuenta"
+        className="go-boton-redondo"
       >
-        <div
-          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full font-display text-xs font-bold"
-          style={{ background: "var(--go-surface-sunken)", color: "var(--go-orange)" }}
-        >
-          {initials(user.full_name)}
-        </div>
-        <span className="hidden flex-col items-start sm:flex">
-          <span className="font-display text-xs font-semibold" style={{ color: "var(--go-text-primary)" }}>
-            {user.full_name}
-          </span>
-          <span className="font-body text-[10px]" style={{ color: "var(--go-text-secondary)" }}>
-            {ROLE_LABELS[user.role] || user.role}
-          </span>
-        </span>
-        <svg
-          className={`h-4 w-4 flex-shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          viewBox="0 0 24 24"
-          style={{ color: "var(--go-text-secondary)" }}
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-        </svg>
+        <span style={{ color: "var(--go-acento-texto)" }}>{initials(user.full_name)}</span>
       </button>
 
       {open && (
         <div
           role="menu"
-          className="glass absolute right-0 top-[calc(100%+0.5rem)] z-50 w-52 overflow-hidden"
+          className="glass glass--menu absolute right-0 top-[calc(100%+0.75rem)] z-50 w-60 overflow-hidden"
         >
-            {/* Orange glow — same as sidebar */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" style={{ borderRadius: "inherit" }}>
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: "linear-gradient(0deg, rgba(251,103,11,0.10) 0%, rgba(251,103,11,0.05) 30%, transparent 60%, rgba(251,103,11,0.03) 100%)",
-                }}
-              />
-            </div>
-
-            <div className="relative z-10 border-b px-4 py-3" style={{ borderColor: "var(--go-border)" }}>
+            <div className="border-b px-4 py-3" style={{ borderColor: "var(--go-border)" }}>
               <p className="truncate font-display text-sm font-semibold" style={{ color: "var(--go-text-primary)" }}>
                 {user.full_name}
               </p>
@@ -152,7 +125,7 @@ export default function ProfilePopover({ onBeforeToggle }) {
             <button
               role="menuitem"
               onClick={() => navigate("/perfil")}
-              className="relative z-10 flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-white/5"
+              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-[var(--go-hover-bg)]"
               style={{ color: "var(--go-text-primary)" }}
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
@@ -164,7 +137,7 @@ export default function ProfilePopover({ onBeforeToggle }) {
               <button
                 role="menuitem"
                 onClick={() => navigate("/administracion-sistema")}
-                className="relative z-10 flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-white/5"
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-[var(--go-hover-bg)]"
                 style={{ color: "var(--go-text-primary)" }}
               >
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
@@ -181,7 +154,7 @@ export default function ProfilePopover({ onBeforeToggle }) {
               <button
                 role="menuitem"
                 onClick={() => navigate("/auditoria")}
-                className="relative z-10 flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-white/5"
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-[var(--go-hover-bg)]"
                 style={{ color: "var(--go-text-primary)" }}
               >
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
@@ -190,10 +163,23 @@ export default function ProfilePopover({ onBeforeToggle }) {
                 Auditoría
               </button>
             )}
+            {!estaInstalada() && (
+              <button
+                role="menuitem"
+                onClick={() => navigate("/instalar")}
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-[var(--go-hover-bg)]"
+                style={{ color: "var(--go-text-primary)" }}
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" />
+                </svg>
+                Descargar aplicación
+              </button>
+            )}
             <button
               role="menuitem"
               onClick={() => logout()}
-              className="relative z-10 flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-white/5"
+              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-[var(--go-hover-bg)]"
               style={{ color: "var(--go-error)" }}
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
@@ -215,7 +201,7 @@ export default function ProfilePopover({ onBeforeToggle }) {
                 egg, no debe anunciarse como botón. `select-none` evita que los
                 clics rápidos seleccionen el texto. */}
             <div
-              className="relative z-10 border-t px-4 py-2 text-center"
+              className="border-t px-4 py-2 text-center"
               style={{ borderColor: "var(--go-border)" }}
             >
               <p

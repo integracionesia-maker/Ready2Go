@@ -166,8 +166,7 @@ def is_ip_rate_limited(ip: str) -> bool:
 
 
 # ── Rompecabezas de auto-desbloqueo ─────────────────────────────────────────
-# Casero a proposito: sin cuenta externa ni API key que administrar (mismo
-# criterio que descarto Resend por correo, ver mailer.py). No es defensa
+# Casero a proposito: sin cuenta externa ni API key que administrar. No es defensa
 # seria contra un atacante que automatiza un navegador real — eso requeriria
 # un proveedor dedicado — pero exige ejecutar JS con eventos de puntero y
 # arrastrar con un tiempo minimo plausible, lo suficiente para que una cuenta

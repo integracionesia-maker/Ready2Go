@@ -13,7 +13,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import Modal from "./Modal";
 import PasswordTemporal from "./PasswordTemporal";
-import { GlassPanel, RowActions, ICONS, useToast, SortableHeaderCell, useSortable } from "@/design";
+import { RowActions, ICONS, useToast, SortableHeaderCell, useSortable } from "@/design";
 
 const ROLE_LABELS = {
   superadmin: "Superadministrador",
@@ -467,7 +467,7 @@ export default function UserManagement({ creators, onCreatorsChange }) {
 
   return (
     <>
-    <GlassPanel className="space-y-4 p-4 sm:p-6">
+    <div className="min-w-0 space-y-4">
       <div className="flex items-center justify-between">
         <span className="go-eyebrow">{total} usuarios</span>
         <button onClick={openCreateForm} className="btn-go">
@@ -878,7 +878,7 @@ export default function UserManagement({ creators, onCreatorsChange }) {
       </div>
       )}
 
-    </GlassPanel>
+    </div>
 
     {formOpen && (
       <Modal title={editingUser ? "Editar Usuario" : "Crear Usuario"} onClose={closeForm} submitting={submitting}>
@@ -886,9 +886,20 @@ export default function UserManagement({ creators, onCreatorsChange }) {
             `Modal` es `overflow-hidden` sin altura máxima — sin esto, en una
             pantalla baja los botones quedan recortados y sin forma de llegar. */}
         <form onSubmit={handleSubmit} className="max-h-[70vh] space-y-4 overflow-y-auto px-4 sm:px-6 py-5">
-          {!editingUser && (
-            <div>
-              <label className="go-eyebrow mb-1.5 block">Usuario</label>
+          <div>
+            <label className="go-eyebrow mb-1.5 block">Usuario</label>
+            {editingUser ? (
+              // El usuario identifica la cuenta y no se cambia por API: se
+              // muestra para saber a quién se edita, sin poder tocarlo.
+              <input
+                type="text"
+                value={editingUser.username}
+                className="go-input font-mono"
+                readOnly
+                aria-readonly="true"
+                data-testid="usuario-solo-lectura"
+              />
+            ) : (
               <input
                 type="text"
                 value={formData.username}
@@ -898,8 +909,8 @@ export default function UserManagement({ creators, onCreatorsChange }) {
                 maxLength={50}
                 required
               />
-            </div>
-          )}
+            )}
+          </div>
           <div>
             <label className="go-eyebrow mb-1.5 block">
               {!editingUser && formData.role === "creador" && formData.link_mode === "nuevo"

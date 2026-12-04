@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { EmptyState, GlassPanel, SkeletonShimmer, useToast, usePageTitle } from "@/design";
+import { EmptyState, SkeletonShimmer, useToast, usePageTitle } from "@/design";
 import { esCodigo } from "@/api";
 import { fetchLoans, fetchLoanById, authorizeDelivery, fetchTitularFirmaEquipo } from "../api";
 import { usePermisos } from "../permisos/usePermisos";
@@ -149,7 +149,7 @@ export default function AprobacionesPage() {
 
   return (
     <>
-    <GlassPanel className="space-y-6 p-4 sm:p-6">
+    <div className="go-pagina">
       {puede("equipos_aprobacion", "autorizar_entrega") && (
         <div data-testid="cola-firmas-pendientes">
           <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
@@ -294,7 +294,7 @@ export default function AprobacionesPage() {
           )}
         </div>
       )}
-    </GlassPanel>
+    </div>
 
       {firmandoLoan && (
         <CompletarFirmaModal

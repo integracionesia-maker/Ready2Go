@@ -4,6 +4,8 @@
 > eliminado — decision posterior al plan original (§7), que si pedia este
 > recordatorio. Hoy el unico correo que manda Control de Equipos es al crear
 > el prestamo (`confirmar`); no hay aviso de vencimiento, firma ni devolucion.
+> Desde el 03/12/26 el aviso de vencimiento existe otra vez, dentro de la app
+> (ver `docs/correo/correo-resend.md`); no usa script ni LaunchAgent.
 > Este documento queda solo como referencia historica de como funcionaba antes
 > de retirarse — no hay LaunchAgent que configurar.
 

@@ -1,5 +1,6 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
+import { crearCreadorPorUI } from "./helpers/preparar.mjs";
 
 // Nota: el backend limita a 30 logins/15min por IP (rate limiting, ver
 // security.py). Cada archivo de esta suite se mantiene bien por debajo de
@@ -24,11 +25,11 @@ const ADMIN = {
 
 const CREATOR_NAME = `Creador E2E ${RUN_ID}`;
 
+// La cuenta del creador nace con su alta: la contraseña temporal se conoce ahí.
 const CREADOR = {
   username: `creador.e2e.${RUN_ID}`,
   email: `creador.e2e.${RUN_ID}@test.com`,
-  fullName: `Persona Creadora E2E ${RUN_ID}`,
-  password: "CreadorE2EClave123!",
+  password: "",
   newPassword: "CreadorE2EClaveNueva123!",
 };
 
@@ -125,13 +126,13 @@ test.describe.serial("Flujo de autenticación por rol", () => {
 
     await page.goto("/administracion");
     await page.click('button:has-text("Creadores")');
-    await page.click('button:has-text("Nuevo Creador")');
-
-    const creatorModal = page.locator(".fixed.inset-0");
-    await creatorModal.locator('input[type="text"]').fill(CREATOR_NAME);
-    await creatorModal.locator('input[type="number"]').fill("50000"); // monto del ciclo, periodicidad queda "Mensual" (default)
-    await creatorModal.locator('button:has-text("Crear")').click();
-    await expect(page.getByText(CREATOR_NAME)).toBeVisible();
+    CREADOR.password = await crearCreadorPorUI(page, {
+      nombre: CREATOR_NAME,
+      usuario: CREADOR.username,
+      correo: CREADOR.email,
+      monto: 50000, // periodicidad queda "Mensual" (default)
+    });
+    await expect(page.locator("tr", { hasText: CREATOR_NAME })).toBeVisible();
 
     await logout(page);
   });
@@ -145,23 +146,16 @@ test.describe.serial("Flujo de autenticación por rol", () => {
     await logout(page);
   });
 
-  test("superadmin vincula un usuario rol creador al creador recién creado (R4: solo superadmin gestiona usuarios)", async ({ page }) => {
+  test("superadmin ve la cuenta de acceso creada con el creador (R4: solo superadmin gestiona usuarios)", async ({ page }) => {
     test.skip(!SUPERADMIN.password, "Requiere que el test anterior haya creado el creador");
 
     await login(page, SUPERADMIN.username, "SuperClaveE2ENueva123!");
     await page.goto("/administracion-sistema");
-    await page.click('button:has-text("Nuevo Usuario")');
 
-    const userModal = page.locator(".fixed.inset-0");
-    await userModal.locator('input[type="text"]').nth(0).fill(CREADOR.username);
-    await userModal.locator('input[type="text"]').nth(1).fill(CREADOR.fullName);
-    await userModal.locator('input[type="email"]').fill(CREADOR.email);
-    // El rol por default del select ya es "creador"; solo falta vincular el creador.
-    await userModal.locator("select").nth(1).selectOption({ label: CREATOR_NAME });
-    await userModal.locator('input[type="password"]').fill(CREADOR.password);
-    await userModal.locator('button:has-text("Crear")').click();
-
-    await expect(page.getByRole("cell", { name: CREADOR.username, exact: true })).toBeVisible();
+    const fila = page.locator("tr", { has: page.getByRole("cell", { name: CREADOR.username, exact: true }) });
+    await expect(fila).toBeVisible();
+    await expect(fila).toContainText(CREATOR_NAME);
+    await expect(fila).toContainText("Creador");
     await logout(page);
   });
 

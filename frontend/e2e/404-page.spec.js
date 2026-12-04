@@ -1,5 +1,6 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
+import { apiSuperadmin } from "./helpers/preparar.mjs";
 
 /**
  * Página 404 (lote de calidad 2026-08-18).
@@ -8,8 +9,8 @@ import { test, expect } from "@playwright/test";
  * dejaba el contenido vacío (Equipos). Ahora ambos módulos muestran una
  * 404 dentro del shell autenticado, con CTA de regreso.
  *
- * Requiere backend + frontend corriendo y la contraseña sembrada del
- * superadmin (mismo contrato que `pantallas.spec.js`).
+ * `node e2e/correr.mjs 404-page` levanta su entorno. A mano requiere backend +
+ * frontend corriendo y la contraseña sembrada del superadmin.
  */
 
 const SUPERADMIN_USERNAME = "superadmin";
@@ -21,6 +22,12 @@ test.describe("Página 404 dentro del shell", () => {
     "Define E2E_SUPERADMIN_PASSWORD con la contraseña sembrada por seed_auth.py"
   );
 
+  // Con el cambio de contraseña pendiente, toda ruta lleva a Mi Perfil y no hay
+  // 404 que ver.
+  test.beforeAll(async () => {
+    if (SUPERADMIN_PASSWORD) await (await apiSuperadmin()).dispose();
+  });
+
   test.beforeEach(async ({ page }) => {
     await page.goto("/login");
     await page.fill('input[autocomplete="username"]', SUPERADMIN_USERNAME);
@@ -29,8 +36,6 @@ test.describe("Página 404 dentro del shell", () => {
       page.waitForResponse((resp) => resp.url().includes("/api/auth/login")),
       page.click('button[type="submit"]'),
     ]);
-    // El destino post-login depende del estado de la cuenta (cambio de
-    // contraseña pendiente o no); lo único que importa es no quedar en /login.
     await expect(page).not.toHaveURL(/\/login/);
   });
 

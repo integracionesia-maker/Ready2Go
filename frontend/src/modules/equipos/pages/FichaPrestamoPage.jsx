@@ -8,6 +8,7 @@ import CompletarFirmaModal from "../components/CompletarFirmaModal";
 import CambiarFotoEntregaModal from "../components/CambiarFotoEntregaModal";
 import RegistrarDevolucionModal from "../components/RegistrarDevolucionModal";
 import { usePermisos } from "../permisos/usePermisos";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 // Estados donde una firma todavia se puede completar (§1b de loan_state.py):
 // cualquiera no terminal. `borrador` no aplica aqui — este folio no existe
@@ -215,17 +216,16 @@ export default function FichaPrestamoPage() {
   const puedeCambiarFotos = ventanaActiva;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-lg font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
-            Ficha de préstamo{" "}
-            <span className="font-mono" style={{ color: "var(--go-orange)" }}>
-              {loan.folio || "Sin folio"}
-            </span>
-          </h1>
-          {/* Tres badges ortogonales — nunca fusionados en uno solo. */}
-          <div className="mt-2 flex flex-wrap gap-1.5">
+    <div className="go-pagina">
+      <CabeceraDePagina
+        etiquetas={
+          <span className="font-mono text-xl font-semibold" style={{ color: "var(--go-orange)" }}>
+            {loan.folio || "Sin folio"}
+          </span>
+        }
+        datos={
+          /* Tres badges ortogonales — nunca fusionados en uno solo. */
+          <div className="mt-1 flex flex-wrap gap-1.5">
             <span data-testid="badge-estado" className={`go-badge ${ESTADO_BADGE[loan.estado]}`}>
               {ESTADO_LABEL[loan.estado] || loan.estado}
             </span>
@@ -239,20 +239,24 @@ export default function FichaPrestamoPage() {
               </span>
             )}
           </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {puedeRegistrarDevolucion && (
-            <button type="button" onClick={() => setMostrarDevolucion(true)} className="btn-go">
-              Registrar devolución
-            </button>
-          )}
-          {loan.responsiva && (
-            <button type="button" onClick={verResponsiva} className="btn-go-ghost">
-              Ver responsiva (PDF)
-            </button>
-          )}
-        </div>
-      </div>
+        }
+        acciones={
+          puedeRegistrarDevolucion || loan.responsiva ? (
+            <>
+              {puedeRegistrarDevolucion && (
+                <button type="button" onClick={() => setMostrarDevolucion(true)} className="btn-go">
+                  Registrar devolución
+                </button>
+              )}
+              {loan.responsiva && (
+                <button type="button" onClick={verResponsiva} className="btn-go-ghost">
+                  Ver responsiva (PDF)
+                </button>
+              )}
+            </>
+          ) : null
+        }
+      />
 
       <GlassPanel as="section" className="p-4 sm:p-6">
         <h2 className="mb-4 font-display text-sm font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>

@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import DateRangeFilter from "../components/DateRangeFilter";
 import DeleteConfirmModal from "../components/DeleteConfirmModal";
 import GeneralExpenseModal from "../components/GeneralExpenseModal";
 import GeneralExpensesExportModal from "../components/GeneralExpensesExportModal";
 import RubrosManagerModal from "../components/RubrosManagerModal";
-import { GlassPanel, RowActions, ICONS, MediaViewer, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { RowActions, ICONS, MediaViewer, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
 import {
   fetchGeneralExpenses,
   softDeleteGeneralExpense,
@@ -17,6 +18,7 @@ import {
 } from "@/api";
 
 import { formatMXN } from "@/design";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 function formatDate(iso) {
   if (!iso) return "—";
@@ -107,9 +109,18 @@ export default function GeneralExpensesPage({ brands = [] }) {
   });
 
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  // `?nuevo=1` (acción «Nuevo gasto» de la portada) abre el formulario; el
+  // parámetro se retira para que recargar no lo vuelva a abrir.
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (params.get("nuevo") !== "1") return;
+    setCreateModalOpen(true);
+    setParams({}, { replace: true });
+  }, [params, setParams]);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [rubrosModalOpen, setRubrosModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
   const [viewerRow, setViewerRow] = useState(null);
 
   const { sortedItems: sortedRows, sortKey, sortDir, cycleSort } = useSortable(rows, SORTABLE_COLUMNS);
@@ -166,46 +177,45 @@ export default function GeneralExpensesPage({ brands = [] }) {
     loadExpenses();
   };
 
+  const handleExpenseEdited = () => {
+    setEditTarget(null);
+    loadExpenses();
+  };
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h2
-          className="font-display text-lg font-bold uppercase tracking-[0.06em]"
-          style={{ color: "var(--go-text-primary)" }}
-        >
-          Gastos Generales
-        </h2>
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <button type="button" onClick={() => setRubrosModalOpen(true)} className="btn-go-ghost w-full sm:w-auto">
-            Gestionar rubros
-          </button>
-          <button type="button" onClick={() => setExportModalOpen(true)} className="btn-go-ghost w-full sm:w-auto">
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-              />
-            </svg>
-            Exportar
-          </button>
-          <button type="button" onClick={() => setCreateModalOpen(true)} className="btn-go w-full sm:w-auto">
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            Nuevo Gasto
-          </button>
-        </div>
-      </div>
+    <div className="go-pagina">
+      <CabeceraDePagina
+        acciones={
+          <>
+            <button type="button" onClick={() => setRubrosModalOpen(true)} className="btn-go-ghost w-full sm:w-auto">
+              Gestionar rubros
+            </button>
+            <button type="button" onClick={() => setExportModalOpen(true)} className="btn-go-ghost w-full sm:w-auto">
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                />
+              </svg>
+              Exportar
+            </button>
+            <button type="button" onClick={() => setCreateModalOpen(true)} className="btn-go w-full sm:w-auto">
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              Nuevo Gasto
+            </button>
+          </>
+        }
+      />
 
       {/* ── Date filter ──────────────────────────────────────────────── */}
-      <GlassPanel className="p-4 sm:p-6">
-        <DateRangeFilter
-          startDate={dateRange.start}
-          endDate={dateRange.end}
-          onChange={(start, end) => setDateRange({ start, end })}
-        />
-      </GlassPanel>
+      <DateRangeFilter
+        startDate={dateRange.start}
+        endDate={dateRange.end}
+        onChange={(start, end) => setDateRange({ start, end })}
+      />
 
       {/* ── Error ─────────────────────────────────────────────────────── */}
       {error && (
@@ -265,7 +275,7 @@ export default function GeneralExpensesPage({ brands = [] }) {
 
       {/* ── Table ─────────────────────────────────────────────────────── */}
       {!loading && rows.length > 0 && (
-        <GlassPanel className="p-4 sm:p-6">
+        <div className="min-w-0">
           <div className="go-table-scroll-wrapper">
             <div
               className="overflow-x-auto rounded-go-lg border go-table-scroll"
@@ -324,6 +334,12 @@ export default function GeneralExpensesPage({ brands = [] }) {
                             onClick: () => setViewerRow(row),
                           },
                           {
+                            key: "editar",
+                            label: "Editar",
+                            icon: ICONS.editar,
+                            onClick: () => setEditTarget(row),
+                          },
+                          {
                             key: "eliminar",
                             label: "Eliminar",
                             icon: ICONS.eliminar,
@@ -339,7 +355,7 @@ export default function GeneralExpensesPage({ brands = [] }) {
             </table>
           </div>
         </div>
-        </GlassPanel>
+        </div>
       )}
 
       {createModalOpen && (
@@ -348,6 +364,16 @@ export default function GeneralExpensesPage({ brands = [] }) {
           rubros={rubros}
           onClose={() => setCreateModalOpen(false)}
           onSuccess={handleExpenseCreated}
+        />
+      )}
+
+      {editTarget && (
+        <GeneralExpenseModal
+          brands={brands}
+          rubros={rubros}
+          gasto={editTarget}
+          onClose={() => setEditTarget(null)}
+          onSuccess={handleExpenseEdited}
         />
       )}
 

@@ -27,7 +27,28 @@ function parseColor(color) {
     };
   }
 
+  // Lo que devuelve getComputedStyle() cuando el color sale de `color-mix()`.
+  const srgb = color.trim().match(/^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)(?:\s*\/\s*([\d.]+))?\s*\)$/i);
+  if (srgb) {
+    const [r, g, b] = srgb.slice(1, 4).map((v) => Number(v) * 255);
+    return { r, g, b, a: srgb[4] !== undefined ? Number(srgb[4]) : 1 };
+  }
+
   throw new Error(`No se pudo interpretar el color: "${color}"`);
+}
+
+/** Color opaco que resulta de pintar `capas` en orden (la primera, de fondo). */
+export function sobre(capas) {
+  const [fondo, ...encima] = capas.map(parseColor);
+  const mezcla = encima.reduce(
+    (abajo, c) => ({
+      r: c.r * c.a + abajo.r * (1 - c.a),
+      g: c.g * c.a + abajo.g * (1 - c.a),
+      b: c.b * c.a + abajo.b * (1 - c.a),
+    }),
+    fondo
+  );
+  return `rgb(${mezcla.r.toFixed(1)}, ${mezcla.g.toFixed(1)}, ${mezcla.b.toFixed(1)})`;
 }
 
 function channelLuminance(c) {
@@ -46,9 +67,4 @@ export function ratio(colorA, colorB) {
   const lighter = Math.max(la, lb);
   const darker = Math.min(la, lb);
   return (lighter + 0.05) / (darker + 0.05);
-}
-
-/** Alpha del color computado (para verificar que un velo es sólido: alpha === 1). */
-export function alphaDe(color) {
-  return parseColor(color).a;
 }

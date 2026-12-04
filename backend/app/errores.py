@@ -33,6 +33,7 @@ TRANSICION_INVALIDA = "TRANSICION_INVALIDA"
 MEDIA_INVALIDA = "MEDIA_INVALIDA"
 MEDIA_MUY_GRANDE = "MEDIA_MUY_GRANDE"
 NO_ENCONTRADO = "NO_ENCONTRADO"
+EMISORA_NO_CONFIGURADA = "EMISORA_NO_CONFIGURADA"
 
 
 class ErrorEquipos(Exception):
@@ -82,6 +83,21 @@ class EquipoOcupado(ErrorEquipos):
 class TransicionInvalida(ErrorEquipos):
     def __init__(self, detail: str = "La operacion no aplica al estado actual del prestamo."):
         super().__init__(409, detail, TRANSICION_INVALIDA)
+
+
+class EmisoraFaltante(ErrorEquipos):
+    """409 y no 500: falta un dato de configuracion, y quien lo lee tiene que
+    saber cual es y que su operacion no quedo a medias."""
+
+    def __init__(
+        self,
+        detail: str = (
+            "Falta la razón social emisora (activa y con RFC), así que no se puede generar "
+            "la carta responsiva. No se guardó ningún cambio; pide al administrador del "
+            "sistema que la dé de alta."
+        ),
+    ):
+        super().__init__(409, detail, EMISORA_NO_CONFIGURADA)
 
 
 class MediaInvalida(ErrorEquipos):

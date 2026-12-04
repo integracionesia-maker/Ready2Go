@@ -3,8 +3,9 @@ import { fetchTickets, softDeleteTicket, hardDeleteTicket } from "@/api";
 import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import MediaViewerModal from "./MediaViewerModal";
 import DeleteConfirmModal from "./DeleteConfirmModal";
-import { GlassPanel, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
 import { useAuth } from "@/context/AuthContext";
+import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const PAGE_SIZES = [10, 25, 50, 100];
 
@@ -110,21 +111,11 @@ export default function TransactionTable({ creators, brands, onChange }) {
   }, [filterCreator, filterBrand, filterStatus, reloadToken]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2
-          className="font-display text-lg font-bold uppercase tracking-[0.06em]"
-          style={{ color: "var(--go-text-primary)" }}
-        >
-          Historial de Transacciones
-        </h2>
-        <span className="go-eyebrow">
-          {sortedTickets.length} registros
-        </span>
-      </div>
+    <div className="go-pagina">
+      <CabeceraDePagina subtitulo={`${sortedTickets.length} registros`} />
 
       {/* ── Filters ──────────────────────────────────────────────────── */}
-      <GlassPanel className="flex flex-wrap gap-4 p-4 sm:p-5">
+      <div className="flex flex-wrap gap-4">
         <div className="min-w-0 flex-1 sm:min-w-[200px]">
           <label className="go-eyebrow mb-1.5 block">Filtrar por Creador</label>
           <div className="relative">
@@ -220,7 +211,7 @@ export default function TransactionTable({ creators, brands, onChange }) {
             </button>
           </div>
         )}
-      </GlassPanel>
+      </div>
 
       {/* ── Error ─────────────────────────────────────────────────────── */}
       {error && (
@@ -280,7 +271,7 @@ export default function TransactionTable({ creators, brands, onChange }) {
 
       {/* ── Table ─────────────────────────────────────────────────────── */}
       {!loading && sortedTickets.length > 0 && (
-        <GlassPanel className="p-4 sm:p-6">
+        <div className="min-w-0">
         <div className="go-table-scroll-wrapper">
         <div
           className="overflow-x-auto rounded-go-lg border go-table-scroll"
@@ -426,7 +417,7 @@ export default function TransactionTable({ creators, brands, onChange }) {
           </div>
         </div>
         </div>
-        </GlassPanel>
+        </div>
       )}
 
       {viewerTicket && <MediaViewerModal ticket={viewerTicket} onClose={() => setViewerTicket(null)} />}

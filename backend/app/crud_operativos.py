@@ -135,6 +135,25 @@ def soft_delete_expense(
     return expense
 
 
+def update_expense(
+    db: Session, expense: models.OperationalExpense, cambios: dict
+) -> models.OperationalExpense:
+    """Aplica solo los campos permitidos de un gasto operativo ya registrado.
+
+    El mes lo define `fecha_gasto`: cambiarla mueve el gasto de mes en el
+    dashboard y en los reportes, que se calculan en vivo.
+    """
+    for campo in (
+        "rubro_id", "amount", "description", "fecha_gasto",
+        "file_name", "file_path", "mime_type",
+    ):
+        if campo in cambios:
+            setattr(expense, campo, cambios[campo])
+    db.commit()
+    db.refresh(expense)
+    return expense
+
+
 # ── Dashboard / export ───────────────────────────────────────────────────────
 
 

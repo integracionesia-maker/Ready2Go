@@ -2,6 +2,7 @@
 import { test, expect, request as apiModule } from "@playwright/test";
 import { contextoDe } from "./helpers/sesiones.mjs";
 import { pngReal, firmaPng } from "./helpers/imagen.mjs";
+import { apiSuperadmin, asegurarEmisora, asegurarEquiposLibres, asegurarMarca } from "./helpers/preparar.mjs";
 
 // I8 lote 4 — el servidor real de Equipos ya existe (S0..S7 aterrizaron en
 // BeniBranch) y WP1 (RBAC aditivo) también: este archivo se despierta
@@ -27,9 +28,11 @@ import { pngReal, firmaPng } from "./helpers/imagen.mjs";
 //    estuviera deshabilitado).
 //    Revisión 2 (firma-pendiente): `confirmar` ya NO exige ninguna firma —
 //    el wizard de 3 pasos (Datos/Equipos/Fotos) ya no tiene un cuarto paso
-//    de Firmas; ambas se completan después, cada una por su lado. El paso 1
-//    ahora también pide los datos del Beneficiario (nombre/correo, texto
-//    libre) antes de Área/Motivo.
+//    de Firmas; ambas se completan después, cada una por su lado. En el paso 1
+//    el Beneficiario se elige de la lista de creadores (I9, ver
+//    docs/equipos/creadores-como-beneficiarios.md). «Propios» es el
+//    beneficiario, no quien llenó el formulario: aquí un colaborador arma el
+//    préstamo y es el creador quien lo retoma, lo confirma y lo devuelve.
 // 2. El rol base `admin` NO tiene ningún permiso de `equipos_aprobacion`
 //    (`rbac_catalog.py`: "Sin aprobacion de equipos") — un admin real
 //    jamás puede autorizar entregas ni confirmar devoluciones. La persona
@@ -44,6 +47,11 @@ const RUN_ID = Date.now();
 const SOLICITANTE = { usuario: `colaborador.equipos.${RUN_ID}`, password: `ColaboradorEquiposE2E${RUN_ID}!` };
 const APROBADORA = { usuario: `melisa.equipos.${RUN_ID}`, password: `AprobadoraEquiposE2E${RUN_ID}!` };
 const ADMIN = { usuario: `admin.equipos.${RUN_ID}`, password: `AdminEquiposE2E${RUN_ID}!` };
+const BENEFICIARIO = {
+  nombre: `Beneficiario Equipos E2E ${RUN_ID}`,
+  usuario: `beneficiario.equipos.${RUN_ID}`,
+  password: `BeneficiarioEquiposE2E${RUN_ID}!`,
+};
 const MOTIVO = `Prueba E2E ${RUN_ID}`;
 const MOTIVO_SIN_AUTORIZAR = `Prueba E2E sin-autorizar ${RUN_ID}`;
 
@@ -82,8 +90,32 @@ test.describe.serial("Flujo completo de un préstamo de Equipos (extremo a extre
 
   let idAprobadora;
   let idEquipoOcupado; // id real del 3er equipo de la lista, usado en la carrera EQUIPO_OCUPADO
+  let idBeneficiario; // user_id de la cuenta del creador beneficiario
+  let folioDelFlujo; // folio del préstamo principal, se conoce al confirmarlo
 
-  test("bootstrap: superadmin crea las 3 personas reales y concede APROBADOR_EQUIPO por API", async ({ request }) => {
+  test("bootstrap: superadmin crea las personas, la marca y el inventario, y concede APROBADOR_EQUIPO por API", async ({ request }) => {
+    const preparacion = await apiSuperadmin();
+    await asegurarMarca(preparacion);
+    await asegurarEmisora(preparacion);
+    await asegurarEquiposLibres(preparacion, 6);
+    const creador = await preparacion.post("/api/creators/", {
+      data: { name: BENEFICIARIO.nombre, username: BENEFICIARIO.usuario, email: `${BENEFICIARIO.usuario}@test.com` },
+    });
+    expect(creador.ok(), await creador.text()).toBeTruthy();
+    const { user_id: userId, temporary_password: temporal } = await creador.json();
+    idBeneficiario = userId;
+    await preparacion.dispose();
+
+    // Su cuenta nace con contraseña temporal: se deja ya definitiva.
+    const suya = await apiModule.newContext();
+    const entrada = await suya.post("/api/auth/login", { data: { identificador: BENEFICIARIO.usuario, password: temporal } });
+    expect(entrada.ok(), await entrada.text()).toBeTruthy();
+    const cambio = await suya.post("/api/auth/change-password", {
+      data: { current_password: temporal, new_password: BENEFICIARIO.password },
+    });
+    expect(cambio.ok(), await cambio.text()).toBeTruthy();
+    await suya.dispose();
+
     const login = await request.post("/api/auth/login", {
       data: { identificador: "superadmin", password: SUPERADMIN_SEED_PASSWORD },
     });
@@ -151,20 +183,29 @@ test.describe.serial("Flujo completo de un préstamo de Equipos (extremo a extre
     await expect(page.getByRole("heading", { name: /Inventario/i })).toBeVisible();
 
     await page.goto("/equipos/nuevo");
-    // Revisión 2: el paso 1 ahora pide Beneficiario (nombre + correo) ANTES
-    // de Área/Motivo — desplaza los índices de `input[type="text"]`. Se
-    // usa el mismo nombre del solicitante como beneficiario a propósito:
-    // las aserciones de más abajo (Activos, Aprobaciones) buscan filas por
-    // "Colaborador Equipos E2E", que ahora es el nombre del BENEFICIARIO,
-    // no el de quien llena el formulario (son roles distintos desde este
-    // cambio, aunque aquí coincidan en la misma persona).
-    await page.locator('input[type="text"]').nth(0).fill("Colaborador Equipos E2E"); // Beneficiario · nombre
-    await page.locator('input[type="email"]').fill(`${SOLICITANTE.usuario}@test.com`); // Beneficiario · correo
-    await page.locator('input[type="text"]').nth(1).fill("Contenido"); // Área
-    await page.locator("select.go-select").first().selectOption({ index: 1 }); // Marca
-    await page.locator('input[type="text"]').nth(2).fill(MOTIVO); // Motivo
+    // El beneficiario (un creador) y quien llena el formulario son personas
+    // distintas: las filas de Activos y Aprobaciones se buscan por el primero.
+    await page.locator("select.go-select").nth(0).selectOption(String(idBeneficiario)); // Beneficiario
+    await page.locator('input[type="text"]').nth(0).fill("Contenido"); // Área
+    await page.locator("select.go-select").nth(1).selectOption({ index: 1 }); // Marca
+    await page.locator('input[type="text"]').nth(1).fill(MOTIVO); // Motivo
     await page.locator('input[type="date"]').fill("2026-09-15");
     await page.locator('button[type="submit"]').click();
+    await page.waitForSelector("text=Equipos disponibles", { timeout: 10_000 });
+
+    // Hallazgo de QA: del paso 2 se puede volver al 1 para corregir datos. El
+    // formulario conserva lo capturado, y al guardar se edita el MISMO borrador
+    // (PATCH) en vez de crear otro.
+    await page.getByTestId("paso2-atras").click();
+    await expect(page.locator('input[type="text"]').nth(0)).toHaveValue("Contenido");
+    await expect(page.locator('input[type="text"]').nth(1)).toHaveValue(MOTIVO);
+    await page.locator('input[type="text"]').nth(0).fill("Contenido Digital");
+    const [respuestaPatch] = await Promise.all([
+      page.waitForResponse((r) => r.request().method() === "PATCH" && /\/api\/loans\/\d+$/.test(r.url())),
+      page.locator('button[type="submit"]').click(),
+    ]);
+    expect(respuestaPatch.status()).toBe(200);
+    expect((await respuestaPatch.json()).area).toBe("Contenido Digital");
     await page.waitForSelector("text=Equipos disponibles", { timeout: 10_000 });
 
     async function agregarPrimeroDisponible() {
@@ -220,8 +261,8 @@ test.describe.serial("Flujo completo de un préstamo de Equipos (extremo a extre
     await context.close();
   });
 
-  test("3: sube fotos y confirma → folio real; el 409 TRANSICION_INVALIDA por foto faltante se verifica en ambos lados", async ({ browser, request }) => {
-    const context = await contextoDe(browser, { usuario: SOLICITANTE.usuario, password: SOLICITANTE.password });
+  test("3: el beneficiario retoma el borrador, sube fotos y confirma → folio real; el 409 TRANSICION_INVALIDA por foto faltante se verifica en ambos lados", async ({ browser, request }) => {
+    const context = await contextoDe(browser, { usuario: BENEFICIARIO.usuario, password: BENEFICIARIO.password });
     const page = await context.newPage();
 
     await page.goto("/equipos/nuevo"); // continúa el borrador (GET /loans/?estado=borrador&mios=1)
@@ -284,7 +325,8 @@ test.describe.serial("Flujo completo de un préstamo de Equipos (extremo a extre
     // De vuelta al flujo real: confirmar directo, sin firmas en el wizard.
     await confirmarPrestamo.click();
     await page.waitForURL(/\/equipos\/prestamo\//, { timeout: 15_000 });
-    await expect(page.getByText(/CE-\d{4,}/)).toBeVisible();
+    folioDelFlujo = new URL(page.url()).pathname.split("/").pop();
+    expect(folioDelFlujo).toMatch(/^CE-\d{4,}$/);
     await expect(page.getByRole("button", { name: /Ver responsiva/i })).toBeVisible();
 
     await context.close();
@@ -315,14 +357,13 @@ test.describe.serial("Flujo completo de un préstamo de Equipos (extremo a extre
     await context.close();
   });
 
-  test("7: el solicitante registra la devolución — 2 fotos en un equipo, no_devuelto+nota en el otro", async ({ browser }) => {
-    const context = await contextoDe(browser, { usuario: SOLICITANTE.usuario, password: SOLICITANTE.password });
+  test("7: el beneficiario registra la devolución desde la ficha — 2 fotos en un equipo, no_devuelto+nota en el otro", async ({ browser }) => {
+    const context = await contextoDe(browser, { usuario: BENEFICIARIO.usuario, password: BENEFICIARIO.password });
     const page = await context.newPage();
 
-    await page.goto("/equipos/activos");
-    const fila = page.locator("tbody tr", { hasText: "Colaborador Equipos E2E" });
-    await expect(fila).toBeVisible({ timeout: 10_000 });
-    await fila.getByRole("button", { name: /Registrar devolución/i }).click();
+    // Un creador no tiene «Activos» en su menú: devuelve desde la ficha.
+    await page.goto(`/equipos/prestamo/${folioDelFlujo}`);
+    await page.getByRole("button", { name: /Registrar devolución/i }).click();
 
     const items = page.getByTestId("equipos-devolucion").locator("li");
     await expect(items).toHaveCount(2);
@@ -353,9 +394,9 @@ test.describe.serial("Flujo completo de un préstamo de Equipos (extremo a extre
 
     await page.goto("/equipos/aprobaciones");
     // "Devoluciones por confirmar" solo pinta responsable, no motivo (a
-    // diferencia de "Autorizaciones de entrega") — se matchea por nombre,
+    // diferencia de "Autorizaciones de entrega") — se matchea por nombre del beneficiario,
     // escopado a su sección.
-    const fila = filaEnSeccion(page, "cola-devoluciones", "Colaborador Equipos E2E");
+    const fila = filaEnSeccion(page, "cola-devoluciones", BENEFICIARIO.nombre);
     await fila.getByRole("button", { name: /Confirmar devolución/i }).click();
 
     const decisiones = page.getByTestId("decisiones-devolucion").locator("li");
@@ -400,7 +441,7 @@ test.describe.serial("Flujo completo de un préstamo de Equipos (extremo a extre
 
     await page.goto("/equipos/aprobaciones");
     // "Incidencias abiertas" tampoco pinta motivo, solo responsable.
-    const fila = filaEnSeccion(page, "cola-incidencias", "Colaborador Equipos E2E");
+    const fila = filaEnSeccion(page, "cola-incidencias", BENEFICIARIO.nombre);
     await expect(fila).toBeVisible();
     await fila.getByRole("button", { name: /Cerrar incidencia/i }).click();
 

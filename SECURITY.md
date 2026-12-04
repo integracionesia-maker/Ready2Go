@@ -30,7 +30,7 @@
 
 - **Bloqueo y límite de intentos** (`crud.py`, `security.py`, `routers/auth.py`): 5 fallos por cuenta bloquean 5 min y se duplica por fallo extra hasta 60 min; 30 intentos por 15 min por IP (`request.client.host`, en memoria; cuenta también los logins exitosos). Rompecabezas de auto-desbloqueo: reto de 120 s, 5 intentos por reto, 3 desbloqueos por cuenta por día, todo en memoria. Un superadmin desbloquea con un clic (`POST /api/users/{id}/unlock`, no aplica a la cuenta superadmin; esa se resuelve con `reset-password-superadmin` entre superadmins).
 - **Carta responsiva con huella** (`pdf/responsiva.py`, `crud_loans.generar_responsiva`): cada firma o cambio crea una versión nueva en `responsiva_doc` (UNIQUE préstamo+versión); nunca se sobrescribe un archivo (`ArchivoYaExiste`); se guarda el SHA-256 del PDF, y de cada foto y firma sobre sus bytes originales (`media_asset.sha256`). La razón social sale de la tabla `empresa`. El PDF solo se descarga en `GET /api/loans/{id}/responsiva.pdf` con sesión y participación. No es firma electrónica avanzada (RISKS #10).
-- **Correo** (`mailer.py`, `notificaciones.py`): `smtplib` con STARTTLS por defecto, apagado por defecto (`NOTIF_ENABLED=false`, sin socket), texto plano, `notification_log` con UNIQUE préstamo+tipo+destinatario y 3 intentos como máximo. Cabecera Bcc opcional desde `SMTP_BCC`.
+- **Correo** (`app/correo/`, 03/12/26): API de Resend por HTTPS, sin redirecciones; en **simulado** de fábrica y nunca real fuera de `ENV=production` ni en QA. La API key se guarda cifrada (Fernet derivado de `JWT_SECRET_KEY`), solo se escribe y solo la configura el superadmin. Los correos con contraseña temporal esperan cifrados, sin copia oculta, y se vacían al terminar. Todo texto libre se escapa en el HTML. Detalle: `docs/correo/correo-resend.md`.
 - **CSRF**: sin token propio; se apoya en `SameSite=Lax` y CORS por lista con credenciales (`auth-arquitectura.md` §4).
 - **Inyección**: ORM de SQLAlchemy; `text()` solo en `folio.py` con parámetros enlazados; sin `subprocess`, `eval` ni `pickle` en `backend/app`. El fallback del SPA resuelve la ruta real y exige que caiga dentro de `frontend/dist` (`main.py`).
 - **Pruebas**: 786 funciones de prueba en `backend/tests` (por búsqueda `def test_`; no se ejecutaron), 11 specs Playwright en `frontend/e2e`.
@@ -49,7 +49,7 @@
 | 7 | Mensaje distinto para cuenta bloqueada (confirma que el usuario existe); sin igualar tiempo de respuesta en login | `routers/auth.py` | diag. A2, M8 |
 | 8 | Presupuestos fuera del RBAC del catálogo: `creators.py` y `tickets.py` con listas fijas que difieren del catálogo | `routers/creators.py`, `rbac_catalog.py` | diag. M4 |
 | 9 | `JWT_SECRET_KEY` sin longitud mínima; `CORS_ORIGINS=*` con credenciales no se rechaza; `/docs` abierto si `ENV` falta | `security.py`, `main.py` | diag. B2, B3, B12 |
-| 10 | `responsable_email` sin validar como correo y `_armar` fuera del `try` del envío | `schemas_loans.py`, `mailer.py` | diag. B11 |
+| 10 | `responsable_email` sin validar como correo en el formulario (el envío ya descarta direcciones inválidas) | `schemas_loans.py` | diag. B11 |
 | 11 | La huella SHA-256 se guarda y se usa como ETag, pero ningún endpoint la recalcula al servir; la del PDF admite `NULL` | `routers/media.py`, `responsivas.py`, `models_equipos.py` | Por confirmar con Damián |
 | 12 | Hay copias de la base sin ignorar por git (`presupuesto.db.bak-*`) y correos reales en `seed_usuarios_mkt.py` | `git status`, `git ls-files` | diag. A3 |
 | 13 | Falta `/cyber-neo` del módulo Equipos antes del piloto y repetir `pip-audit`/`npm audit` | sin reporte posterior al 18/08/26 | BACKLOG #9 |
@@ -57,7 +57,7 @@
 ## Por conciliar / Por confirmar
 
 - Por conciliar con Damián: fecha de salida a producción. Observatorio (30/10/26): desde el 10/08/26. El repo prueba `gocreate.mx` con datos reales el 27/08/26 (`docs/deploy/migracion-macmini.md`) y la Mac mini el 01/09/26; `CLAUDE.md` dice 14/09/26 (fecha de la guía de deploy). `status.md` ya se corrigió el 05/11/26.
-- Por confirmar con Damián: si se saneó el histórico de `audit_log` con contraseñas anteriores al arreglo del 18/08/26 (diag. C1); si producción ya define variables `SMTP_*` (el doc de migración decía que no).
+- Por confirmar con Damián: si se saneó el histórico de `audit_log` con contraseñas anteriores al arreglo del 18/08/26 (diag. C1).
 
 ## Revisión
 

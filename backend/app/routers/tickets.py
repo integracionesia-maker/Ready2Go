@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from .. import crud, models, schemas
+from ..correo import avisos
 from ..database import get_db, SessionLocal
 from ..dependencies import get_current_user, require_role
 from ..rbac import require_rol_o_paquete, tiene_paquete
@@ -249,6 +250,8 @@ def create_ticket(
             target_id=ticket.id,
             details=f"status={status}",
         )
+        if status == models.TicketStatus.PENDIENTE.value:
+            avisos.ticket_pendiente(db, ticket, current_user)
 
         return _ticket_to_response(ticket)
 
@@ -297,6 +300,7 @@ def aprobar_ticket(
         target_type="ticket",
         target_id=ticket.id,
     )
+    avisos.ticket_resuelto(db, ticket, current_user)
     return _ticket_to_response(ticket)
 
 
@@ -324,6 +328,7 @@ def rechazar_ticket(
         target_id=ticket.id,
         details=data.reason,
     )
+    avisos.ticket_resuelto(db, ticket, current_user)
     return _ticket_to_response(ticket)
 
 

@@ -11,10 +11,11 @@ from pypdf import PdfReader
 
 import seed_equipos
 from app import crud_loans
-from app.models_equipos import Empresa, ResponsivaDoc
+from app.models_equipos import Empresa, Loan, MediaAsset, ResponsivaDoc
 from app.pdf import plantilla, responsiva
 
 from .conftest import logueado, subir, usuario_con
+from .test_api_prestamos import _borrador_listo
 
 
 @pytest.fixture
@@ -224,13 +225,47 @@ def test_la_razon_social_emisora_sale_de_la_tabla(inventario, ana, db):
 
 def test_sin_emisora_configurada_no_se_confirma(db, catalogo):
     """No se entrega equipo sin carta responsiva. Fallar es correcto; generar un
-    encabezado a medias, no."""
+    encabezado a medias, no. Y se falla con un error que dice que falta, sin
+    dejar nada a medias: el prestamo sigue en borrador, sin folio ni carta."""
     seed_equipos.sembrar_equipos(db, verbose=False)  # sin empresas a proposito
     usuario_con(db, username="ana.ruiz")
     cliente = logueado("ana.ruiz")
+    loan_id = _borrador_listo(cliente)
 
-    with pytest.raises(responsiva.EmisoraNoConfigurada):
-        _confirmado(cliente)
+    resp = cliente.post(f"/api/loans/{loan_id}/confirmar")
+
+    assert resp.status_code == 409, resp.text
+    assert resp.json()["codigo"] == "EMISORA_NO_CONFIGURADA"
+    assert "razón social emisora" in resp.json()["detail"]
+    prestamo = db.get(Loan, loan_id)
+    assert prestamo.estado == "borrador"
+    assert prestamo.folio is None
+    assert prestamo.entregado_por_user_id is None
+    assert db.query(ResponsivaDoc).filter(ResponsivaDoc.loan_id == loan_id).count() == 0
+
+
+def test_sin_emisora_la_firma_se_rechaza_sin_guardarse(inventario, ana, db):
+    """La emisora puede desactivarse despues de confirmar. La firma no se
+    re-sube, asi que guardarla sin poder regenerar la carta dejaria al
+    firmante fuera del documento para siempre: se rechaza antes de guardar."""
+    cliente = logueado("ana.ruiz")
+    loan_id = _confirmado(cliente)
+    db.query(Empresa).update({"is_active": False})
+    db.commit()
+
+    resp = subir(cliente, loan_id, "firma_responsable")
+
+    assert resp.status_code == 409, resp.text
+    assert resp.json()["codigo"] == "EMISORA_NO_CONFIGURADA"
+    firmas = db.query(MediaAsset).filter(
+        MediaAsset.loan_id == loan_id, MediaAsset.kind == "firma_responsable"
+    )
+    assert firmas.count() == 0
+    assert db.query(ResponsivaDoc).filter(ResponsivaDoc.loan_id == loan_id).count() == 1
+
+    db.query(Empresa).update({"is_active": True})
+    db.commit()
+    assert subir(cliente, loan_id, "firma_responsable").status_code == 201
 
 
 def test_el_texto_legal_es_literal(inventario, ana, db):

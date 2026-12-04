@@ -1,6 +1,9 @@
 // @ts-check
 import { test, expect } from "@playwright/test";
 
+// Importa módulos de `/src`, así que solo corre contra el servidor de desarrollo
+// de Vite (no contra un build): `node e2e/correr.mjs paridad-bodies-equipos`.
+
 /**
  * I8 lote 1.4 — paridad de los bodies de escritura del módulo de Equipos.
  *
@@ -53,7 +56,10 @@ async function capturarBody(page, ruta, llamada) {
       let cuerpo;
       let huboBody = false;
       const fetchOriginal = window.fetch;
-      window.fetch = async (_url, opts) => {
+      window.fetch = async (url, opts) => {
+        // La app sigue arrancando por debajo y revisa su sesión: esas llamadas
+        // van al servidor de la prueba, para que no pisen el body capturado.
+        if (String(url).includes("/api/auth/")) return fetchOriginal(url, opts);
         huboBody = Boolean(opts && "body" in opts && opts.body != null);
         cuerpo = huboBody ? JSON.parse(opts.body) : null;
         return new window.Response(JSON.stringify({ items: [], total: 0 }), {

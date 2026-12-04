@@ -117,24 +117,16 @@ cd backend
 python -m pytest
 ```
 
-**Suite E2E (Playwright)** — requiere un backend y un frontend dedicados a pruebas, con una base de datos separada, para no interferir con tu sesión de desarrollo normal en el puerto 8000/5173:
+**Suite E2E (Playwright)** — un solo comando; cada spec corre contra su propio entorno desechable:
 ```
-# Terminal 1 — backend de pruebas con su propia DB
-cd backend
-python seed_auth.py --username superadmin --email superadmin@e2e.grupo-ortiz.com --password "SuperClaveE2E123!" 
-# (usar DATABASE_URL=sqlite:///./test_e2e.db antes de este comando y del siguiente)
-JWT_SECRET_KEY=e2e-test-secret-0123456789abcdef ENV=development DATABASE_URL=sqlite:///./test_e2e.db CORS_ORIGINS=http://127.0.0.1:5175 python -m uvicorn app.main:app --host 127.0.0.1 --port 8793
-
-# Terminal 2 — frontend apuntando a ese backend
 cd frontend
-VITE_BACKEND_PORT=8793 npx vite --host 127.0.0.1 --port 5175
-
-# Terminal 3 — la suite (los archivos por separado, ver nota de rate-limit abajo)
-cd frontend
-E2E_SUPERADMIN_PASSWORD="SuperClaveE2E123!" E2E_BASE_URL="http://127.0.0.1:5175" npx playwright test e2e/auth.spec.js
-E2E_SUPERADMIN_PASSWORD="SuperClaveE2E123!" E2E_BASE_URL="http://127.0.0.1:5175" npx playwright test e2e/presupuesto-flujo-completo.spec.js
-E2E_SUPERADMIN_PASSWORD="SuperClaveE2E123!" E2E_BASE_URL="http://127.0.0.1:5175" npx playwright test e2e/gastos-generales.spec.js
+node e2e/correr.mjs                          # los once, uno tras otro
+node e2e/correr.mjs auth gastos-generales    # solo esos
 ```
-Borra `backend/test_e2e.db` antes de repetir el flujo completo desde cero (el superadmin es idempotente, pero los usuarios/creadores que crea la prueba no lo son entre corridas con la misma base).
+`e2e/correr.mjs` crea una base vacía en una carpeta temporal, siembra el superadmin con una contraseña generada, levanta backend y frontend en puertos libres y deja el correo en modo simulado. No usa tu servidor local, tu base ni las contraseñas de `backend/.env`. Al final imprime la carpeta con registros, capturas y bases de la corrida.
 
-**Nota sobre el rate limit de login**: el backend limita a 30 intentos de login por IP cada 15 minutos (defensa contra fuerza bruta, ver `docs/presupuestos/auth/auth-arquitectura.md` §4). Cada archivo de la suite se mantiene bien por debajo de eso, pero si el superadmin ya no tiene la contraseña sembrada (por ejemplo, porque `auth.spec.js` la cambió en una corrida anterior en la misma DB), usa `python reset_superadmin_password.py --password "..."` antes de repetir.
+- Cada spec crea lo que necesita (`e2e/helpers/preparar.mjs`): quitar el cambio de contraseña pendiente, marca, razón social emisora, inventario y creadores. Sin una razón social con RFC no se puede confirmar un préstamo.
+- Casi todos corren contra el build de producción. `paridad-bodies-equipos` necesita el servidor de desarrollo (importa de `/src`) y `equipos-errores` el de desarrollo con `VITE_EQUIPOS_MOCK=1`; el comando ya lo hace.
+- Para correr uno a mano contra servidores propios: `E2E_BASE_URL` y `E2E_SUPERADMIN_PASSWORD`, siempre sobre una base recién sembrada (`seed_auth.py` y `migrate_rbac_aditivo.py`).
+
+**Nota sobre el rate limit de login**: el backend limita a 30 intentos de login por IP cada 15 minutos (defensa contra fuerza bruta, ver `docs/presupuestos/auth/auth-arquitectura.md` §4). Con `correr.mjs` cada spec arranca un backend nuevo y no se acumula; a mano, no corras toda la suite contra el mismo backend.

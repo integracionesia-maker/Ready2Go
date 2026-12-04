@@ -2,11 +2,12 @@
 import { test, expect, request as apiModule } from "@playwright/test";
 import { contextoDe } from "./helpers/sesiones.mjs";
 import { pngReal } from "./helpers/imagen.mjs";
+import { apiSuperadmin, asegurarEmisora, asegurarEquiposLibres } from "./helpers/preparar.mjs";
 
 // Firma predeterminada del perfil (docs/equipos/firma-guardada.md): se guarda
 // una vez en el Perfil y se usa para firmar un préstamo con un solo botón; al
 // dibujar, una casilla permite guardarla. Corre por separado del resto (rate
-// limit de login por IP). Necesita 3 equipos disponibles en el inventario.
+// limit de login por IP). Crea los 3 equipos libres que ocupa.
 
 const SUPERADMIN_SEED_PASSWORD = process.env.E2E_SUPERADMIN_PASSWORD || "";
 const RUN_ID = Date.now();
@@ -85,12 +86,12 @@ test.describe.serial("Firma predeterminada del perfil (servidor real)", () => {
 
   let password;
 
-  test("bootstrap: superadmin crea un creador", async ({ request }) => {
-    const login = await request.post("/api/auth/login", {
-      data: { identificador: "superadmin", password: SUPERADMIN_SEED_PASSWORD },
-    });
-    expect(login.ok(), await login.text()).toBeTruthy();
-    password = await crearCreadorDefinitivo(request, CREADOR);
+  test("bootstrap: superadmin crea inventario y un creador", async () => {
+    const api = await apiSuperadmin();
+    await asegurarEmisora(api);
+    await asegurarEquiposLibres(api, 3);
+    password = await crearCreadorDefinitivo(api, CREADOR);
+    await api.dispose();
   });
 
   test("1: sin firma guardada, el Perfil muestra el pad y el modal de firma no ofrece la guardada", async ({ browser }) => {

@@ -134,6 +134,29 @@ export function fetchRoles() {
   return request("/roles/");
 }
 
+// Correo (Resend), solo superadmin. La API key solo viaja hacia el servidor.
+export function fetchCorreo() {
+  return request("/correo");
+}
+
+export function saveCorreo(data) {
+  return request("/correo", { method: "PUT", body: JSON.stringify(data) });
+}
+
+export function sendCorreoPrueba(destinatario) {
+  return request("/correo/prueba", { method: "POST", body: JSON.stringify({ destinatario }) });
+}
+
+export function fetchCorreoMensajes({ estado, limit }) {
+  const qs = new URLSearchParams({ limit: String(limit) });
+  if (estado) qs.set("estado", estado);
+  return request(`/correo/mensajes?${qs.toString()}`);
+}
+
+export function retryCorreoMensaje(id) {
+  return request(`/correo/mensajes/${id}/reintentar`, { method: "POST" });
+}
+
 export function fetchUserRoles(userId) {
   return request(`/users/${userId}/roles`);
 }
@@ -309,6 +332,20 @@ export async function createGeneralExpense({ brandId, amount, description, file 
   return res.json();
 }
 
+/** Corrige un gasto general ya registrado. El comprobante (`file`) es opcional:
+ * sin él se conserva el que ya tiene. */
+export async function updateGeneralExpense(id, { brandId, amount, description, file } = {}) {
+  const formData = new FormData();
+  if (brandId != null) formData.append("brand_id", brandId);
+  if (amount != null) formData.append("amount", amount);
+  if (description != null) formData.append("description", description);
+  if (file) formData.append("file", file);
+
+  const res = await fetchWithAuthRetry(`/general-expenses/${id}`, { method: "PUT", body: formData });
+  if (!res.ok) await throwApiError(res);
+  return res.json();
+}
+
 export function softDeleteGeneralExpense(id) {
   return request(`/general-expenses/${id}/soft-delete`, { method: "POST" });
 }
@@ -369,6 +406,21 @@ export async function createOperationalExpense({ rubroId, amount, description, f
 
   if (!res.ok) await throwApiError(res);
 
+  return res.json();
+}
+
+/** Corrige un gasto operativo ya registrado. Cambiar `fechaGasto` lo mueve de
+ * mes. El comprobante (`file`) es opcional: sin él se conserva el actual. */
+export async function updateOperationalExpense(id, { rubroId, amount, description, fechaGasto, file } = {}) {
+  const formData = new FormData();
+  if (rubroId != null) formData.append("rubro_id", rubroId);
+  if (amount != null) formData.append("amount", amount);
+  if (description != null) formData.append("description", description);
+  if (fechaGasto) formData.append("fecha_gasto", fechaGasto);
+  if (file) formData.append("file", file);
+
+  const res = await fetchWithAuthRetry(`/operational-expenses/${id}`, { method: "PUT", body: formData });
+  if (!res.ok) await throwApiError(res);
   return res.json();
 }
 

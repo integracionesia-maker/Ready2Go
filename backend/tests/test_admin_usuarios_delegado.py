@@ -271,12 +271,13 @@ def test_el_superadmin_si_puede_con_todos(logged_in_superadmin, db, delegado_use
     [
         ("get", "/api/audit-logs/", None),
         ("get", "/api/audit-logs/stats", None),
-        ("get", "/api/notifications/", None),
-        ("get", "/api/notifications/config", None),
+        ("get", "/api/correo", None),
+        ("put", "/api/correo", {"modo": "produccion"}),
+        ("get", "/api/correo/mensajes", None),
         ("post", "/api/empresas/", {"razon_social": "Empresa X"}),
     ],
 )
-def test_sigue_sin_acceso_a_auditoria_notificaciones_y_empresas(
+def test_sigue_sin_acceso_a_auditoria_correo_y_empresas(
     logged_in_delegado, metodo, ruta, cuerpo
 ):
     kwargs = {"json": cuerpo} if cuerpo is not None else {}
