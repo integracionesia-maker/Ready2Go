@@ -1,9 +1,11 @@
 """Pydantic schemas for request/response validation."""
 
-from datetime import date, datetime
+from datetime import date
 from typing import List, Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field
+
+from .tz import FechaHoraUTC
 
 
 class CreatorCreate(BaseModel):
@@ -40,7 +42,7 @@ class CreatorResponse(BaseModel):
     spent_budget: float
     remaining_budget: float
     is_active: bool
-    created_at: datetime
+    created_at: FechaHoraUTC
     cycle_period: Optional[str] = None
     cycle_amount: Optional[float] = None
     cycle_spent: Optional[float] = None
@@ -75,7 +77,7 @@ class BudgetCycleResponse(BaseModel):
     remaining: float
     start_date: date
     end_date: date
-    created_at: datetime
+    created_at: FechaHoraUTC
 
     model_config = {"from_attributes": True}
 
@@ -106,7 +108,7 @@ class TicketMediaResponse(BaseModel):
     id: int
     file_name: str
     mime_type: str
-    upload_date: datetime
+    upload_date: FechaHoraUTC
 
     model_config = {"from_attributes": True}
 
@@ -120,11 +122,11 @@ class TicketResponse(BaseModel):
     status: str
     rejection_reason: Optional[str] = None
     reviewed_by_user_id: Optional[int] = None
-    reviewed_at: Optional[datetime] = None
+    reviewed_at: Optional[FechaHoraUTC] = None
     file_name: str
     file_path: str
     mime_type: str
-    upload_date: datetime
+    upload_date: FechaHoraUTC
     notes: Optional[str] = None
     media: List[TicketMediaResponse] = []
     creator_name: Optional[str] = None
@@ -133,7 +135,7 @@ class TicketResponse(BaseModel):
     cycle_amount: Optional[float] = None
     cycle_spent: Optional[float] = None
     is_deleted: bool = False
-    deleted_at: Optional[datetime] = None
+    deleted_at: Optional[FechaHoraUTC] = None
 
     model_config = {"from_attributes": True}
 
@@ -169,10 +171,10 @@ class GeneralExpenseResponse(BaseModel):
     file_name: str
     file_path: str
     mime_type: str
-    upload_date: datetime
+    upload_date: FechaHoraUTC
     created_by_user_id: Optional[int] = None
     is_deleted: bool
-    deleted_at: Optional[datetime] = None
+    deleted_at: Optional[FechaHoraUTC] = None
     brand_name: Optional[str] = None
     brand_priority: Optional[str] = None
 
@@ -329,12 +331,12 @@ class UserResponse(BaseModel):
     creator_id: Optional[int] = None
     is_active: bool
     must_change_password: bool
-    last_login: Optional[datetime] = None
-    created_at: datetime
+    last_login: Optional[FechaHoraUTC] = None
+    created_at: FechaHoraUTC
     # Para el panel de "cuentas bloqueadas" (superadmin): 0/None en el caso
     # normal, asi que no hace falta un schema aparte solo para exponerlos.
     failed_login_attempts: int = 0
-    locked_until: Optional[datetime] = None
+    locked_until: Optional[FechaHoraUTC] = None
     # Permisos efectivos {modulo: [acciones]}. Solo GET /api/auth/me los llena;
     # el resto de endpoints que devuelven UserResponse (login, refresh, gestión
     # de usuarios) los dejan en {} a propósito, para no resolver RBAC en rutas

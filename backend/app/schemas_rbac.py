@@ -7,10 +7,11 @@ necesita otra cosa se pide cambio de contrato, no se cambia de un solo lado.
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field
+
+from .tz import FechaHoraUTC
 
 
 class RolResponse(BaseModel):
@@ -31,7 +32,7 @@ class GrantResponse(BaseModel):
     kind: str
     descripcion: str
     granted_by: Optional[int] = None
-    granted_at: Optional[datetime] = None
+    granted_at: Optional[FechaHoraUTC] = None
     singleton: bool = False
 
 
