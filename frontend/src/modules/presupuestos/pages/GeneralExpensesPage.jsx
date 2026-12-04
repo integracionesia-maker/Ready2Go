@@ -120,6 +120,7 @@ export default function GeneralExpensesPage({ brands = [] }) {
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [rubrosModalOpen, setRubrosModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
   const [viewerRow, setViewerRow] = useState(null);
 
   const { sortedItems: sortedRows, sortKey, sortDir, cycleSort } = useSortable(rows, SORTABLE_COLUMNS);
@@ -173,6 +174,11 @@ export default function GeneralExpensesPage({ brands = [] }) {
 
   const handleExpenseCreated = () => {
     setCreateModalOpen(false);
+    loadExpenses();
+  };
+
+  const handleExpenseEdited = () => {
+    setEditTarget(null);
     loadExpenses();
   };
 
@@ -328,6 +334,12 @@ export default function GeneralExpensesPage({ brands = [] }) {
                             onClick: () => setViewerRow(row),
                           },
                           {
+                            key: "editar",
+                            label: "Editar",
+                            icon: ICONS.editar,
+                            onClick: () => setEditTarget(row),
+                          },
+                          {
                             key: "eliminar",
                             label: "Eliminar",
                             icon: ICONS.eliminar,
@@ -352,6 +364,16 @@ export default function GeneralExpensesPage({ brands = [] }) {
           rubros={rubros}
           onClose={() => setCreateModalOpen(false)}
           onSuccess={handleExpenseCreated}
+        />
+      )}
+
+      {editTarget && (
+        <GeneralExpenseModal
+          brands={brands}
+          rubros={rubros}
+          gasto={editTarget}
+          onClose={() => setEditTarget(null)}
+          onSuccess={handleExpenseEdited}
         />
       )}
 

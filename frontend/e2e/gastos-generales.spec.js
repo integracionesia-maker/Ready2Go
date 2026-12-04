@@ -216,6 +216,42 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
     await expect(kpiCard).toContainText("$350.00");
   });
 
+  test("admin edita un gasto general sin volver a subir el comprobante (hallazgo de QA)", async ({ page }) => {
+    await login(page, ADMIN.username, ADMIN.newPassword);
+    await page.goto("/gastos-generales");
+
+    await page.locator("tr", { hasText: EXPENSE_DESC_A }).getByRole("button", { name: "Editar" }).click();
+    const modal = page.locator(".fixed.inset-0");
+    await expect(modal.getByRole("heading", { name: "Editar Gasto" })).toBeVisible();
+    // Al editar el tipo no se cambia y los campos salen con sus valores.
+    await expect(modal.getByText("Tipo de gasto")).toHaveCount(0);
+    await expect(modal.locator("textarea")).toHaveValue(EXPENSE_DESC_A);
+    await expect(modal.locator('input[type="number"]')).toHaveValue(String(EXPENSE_AMOUNT_A));
+    await expect(modal.getByTestId("comprobante-actual")).toContainText("Se conserva el comprobante actual");
+
+    // Sin tocar nada no se guarda.
+    await modal.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(modal.getByText("No hiciste ningún cambio.")).toBeVisible();
+
+    // Se corrige monto y descripción; el comprobante original se queda.
+    await modal.locator("textarea").fill(`${EXPENSE_DESC_A} corregido`);
+    await modal.locator('input[type="number"]').fill("420");
+    await modal.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(modal.getByText("Gasto general actualizado.")).toBeVisible();
+
+    const row = page.locator("tr", { hasText: `${EXPENSE_DESC_A} corregido` });
+    await expect(row).toBeVisible();
+    await expect(row).toContainText("$420.00");
+    await expect(page.locator("tr", { hasText: "$350.00" })).toHaveCount(0);
+
+    // El comprobante sigue abriendo: no se perdió al editar.
+    await row.getByRole("button", { name: "Ver" }).click();
+    await expect(page.getByText(/^Comprobante —/)).toBeVisible();
+    await page.getByRole("button", { name: "Cerrar" }).click();
+
+    await logout(page);
+  });
+
   test("el Dashboard muestra la card Top 3 de gastos individuales (general + operativo)", async ({ page }) => {
     await login(page, ADMIN.username, ADMIN.newPassword);
     await page.goto("/gastos-generales");
