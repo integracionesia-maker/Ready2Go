@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { AboutPanel, APP_VERSION, ICONS } from "@/design";
+import { AboutPanel, APP_VERSION, HistorialVersionesPanel, ICONS } from "@/design";
 import { puedeAdministrarUsuarios } from "../roles";
 import { estaInstalada } from "../../../shell/instalacion/instalacion";
 
@@ -45,6 +45,7 @@ export default function ProfilePopover({ onBeforeToggle }) {
   // Easter egg: 7 clics sobre la versión abren el panel "acerca de".
   const [taps, setTaps] = useState(0);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [historialOpen, setHistorialOpen] = useState(false);
   const tapTimer = useRef(null);
 
   // El temporizador vive fuera de React, así que hay que limpiarlo a mano al
@@ -178,6 +179,21 @@ export default function ProfilePopover({ onBeforeToggle }) {
             )}
             <button
               role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                setHistorialOpen(true);
+              }}
+              data-testid="abrir-historial-versiones"
+              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-[var(--go-hover-bg)]"
+              style={{ color: "var(--go-text-primary)" }}
+            >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Historial de versiones
+            </button>
+            <button
+              role="menuitem"
               onClick={() => logout()}
               className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left font-body text-sm transition-colors hover:bg-[var(--go-hover-bg)]"
               style={{ color: "var(--go-error)" }}
@@ -226,6 +242,7 @@ export default function ProfilePopover({ onBeforeToggle }) {
           document.body (ver el comentario de AboutPanel.jsx sobre el
           backdrop-filter del header). */}
       <AboutPanel open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <HistorialVersionesPanel open={historialOpen} onClose={() => setHistorialOpen(false)} />
     </div>
   );
 }

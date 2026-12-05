@@ -11,6 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
+from .static_cache import AssetsStaticFiles, cache_control_for
+
 from . import audit_queue, models_correo  # noqa: F401  (registra sus tablas)
 from .correo import ejecutor as correo_ejecutor
 from .database import engine, Base
@@ -154,7 +156,8 @@ _frontend_dist = os.path.realpath(os.path.join(
 if os.path.isdir(_frontend_dist):
     _assets_dir = os.path.join(_frontend_dist, "assets")
     if os.path.isdir(_assets_dir):
-        app.mount("/assets", StaticFiles(directory=_assets_dir), name="assets")
+        # Nombres con huella del contenido: se guardan un año (ver `static_cache.py`).
+        app.mount("/assets", AssetsStaticFiles(directory=_assets_dir), name="assets")
 
     _index_html = os.path.join(_frontend_dist, "index.html")
 
@@ -168,20 +171,17 @@ if os.path.isdir(_frontend_dist):
         candidato = os.path.realpath(os.path.join(_frontend_dist, full_path))
         dentro = candidato == _frontend_dist or candidato.startswith(_frontend_dist + os.sep)
         if dentro and os.path.isfile(candidato):
+            # Cache-Control por tipo de archivo (`static_cache.py`): el HTML y el service
+            # worker se revalidan siempre (sin eso el navegador se queda con una copia
+            # vieja y sigue corriendo un frontend desactualizado — bug real visto en
+            # produccion 30/09/2026), `version.json` nunca se guarda (es lo que la app
+            # abierta consulta para saber si hay version nueva) y el resto, una hora.
+            ruta_relativa = os.path.relpath(candidato, _frontend_dist).replace(os.sep, "/")
+            cabeceras = {"Cache-Control": cache_control_for(ruta_relativa)}
             if candidato.endswith(".webmanifest"):
                 # App instalable: sin el tipo explicito sale como texto plano.
-                return FileResponse(candidato, media_type="application/manifest+json",
-                                    headers={"Cache-Control": "no-cache"})
+                return FileResponse(candidato, media_type="application/manifest+json", headers=cabeceras)
             if os.path.basename(candidato) == "sw.js":
-                # El service worker debe revalidarse para poder reemplazarse.
-                return FileResponse(candidato, media_type="text/javascript",
-                                    headers={"Cache-Control": "no-cache"})
-            if candidato.endswith(".html"):
-                # El HTML es el cascaron de la SPA: sin no-cache el navegador
-                # puede quedarse con una copia vieja (FileResponse solo manda
-                # Last-Modified/ETag y el browser cachea heuristicamente) y
-                # seguir corriendo un frontend desactualizado — bug real visto
-                # en produccion 30/09/2026 (PDF viejo generado client-side).
-                return FileResponse(candidato, headers={"Cache-Control": "no-cache"})
-            return FileResponse(candidato)
-        return FileResponse(_index_html, headers={"Cache-Control": "no-cache"})
+                return FileResponse(candidato, media_type="text/javascript", headers=cabeceras)
+            return FileResponse(candidato, headers=cabeceras)
+        return FileResponse(_index_html, headers={"Cache-Control": cache_control_for("", is_file=False)})

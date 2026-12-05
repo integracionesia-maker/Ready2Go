@@ -3,6 +3,7 @@ export { default as SectionCard } from "./SectionCard";
 export { default as GlassNav } from "./GlassNav";
 export { default as GlassModal } from "./GlassModal";
 export { default as AboutPanel } from "./AboutPanel";
+export { default as HistorialVersionesPanel } from "./HistorialVersionesPanel";
 export { APP_VERSION, BUILD_DATE, COMMIT_HASH, entornoActual, esEntornoQA } from "./buildInfo";
 export { default as QaBanner } from "./QaBanner";
 export { default as GlassFilterDefs } from "./GlassFilterDefs";

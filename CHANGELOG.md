@@ -4,6 +4,22 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-05 — GOCreate se actualiza sola cuando hay una versión nueva y tiene historial de versiones
+
+Solo en local; sin publicar.
+
+### Agregado
+
+- **Actualización automática:** cada compilación publica su identificador en `/version.json` (sin caché) y la app abierta lo consulta al abrir, al volver a la pestaña, al recuperar la red y cada minuto. Si hay otro, se recarga sola en un momento seguro: con la pestaña escondida, al cambiar de pantalla o tras 30 s quieta, nunca mientras se escribe o hay una ventana abierta, y en Nuevo préstamo solo al cambiar de pantalla. Tope de 2 recargas cada 10 minutos y aviso con «Actualizar». Detalle: `docs/deploy/actualizacion-automatica.md`.
+- **Historial de versiones** en el menú de la cuenta: lo que cambió y cuándo, con la versión actual marcada. Se arma al compilar desde este mismo `CHANGELOG.md`.
+- Cabeceras de caché del frontend (`backend/app/static_cache.py`): `version.json` nunca se guarda, el HTML y el service worker se revalidan siempre y los archivos con huella se guardan un año.
+
+### Nota
+
+- El primer despliegue con esta función todavía necesita que cada quien recargue una vez: las pestañas abiertas llevan el código anterior. De ahí en adelante, solo.
+
+---
+
 ## 2026-12-04 — Equipos: categorías de un catálogo y botón «Atrás» en Nuevo préstamo (hallazgos de QA)
 
 Solo en local; sin publicar. Con luz verde de Jose para estos dos cambios en Control de Equipos.
