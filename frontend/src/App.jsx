@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import ProtectedRoute from "./modules/presupuestos/components/ProtectedRoute";
 import PresupuestosLayout from "./modules/presupuestos/PresupuestosLayout";
 import AppShell from "./shell/AppShell";
+import AppUpdater from "./shell/actualizacion/AppUpdater";
 import EquiposLayout from "./modules/equipos/EquiposLayout";
 import { NotFoundPage, QaBanner, ScrollToTop, SkeletonShimmer } from "@/design";
 
@@ -35,6 +36,8 @@ export default function App() {
       <ScrollToTop />
       {/* Solo se pinta en el entorno QA (deploy/qa); en producción es null. */}
       <QaBanner />
+      {/* Detecta una versión nueva (version.json) y recarga sola en un momento seguro; ver shell/actualizacion. */}
+      <AppUpdater />
       <Routes>
       <Route
         path="/login"
