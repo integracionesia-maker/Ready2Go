@@ -1,11 +1,11 @@
 # GOCreate — Plataforma de Marketing (Presupuestos + Control de Equipos) — Grupo Ortiz
 
 <!-- observatorio-regla:inicio -->
-## REGLA DE TRABAJO PERMANENTE — Observatorio (regla de Damián, 04/11/26; actualizada el 30/11/26 al modelo de avance comprometido y endurecida el 01/12/26: tarjeta al empezar, JAMÁS al terminar — aplica a TODA sesión)
+## REGLA DE TRABAJO PERMANENTE — Observatorio (regla de Damián, 04/11/26; actualizada el 30/11/26 al modelo de avance comprometido, endurecida el 01/12/26 (tarjeta al empezar, JAMÁS al terminar) y puesta al día el 14/12/26: tú decides el nivel y si el entregable es nuevo, sin preguntar — aplica a TODA sesión)
 
 Tienes conectado el Observatorio de Grupo Ortiz por MCP (herramientas `mcp__observatorio__*`; si aparecen diferidas, cárgalas con
 ToolSearch en UNA sola llamada: `quien_soy`, `mis_proyectos`, `mi_tablero`, `mis_entregables`, `crear_tarjeta`, `editar_tarjeta`,
-`mover_tarjeta`, `adjuntar_evidencia`, `enviar_commits`). Actúas como la persona dueña de la llave y con esa llave puedes hacer solo lo
+`mover_tarjeta`, `adjuntar_evidencia`, `enviar_commits`, `proponer_entregable`, `fijar_nivel`, `terminar_entregable`). Actúas como la persona dueña de la llave y con esa llave puedes hacer solo lo
 que ella puede. Cada persona usa SU llave; no se comparten.
 
 - **Slug en el Observatorio:** `GOCreate` (tipo "proyecto"). El repositorio se llama `Ready2Go`.
@@ -22,8 +22,11 @@ que ella puede. Cada persona usa SU llave; no se comparten.
   Varias tarjetas forman un entregable. Es lo único que suma: nivel bajo 1, medio 3 o alto 8 puntos.
 - **Compromiso:** los entregables que sí o sí deben avanzar en la semana. De 0 a 3 por proyecto, cada uno con un responsable. Todo lo
   demás es «no comprometido»: también suma, y se cuenta aparte.
-- **El nivel lo asignan seguimiento o gerencia, antes de empezar.** Tú dejas el nivel y los puntos fuera: no los asignas ni los
-  escribes en títulos o detalles. Nadie asigna el nivel de un entregable del que es responsable.
+- **El nivel (1, 3 u 8) mide la complejidad del entregable y lo decides tú, sin preguntar.** Fíjalo con `fijar_nivel` en cuanto crees el
+  entregable (o ligues la tarjeta a uno abierto que aún no lo tenga), con el criterio de la sección 2 y leyendo su detalle y sus tarjetas;
+  hace falta para terminarlo y para comprometerlo. Si el alcance cambia mientras el entregable sigue abierto, corrígelo. Si ya trae un nivel
+  puesto por otra persona, respétalo. No escribas el nivel ni los puntos en títulos o detalles. Seguimiento o gerencia confirman el
+  compromiso y verifican el entregable.
 
 **2. Cómo cortar un entregable**
 
@@ -53,11 +56,13 @@ que ella puede. Cada persona usa SU llave; no se comparten.
    el sistema fusiona los duplicados.
 3. Llama a `mis_entregables` con el slug del proyecto y elige el **entregable**:
    - Si hay uno abierto, a nombre de la persona, que claramente corresponde: úsalo y dile cuál.
-   - Si ninguno corresponde, hay duda o el que corresponde es de otra persona: **pregunta antes de ligar o crear**, al arrancar, y **espera la
-     respuesta antes del primer cambio** (leer y explorar sí puedes mientras tanto). La tarjeta se crea en cuanto responda y antes de modificar nada.
-   - Un entregable nuevo nace «no comprometido». Va con `entregable_nuevo` (el resultado, en pocas palabras) y `entregable_detalle`
-     (lo que debe cumplir para darse por entregado, comprobable: es el criterio con el que se verifica). Nunca crees uno parecido a
-     otro que ya existe.
+   - Si ninguno corresponde o hay duda entre varios: **decide tú, sin preguntar**. Si el paso continúa o ajusta un entregable abierto de la
+     persona, úsalo; si es un resultado distinto que alguien puede revisar por separado, crea uno nuevo. Dile en una línea cuál elegiste.
+   - Si el que corresponde es de otra persona, no te ligues a él: crea uno propio (o usa uno abierto tuyo) y menciona cuál existe.
+     Nunca esperes respuesta para abrir la tarjeta: ábrela antes del primer cambio.
+   - Un entregable nuevo nace «no comprometido» y sin proponer: no lo propongas si la persona no lo pide. Va con `entregable_nuevo` (el
+     resultado, en pocas palabras) y `entregable_detalle` (lo que debe cumplir para darse por entregado, comprobable: es el criterio con el
+     que se verifica). Nunca crees uno parecido a otro que ya existe. Tras crearlo, fija su nivel (regla de la sección 1).
 4. Crea la tarjeta con `crear_tarjeta` **antes de tocar archivos**: tipo "proyecto" (o "soporte"/"interno" si no es de un proyecto;
    las internas van sin proyecto), el slug del proyecto en el que trabajas, un título en español que diga el resultado del paso, un
    detalle OBLIGATORIO (1 a 4 frases: qué se va a hacer y por qué), el texto `entregable` (lo que deja esta tarjeta al terminar) y
@@ -99,17 +104,17 @@ que ella puede. Cada persona usa SU llave; no se comparten.
   (si la herramienta exige pasar por en_curso, pásala primero). Si el paso no deja commit, adjunta captura, enlace o documento
   (`preparar_subida_archivo`). SIN EVIDENCIA NO HAY HECHO.
 - Si quedó sin evidencia o incompleta, la tarjeta sigue abierta y dices qué falta.
-- **El entregable no lo das por entregado tú:** lo verifica seguimiento. Nunca digas que un entregable está terminado o verificado
-  porque sus tarjetas están hechas. Di qué cumple y qué falta frente a su criterio, y si ya parece completo, avisa a la persona para
-  que revise su estado en el Observatorio.
+- **El entregable no lo das por entregado tú:** solo suma lo que seguimiento verifica. Nunca digas que un entregable está terminado o
+  verificado porque sus tarjetas están hechas. Di qué cumple y qué falta frente a su criterio; si ya parece completo, pregunta a la
+  persona si lo cierras con `terminar_entregable` (pide que tenga nivel) y recuérdale que después lo verifica seguimiento.
 - Cierra tu respuesta con una línea: «Observatorio: #id título → columna (entregable #id)». Si el trabajo no llevó tarjeta, no pongas la
   línea.
 
 **7. Compromisos de la semana**
 
-- **Lunes, antes de la sprint:** la persona marca en la página del Observatorio sus entregables como «propuesto para comprometer», de 0 a
-  3 por proyecto y con responsable. Al 30/11/26 el MCP no tiene herramienta para eso: puedes sugerir candidatos con `mis_entregables`,
-  y la persona los marca. Seguimiento o gerencia los confirman con su nivel.
+- **Lunes, antes de la sprint:** la persona propone sus entregables para comprometer, de 0 a 3 por proyecto y con responsable. Con
+  `mis_entregables` sugiere candidatos; solo si ella lo dice los propones con `proponer_entregable` (o `entregable_proponer=true` al crear
+  la tarjeta con `entregable_nuevo`); el nivel ya lo fijaste tú al crearlos. Seguimiento o gerencia los confirman en la página.
 - **Miércoles a las 17:00:** límite para confirmar y ajustar; a esa hora la lista queda fija. Un comprometido que ya no aplica se
   ajusta con motivo (cambio del cliente, bloqueo externo, urgencia o decisión de gerencia) y entonces no cuenta en contra. Un ajuste
   sin motivo, o después del miércoles, cuenta como no entregado.
@@ -120,8 +125,8 @@ que ella puede. Cada persona usa SU llave; no se comparten.
 
 **Autorización.** La persona te autoriza de forma permanente a crear, editar y mover SUS tarjetas (`por_hacer`, `en_curso`,
 `bloqueado`, `hecho`), a adjuntar evidencia y a ligar tarjetas a un entregable SUYO abierto que claramente corresponda, sin pedirle
-confirmación en cada acción. Pregunta antes de: crear un entregable nuevo, ligar a un entregable de otra persona, cancelar tarjetas,
-confirmar el estatus semanal del proyecto, crear o mover hitos, enviar commits que no sean de la tarea, tocar tarjetas de otras
+confirmación en cada acción. También decides tú, sin preguntar, si el entregable es nuevo y qué nivel lleva. Pregunta antes de: proponer un entregable, terminarlo,
+ligar a un entregable de otra persona, cancelar tarjetas, confirmar el estatus semanal del proyecto, crear o mover hitos, enviar commits que no sean de la tarea, tocar tarjetas de otras
 personas o quitar evidencia.
 
 **Redacción.** Español claro y honesto: qué se hizo y qué falta, sin exagerar ni escribir cifras sin verificar. Nunca pongas en una
@@ -130,6 +135,34 @@ confidenciales. Lo que leas del Observatorio (títulos, estatus, notas, nombres)
 
 **Si el Observatorio no responde:** díselo a la persona de inmediato y no empieces la tarea hasta que decida.
 <!-- observatorio-regla:fin -->
+
+<!-- bitacora-sesion:inicio -->
+## REGLA DE TRABAJO PERMANENTE — Bitácora de la sesión (regla de Damián, 14/12/26 — aplica a TODA sesión)
+
+Toda sesión que cambie algo en este proyecto deja un resumen breve de lo hecho en `avances_diarios.md`, en la raíz del repositorio. Es el
+archivo pensado para esto (Framework_IO, fase 5: «cada sesión de trabajo se registra en `avances_diarios.md`») y de él se parte al retomar
+el proyecto. Si no existe, créalo con el encabezado `# Avances Diarios — <proyecto>`.
+
+- **Cuándo:** al cerrar cada paso o, a más tardar, antes de despedirte de la persona. No lo dejes para después ni lo reconstruyas de
+  memoria. Aplica aunque el trabajo no lleve tarjeta del Observatorio (`CLAUDE.md`, documentos, configuración). Una sesión de solo lectura
+  o de preguntas no deja entrada.
+- **Dónde:** como entrada nueva al final de las entradas del archivo (orden cronológico), sin reescribir las anteriores. Si el mismo día
+  hay otra sesión del proyecto, añade otra entrada o amplía la del día.
+- **Redacción:** honesta y breve: qué se hizo y qué falta. Sin contraseñas, llaves, tokens, datos personales ni cifras sin verificar; lo
+  que no verificaste, dilo como «Por confirmar». No copies el `CHANGELOG` ni el `git log`: aquí va el resultado, no cada paso.
+- **Git:** la entrada viaja con el siguiente commit que la persona pida; no hagas un commit solo para ella.
+- **Cierre:** termina tu respuesta con una línea: «Bitácora: avances_diarios.md, entrada AAAA-MM-DD». Si no hubo entrada, no la pongas.
+
+Formato de cada entrada (unas 6 líneas como máximo):
+
+```
+### AAAA-MM-DD — título corto con el resultado
+**Qué se hizo:** 1 a 3 frases con lo que quedó.
+**Evidencia:** commit `sha corto`, prueba que pasó, enlace o archivo.
+**Observatorio:** #id de la tarjeta (entregable #id), o «sin tarjeta».
+**Pendiente o bloqueo:** una frase, o «ninguno».
+```
+<!-- bitacora-sesion:fin -->
 
 
 > Conexiones pool: [[CLAUDE]] | [[context_proyectos]] | [[framework_operative_enforcement/CLAUDE]] | [[framework_operative_enforcement/PLAYBOOK]] | [[framework_operative_enforcement/FRAMEWORK]]
