@@ -1,7 +1,7 @@
 # GOCreate — Plataforma de Marketing (Presupuestos + Control de Equipos) — Grupo Ortiz
 
 <!-- observatorio-regla:inicio -->
-## REGLA DE TRABAJO PERMANENTE — Observatorio (regla de Damián, 04/11/26; actualizada el 30/11/26 al modelo de avance comprometido, endurecida el 01/12/26 (tarjeta al empezar, JAMÁS al terminar) y puesta al día el 14/12/26: tú decides el nivel y si el entregable es nuevo, sin preguntar — aplica a TODA sesión)
+## REGLA DE TRABAJO PERMANENTE — Observatorio (regla de Damián, 04/11/26; actualizada el 30/11/26 al modelo de avance comprometido, endurecida el 01/12/26 (tarjeta al empezar, JAMÁS al terminar) y puesta al día el 14/12/26: tú decides el nivel y si el entregable es nuevo, sin preguntar; y al 16/12/26: un entregable por pantalla o módulo, no por cambio — aplica a TODA sesión)
 
 Tienes conectado el Observatorio de Grupo Ortiz por MCP (herramientas `mcp__observatorio__*`; si aparecen diferidas, cárgalas con
 ToolSearch en UNA sola llamada: `quien_soy`, `mis_proyectos`, `mi_tablero`, `mis_entregables`, `crear_tarjeta`, `editar_tarjeta`,
@@ -30,16 +30,23 @@ que ella puede. Cada persona usa SU llave; no se comparten.
 
 **2. Cómo cortar un entregable**
 
-- **Un entregable por cada resultado que alguien pueda revisar por separado.** Un resultado se queda entero: partirlo para sumar más
-  está prohibido. Tampoco juntes resultados distintos en un entregable gigante («el piloto», «las mejoras de la semana»): vale como
-  máximo 8 puntos y nadie puede verificarlo bien.
-- Referencia de tamaño (para entender el corte, no para calificar): ajuste de configuración, corrección puntual, documentación corta o
-  desplegar algo ya hecho son entregables chicos válidos; una pantalla o función acotada, un conjunto de correcciones, una guía o un
-  informe son intermedios; un módulo nuevo, una integración externa (NetSuite, Meta), un agente de IA o una migración son grandes.
-- **Ajustes e iteraciones** de algo cuyo entregable sigue abierto (más compacto, otro color, un texto, un detalle de lo mismo) van en
-  ese mismo entregable: se suman a su tarjeta abierta o a una tarjeta más, nunca a un entregable nuevo.
-- **Despliegues:** si son parte del trabajo en curso, van como paso o evidencia dentro de su entregable. Si lo pedido es desplegar algo
-  que ya estaba hecho, sí lleva tarjeta y entregable propio (o el abierto que corresponda).
+- **La unidad es una pantalla, un módulo o una integración, no un cambio.** «Pantalla de Precios», «Metas por cliente», «Carta Porte»,
+  «Asistente». Todo lo que se haga sobre esa unidad (mejoras, ajustes, correcciones, la propuesta y su aplicación, documentación,
+  despliegue) va como tarjetas del **mismo** entregable mientras siga abierto, aunque sea de la semana pasada.
+- **Titúlalo por la unidad y lo que logra** («Pantalla de Precios: limpieza, ajuste rápido y comparador»), no por un cambio («las tarjetas
+  de cifras ya no cambian de tamaño»).
+- **Un entregable nuevo solo si se cumplen las dos:** es otra unidad (otra pantalla, módulo, integración o proyecto) **y** la persona lo
+  nombraría aparte al contar su semana. Si dudas, **reutiliza**.
+- **Correcciones sueltas y soporte** (un dato de una orden, un texto, un ajuste de configuración que no es de ninguna unidad abierta): un
+  solo entregable por proyecto y semana, «Soporte y correcciones de <proyecto> — semana del DD/MM». Solo entra eso: una mejora de una
+  unidad va en el de la unidad.
+- **Los despliegues nunca tienen entregable propio:** son un paso o la evidencia del entregable de lo que se despliega (si ya está cerrado, van al de soporte).
+- **Señal de alerta:** lo normal son de 3 a 5 entregables por proyecto a la semana. Antes de crear el sexto, vuelve a buscar dónde cabe.
+- Sigue prohibido partir un resultado para sumar más, y juntar unidades distintas en un entregable gigante («el piloto», «las mejoras de la
+  semana»): vale como máximo 8 puntos y nadie puede verificarlo bien.
+- Referencia para el **nivel** (no para cortar): ajuste, corrección puntual o documentación corta es bajo; una pantalla o función acotada,
+  un conjunto de correcciones, una guía o un informe es medio; un módulo nuevo, una integración externa (NetSuite, Meta), un agente de IA o
+  una migración es alto.
 
 **3. Qué lleva tarjeta y qué se queda fuera**
 
@@ -54,15 +61,17 @@ que ella puede. Cada persona usa SU llave; no se comparten.
 1. Llama a `quien_soy` la primera vez de la sesión (`mis_proyectos` da los slugs).
 2. Revisa `mi_tablero`: si ya hay una tarjeta abierta del mismo paso, úsala (evidencia o `editar_tarjeta`). No reintentes una creación:
    el sistema fusiona los duplicados.
-3. Llama a `mis_entregables` con el slug del proyecto y elige el **entregable**:
-   - Si hay uno abierto, a nombre de la persona, que claramente corresponde: úsalo y dile cuál.
-   - Si ninguno corresponde o hay duda entre varios: **decide tú, sin preguntar**. Si el paso continúa o ajusta un entregable abierto de la
-     persona, úsalo; si es un resultado distinto que alguien puede revisar por separado, crea uno nuevo. Dile en una línea cuál elegiste.
-   - Si el que corresponde es de otra persona, no te ligues a él: crea uno propio (o usa uno abierto tuyo) y menciona cuál existe.
+3. Llama a `mis_entregables` con el slug del proyecto y `estado="en_curso"` (y otra vez con `"pendiente"`); sin filtro la lista es tan
+   larga que se pasan cosas. Elige en este orden, **sin preguntar**:
+   - Hay uno abierto de la persona **de la misma unidad** (sección 2): úsalo.
+   - Es una corrección suelta o soporte: el «Soporte y correcciones» de la semana (créalo si no existe).
+   - Es otra unidad: crea uno nuevo.
+   - Dile en una línea cuál elegiste. Si el que corresponde es de otra persona, no te ligues a él: crea uno propio y menciona cuál existe.
      Nunca esperes respuesta para abrir la tarjeta: ábrela antes del primer cambio.
-   - Un entregable nuevo nace «no comprometido» y sin proponer: no lo propongas si la persona no lo pide. Va con `entregable_nuevo` (el
-     resultado, en pocas palabras) y `entregable_detalle` (lo que debe cumplir para darse por entregado, comprobable: es el criterio con el
-     que se verifica). Nunca crees uno parecido a otro que ya existe. Tras crearlo, fija su nivel (regla de la sección 1).
+   - Un entregable nuevo nace «no comprometido» y sin proponer: no lo propongas si la persona no lo pide. Va con `entregable_nuevo` y
+     `entregable_detalle` (lo que debe cumplir para darse por entregado, comprobable). Tras crearlo, fija su nivel (regla de la sección 1).
+   - Si el Observatorio rechaza por «demasiados entregables sin cerrar», **no la cuelgues de uno que no tiene que ver**: díselo a la
+     persona, sugiérele cuáles cerrar y sigue trabajando.
 4. Crea la tarjeta con `crear_tarjeta` **antes de tocar archivos**: tipo "proyecto" (o "soporte"/"interno" si no es de un proyecto;
    las internas van sin proyecto), el slug del proyecto en el que trabajas, un título en español que diga el resultado del paso, un
    detalle OBLIGATORIO (1 a 4 frases: qué se va a hacer y por qué), el texto `entregable` (lo que deja esta tarjeta al terminar) y
@@ -105,8 +114,9 @@ que ella puede. Cada persona usa SU llave; no se comparten.
   (`preparar_subida_archivo`). SIN EVIDENCIA NO HAY HECHO.
 - Si quedó sin evidencia o incompleta, la tarjeta sigue abierta y dices qué falta.
 - **El entregable no lo das por entregado tú:** solo suma lo que seguimiento verifica. Nunca digas que un entregable está terminado o
-  verificado porque sus tarjetas están hechas. Di qué cumple y qué falta frente a su criterio; si ya parece completo, pregunta a la
-  persona si lo cierras con `terminar_entregable` (pide que tenga nivel) y recuérdale que después lo verifica seguimiento.
+  verificado porque sus tarjetas están hechas. Di qué cumple y qué falta frente a su criterio; **no lo cierres el mismo día**: déjalo abierto
+  durante la semana para que los ajustes tengan dónde caer, y el viernes o sábado pregunta a la persona si cierra los que ya estén
+  completos con `terminar_entregable` (pide que tengan nivel). Después los verifica seguimiento.
 - Cierra tu respuesta con una línea: «Observatorio: #id título → columna (entregable #id)». Si el trabajo no llevó tarjeta, no pongas la
   línea.
 
