@@ -112,6 +112,14 @@
 
 ---
 
+### 2026-12-30 — Filtro por fechas en Transacciones y descarga de las listas
+**Qué se hizo:** Transacciones tiene el filtro de fechas con botones rápidos; Transacciones y Gastos Generales descargan en CSV la lista filtrada. Se despliega el mismo día por urgencia.
+**Evidencia:** `listas.test.mjs` 8/8, `gastos-generales.spec.js` 12/12 con build de producción.
+**Observatorio:** #2699 (entregable #653).
+**Pendiente o bloqueo:** el filtro de Gastos Generales y del Dashboard compara fechas en UTC, así que lo subido después de las 18:00 aparece hasta el día siguiente (fallo anterior, sin corregir). Vista móvil sin revisar a fondo.
+
+---
+
 ## Historial de semaforos
 
 | Semana | Semaforo | Bloqueo principal |

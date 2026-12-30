@@ -4,6 +4,13 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-30 — Transacciones se filtra por fechas y las listas de Presupuestos se pueden descargar
+
+### Agregado
+
+- **Transacciones:** filtro por fechas (Desde y Hasta) con los botones rápidos Este mes, Mes pasado, Últimos 3M, Este año y Todo, combinable con los demás filtros. Abre mostrando todo.
+- **Descargar lista** en Transacciones y en Gastos Generales: un archivo CSV para Excel con lo que se ve en pantalla (mismos filtros y mismo orden). El reporte PDF por meses de Gastos Generales sigue igual y ahora se llama «Reporte PDF».
+
 ## 2026-12-05 — GOCreate se actualiza sola cuando hay una versión nueva y tiene historial de versiones
 
 Solo en local; sin publicar.

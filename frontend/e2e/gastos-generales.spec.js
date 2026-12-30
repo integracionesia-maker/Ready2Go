@@ -338,7 +338,7 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
     await login(page, ADMIN.username, ADMIN.newPassword);
     await page.goto("/gastos-generales");
 
-    await page.click('button:has-text("Exportar")');
+    await page.click('button:has-text("Reporte PDF")');
     const modal = page.locator(".fixed.inset-0");
     await expect(modal.getByText("Exportar Gastos Generales")).toBeVisible();
 
@@ -470,6 +470,66 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
 
     await confirmModal.getByRole("button", { name: "Eliminar permanentemente" }).click();
     await expect(page.locator("tr", { hasText: BRAND_NAME })).toHaveCount(0);
+
+    await logout(page);
+  });
+
+  test("filtra Transacciones por fechas y descarga las dos listas", async ({ page }) => {
+    const fs = await import("node:fs");
+    const descargar = async (testId) => {
+      const [download] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByTestId(testId).click(),
+      ]);
+      return { nombre: download.suggestedFilename(), texto: fs.readFileSync(await download.path(), "utf8") };
+    };
+
+    await login(page, ADMIN.username, ADMIN.newPassword);
+    await page.goto("/transacciones");
+    await page.click('button:has-text("Nuevo Ticket")');
+    const uploadModal = page.locator(".fixed.inset-0");
+    await selectOptionByPartialText(uploadModal.locator("select").nth(0), CREATOR_NAME);
+    await uploadModal.locator("select").nth(1).selectOption({ label: BRAND_NAME });
+    await uploadModal.locator('input[type="number"]').fill("215");
+    await uploadModal.locator('input[type="file"]').setInputFiles({
+      name: "ticket-descarga.pdf",
+      mimeType: "application/pdf",
+      buffer: fileBuffer(`${RUN_ID}-descarga`),
+    });
+    await uploadModal.locator('button:has-text("Registrar Ticket")').click();
+    await expect(uploadModal.getByText("Ticket registrado exitosamente.")).toBeVisible();
+
+    await page.goto("/transacciones");
+    const fila = page.locator("tbody tr", { hasText: BRAND_NAME });
+    await expect(fila).toHaveCount(1);
+
+    // El ticket se acaba de subir: el mes pasado queda vacío y no hay qué descargar.
+    await page.getByRole("button", { name: "Mes pasado" }).click();
+    await expect(fila).toHaveCount(0);
+    await expect(page.getByText("No hay transacciones con estos filtros.")).toBeVisible();
+    await expect(page.getByTestId("descargar-transacciones")).toBeDisabled();
+
+    await page.getByRole("button", { name: "Este mes" }).click();
+    await expect(fila).toHaveCount(1);
+    const delMes = await descargar("descargar-transacciones");
+    expect(delMes.nombre).toMatch(/^transacciones_\d{4}-\d{2}-01_a_\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(delMes.texto.startsWith("\uFEFFFecha de carga,Creador,Marca,Prioridad,Monto,Estado,Motivo de rechazo,Observaciones\r\n")).toBe(true);
+    expect(delMes.texto).toContain(`${CREATOR_NAME},${BRAND_NAME},`);
+    expect(delMes.texto).toContain(",215.00,Aprobado,");
+
+    await page.getByRole("button", { name: "Limpiar filtros" }).click();
+    expect((await descargar("descargar-transacciones")).nombre).toBe("transacciones_todo.csv");
+
+    await page.goto("/gastos-generales");
+    await expect(page.locator("tbody tr").first()).toBeVisible();
+    const enPantalla = await page.locator("tbody tr").count();
+    const gastos = await descargar("descargar-gastos");
+    expect(gastos.nombre).toMatch(/^gastos_\d{4}-\d{2}-01_a_\d{4}-\d{2}-\d{2}\.csv$/);
+    const lineas = gastos.texto.trimEnd().split("\r\n");
+    expect(lineas[0]).toBe("\uFEFFTipo,Fecha,Marca / Rubro,Descripción,Monto");
+    expect(lineas).toHaveLength(enPantalla + 1);
+    expect(gastos.texto).toContain(BRAND_NAME);
+    expect(gastos.texto).toContain(",999999.00");
 
     await logout(page);
   });

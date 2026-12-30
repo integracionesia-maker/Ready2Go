@@ -5,6 +5,7 @@ import DeleteConfirmModal from "../components/DeleteConfirmModal";
 import GeneralExpenseModal from "../components/GeneralExpenseModal";
 import GeneralExpensesExportModal from "../components/GeneralExpensesExportModal";
 import RubrosManagerModal from "../components/RubrosManagerModal";
+import { armarCsv, descargarCsv, fechaHoraParaCsv, montoParaCsv, nombreDeArchivo } from "../utils/listas";
 import { RowActions, ICONS, MediaViewer, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
 import {
   fetchGeneralExpenses,
@@ -54,6 +55,15 @@ const SORTABLE_COLUMNS = [
   { key: "etiqueta", label: "Marca / Rubro", type: "string" },
   { key: "description", label: "Descripción", type: "string" },
   { key: "amount", label: "Monto", type: "number", align: "right" },
+];
+
+/* Columnas del archivo descargado, las de la tabla. La fecha de un operativo es solo día. */
+const COLUMNAS_CSV = [
+  { titulo: "Tipo", valor: (r) => (r.tipo === "general" ? "General" : "Operativo") },
+  { titulo: "Fecha", valor: (r) => (r.tipo === "general" ? fechaHoraParaCsv(r.fechaOrden) : r.fechaOrden) },
+  { titulo: "Marca / Rubro", valor: (r) => r.etiqueta },
+  { titulo: "Descripción", valor: (r) => r.description },
+  { titulo: "Monto", valor: (r) => montoParaCsv(r.amount) },
 ];
 
 function firstOfMonth(y, m) {
@@ -198,7 +208,21 @@ export default function GeneralExpensesPage({ brands = [] }) {
                   d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                 />
               </svg>
-              Exportar
+              Reporte PDF
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                descargarCsv(nombreDeArchivo("gastos", dateRange.start, dateRange.end), armarCsv(COLUMNAS_CSV, sortedRows))
+              }
+              disabled={loading || sortedRows.length === 0}
+              className="btn-go-ghost w-full disabled:pointer-events-none disabled:opacity-40 sm:w-auto"
+              data-testid="descargar-gastos"
+            >
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Descargar lista
             </button>
             <button type="button" onClick={() => setCreateModalOpen(true)} className="btn-go w-full sm:w-auto">
               <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
