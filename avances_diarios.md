@@ -120,6 +120,14 @@
 
 ---
 
+### 2026-12-30 — Pantalla «Todos los gastos»
+**Qué se hizo:** nueva pantalla de Presupuestos con tickets, gastos generales y operativos en una sola lista, con filtros, totales, comprobantes y descarga CSV.
+**Evidencia:** 48/48 pruebas unitarias del frontend, `gastos-generales.spec.js` 13/13 con build de producción.
+**Observatorio:** #2700 (entregable #654).
+**Pendiente o bloqueo:** se despliega el mismo día; vista móvil sin revisar.
+
+---
+
 ## Historial de semaforos
 
 | Semana | Semaforo | Bloqueo principal |

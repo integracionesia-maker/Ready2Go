@@ -533,4 +533,39 @@ test.describe.serial("Gastos Generales y borrado de tickets (R12)", () => {
 
     await logout(page);
   });
+
+  test("«Todos los gastos» junta tickets, generales y operativos con su total y su descarga", async ({ page }) => {
+    const fs = await import("node:fs");
+    await login(page, ADMIN.username, ADMIN.newPassword);
+    await page.getByRole("link", { name: "Todos los gastos" }).first().click();
+    await expect(page).toHaveURL(/\/todos-los-gastos/);
+
+    // Lo que dejaron los pasos anteriores: un ticket de 215, un general de 999,999 y un operativo de 1,000,000.
+    await expect(page.locator("tbody tr")).toHaveCount(3);
+    for (const texto of ["$215.00", "$999,999.00", "$1,000,000.00"]) {
+      await expect(page.locator("tbody tr", { hasText: texto })).toHaveCount(1);
+    }
+    await expect(page.getByTestId("total-gastado")).toContainText("$2,000,214.00");
+
+    await page.locator("#todos-tipo").selectOption("ticket");
+    await expect(page.locator("tbody tr")).toHaveCount(1);
+    await expect(page.getByTestId("total-gastado")).toContainText("$215.00");
+    await page.locator("#todos-tipo").selectOption("");
+
+    await page.getByRole("button", { name: "Mes pasado" }).click();
+    await expect(page.getByText("No hay gastos con estos filtros.")).toBeVisible();
+    await page.getByRole("button", { name: "Este mes" }).click();
+
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByTestId("descargar-todos").click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/^todos-los-gastos_.+\.csv$/);
+    const lineas = fs.readFileSync(await download.path(), "utf8").trimEnd().split("\r\n");
+    expect(lineas[0]).toBe("\uFEFFTipo,Fecha,Marca / Rubro,Creador,Descripción,Monto,Estado,Suma al total");
+    expect(lineas).toHaveLength(4);
+
+    await page.locator("tbody tr", { hasText: "$215.00" }).getByRole("button", { name: "Ver" }).click();
+    await expect(page.getByText(/^Comprobante — .+\.pdf$/)).toBeVisible();
+  });
 });

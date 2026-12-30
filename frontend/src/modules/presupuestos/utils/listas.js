@@ -9,6 +9,8 @@ const dos = (n) => String(n).padStart(2, "0");
 /** `YYYY-MM-DD` del día LOCAL de una fecha (el que la persona ve en pantalla), o "" si no es válida. */
 export function diaLocal(valor) {
   if (!valor) return "";
+  // «2026-12-30» ya es un día: `new Date` lo leería como medianoche UTC y en México daría el 29.
+  if (typeof valor === "string" && /^\d{4}-\d{2}-\d{2}$/.test(valor)) return valor;
   const d = valor instanceof Date ? valor : new Date(valor);
   if (Number.isNaN(d.getTime())) return "";
   return `${String(d.getFullYear()).padStart(4, "0")}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;

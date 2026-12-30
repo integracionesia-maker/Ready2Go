@@ -31,6 +31,7 @@ const TransactionTable = lazy(() => import("./components/TransactionTable"));
 const AdminView = lazy(() => import("./components/AdminView"));
 const ValidationQueue = lazy(() => import("./components/ValidationQueue"));
 const GeneralExpensesPage = lazy(() => import("./pages/GeneralExpensesPage"));
+const AllExpensesPage = lazy(() => import("./pages/AllExpensesPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const ForbiddenPage = lazy(() => import("./pages/ForbiddenPage"));
 const SystemAdminPage = lazy(() => import("./pages/SystemAdminPage"));
@@ -247,6 +248,15 @@ export default function PresupuestosLayout() {
             element={
               <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
                 <GeneralExpensesPage brands={brands} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/todos-los-gastos"
+            element={
+              <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
+                {/* Con `loading`, un ticket nuevo desde el menú remonta la lista y aparece. */}
+                {loading || networkError ? <LoadingScreen isOffline={networkError} onRetry={loadData} /> : <AllExpensesPage />}
               </ProtectedRoute>
             }
           />

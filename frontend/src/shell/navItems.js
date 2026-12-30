@@ -19,6 +19,7 @@ const PRESUPUESTOS_PATHS = [
   "/administracion",
   "/validacion",
   "/gastos-generales",
+  "/todos-los-gastos",
 ];
 
 /** Rutas compartidas del sistema — no activan ningún tab de módulo. */
