@@ -17,6 +17,7 @@ const SECCIONES = {
   "/transacciones": ["Historial de transacciones", "Tickets, su estado y comprobantes."],
   "/validacion": ["Validación de tickets", "Aprobar o rechazar tickets de creadores."],
   "/gastos-generales": ["Gastos generales", "Gastos generales y operativos, sin creador."],
+  "/todos-los-gastos": ["Todos los gastos", "Tickets, gastos generales y operativos en una sola lista."],
   "/administracion": ["Administración", "Creadores, marcas y ciclos de presupuesto."],
   "/administracion-sistema": ["Administración del sistema", "Cuentas, roles y avisos."],
   "/auditoria": ["Auditoría del sistema", "Quién hizo qué y cuándo."],

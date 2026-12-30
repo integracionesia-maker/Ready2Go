@@ -4,6 +4,14 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-30 — «Todos los gastos»: tickets, generales y operativos en una sola lista
+
+### Agregado
+
+- Nueva pantalla **Todos los gastos** en el menú de Presupuestos: junta tickets, gastos generales y gastos operativos en una sola lista. Abre en el mes actual y se filtra por fechas, tipo, estado y texto.
+- Total gastado del periodo y por tipo. Los tickets pendientes o rechazados se ven en la lista pero no suman.
+- Se puede ver cada comprobante y descargar la lista filtrada en CSV.
+
 ## 2026-12-30 — Transacciones se filtra por fechas y las listas de Presupuestos se pueden descargar
 
 ### Agregado

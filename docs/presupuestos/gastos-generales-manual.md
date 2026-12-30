@@ -46,6 +46,10 @@ La tabla principal combina **ambos tipos** en un solo listado (más recientes pr
 
 Botón **"Descargar lista"** (también en **Transacciones**): baja un CSV con las filas que se ven, con los mismos filtros y el mismo orden, incluidas todas las páginas. Abre en Excel con acentos (UTF-8 con BOM) y el texto que empieza como fórmula se guarda como texto. Lógica: `frontend/src/modules/presupuestos/utils/listas.js`. Transacciones tiene además el mismo filtro de fechas y botones rápidos que Gastos Generales.
 
+## Todos los gastos (lista única)
+
+Pantalla `/todos-los-gastos` (mismos roles que Gastos Generales): tickets, generales y operativos juntos, solo lectura; se edita y se borra en la pantalla de cada tipo. El total no suma tickets pendientes ni rechazados. Las fechas se filtran por el día local (los operativos por su `fecha_gasto`), así que lo subido de noche puede diferir del Dashboard y de Gastos Generales, que comparan en UTC. Código: `pages/AllExpensesPage.jsx` y `utils/todosLosGastos.js`.
+
 ## Exportar a PDF
 
 1. Botón **"Reporte PDF"**.
