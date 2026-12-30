@@ -36,15 +36,19 @@ Barra lateral → **Gastos Generales** (entre "Validación" y "Administración")
 
 ### Gestionar rubros (solo para gastos operativos)
 
-Botón **"Gestionar rubros"** (junto a "Exportar") abre el catálogo de rubros: crear uno nuevo, renombrar uno existente, o desactivarlo (un rubro desactivado no aparece como opción al crear un gasto nuevo, pero los gastos históricos que ya lo usan lo conservan).
+Botón **"Gestionar rubros"** (junto a "Reporte PDF") abre el catálogo de rubros: crear uno nuevo, renombrar uno existente, o desactivarlo (un rubro desactivado no aparece como opción al crear un gasto nuevo, pero los gastos históricos que ya lo usan lo conservan).
 
 ## Consultar el historial
 
 La tabla principal combina **ambos tipos** en un solo listado (más recientes primero, según la fecha que corresponda a cada tipo), con un filtro de rango de fechas. Cada fila muestra el **badge de tipo**, fecha, marca o rubro, descripción, monto y un botón **"Ver"** para abrir el comprobante.
 
+## Descargar la lista (CSV)
+
+Botón **"Descargar lista"** (también en **Transacciones**): baja un CSV con las filas que se ven, con los mismos filtros y el mismo orden, incluidas todas las páginas. Abre en Excel con acentos (UTF-8 con BOM) y el texto que empieza como fórmula se guarda como texto. Lógica: `frontend/src/modules/presupuestos/utils/listas.js`. Transacciones tiene además el mismo filtro de fechas y botones rápidos que Gastos Generales.
+
 ## Exportar a PDF
 
-1. Botón **"Exportar"**.
+1. Botón **"Reporte PDF"**.
 2. Selecciona uno o más de los últimos 12 meses (checkboxes).
 3. **"Generar PDF"** produce un reporte con: título, período seleccionado, tabla, total general, y pie de página con fecha de generación y quién lo generó.
 

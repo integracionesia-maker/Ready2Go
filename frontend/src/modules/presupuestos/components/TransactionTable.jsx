@@ -3,6 +3,8 @@ import { fetchTickets, softDeleteTicket, hardDeleteTicket } from "@/api";
 import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import MediaViewerModal from "./MediaViewerModal";
 import DeleteConfirmModal from "./DeleteConfirmModal";
+import DateRangeFilter from "./DateRangeFilter";
+import { armarCsv, descargarCsv, enRango, fechaHoraParaCsv, montoParaCsv, nombreDeArchivo } from "../utils/listas";
 import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
 import { useAuth } from "@/context/AuthContext";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
@@ -15,6 +17,18 @@ const STATUS_BADGE_CLASS = {
   aprobado: "go-badge-success",
   rechazado: "go-badge-error",
 };
+
+/* Columnas del archivo descargado: lo de la tabla más el motivo de rechazo y las observaciones. */
+const COLUMNAS_CSV = [
+  { titulo: "Fecha de carga", valor: (t) => fechaHoraParaCsv(t.upload_date) },
+  { titulo: "Creador", valor: (t) => t.creator_name || `ID ${t.creator_id}` },
+  { titulo: "Marca", valor: (t) => t.brand_name || `ID ${t.brand_id}` },
+  { titulo: "Prioridad", valor: (t) => PRIORITY_LABELS[t.brand_priority] || t.brand_priority || "" },
+  { titulo: "Monto", valor: (t) => montoParaCsv(t.amount) },
+  { titulo: "Estado", valor: (t) => STATUS_LABELS[t.status] || t.status },
+  { titulo: "Motivo de rechazo", valor: (t) => t.rejection_reason },
+  { titulo: "Observaciones", valor: (t) => t.notes },
+];
 
 /* Columnas ordenables: key = campo del ticket */
 const SORTABLE_COLUMNS = [
@@ -51,6 +65,8 @@ export default function TransactionTable({ creators, brands, onChange }) {
   const [filterBrand, setFilterBrand] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [filterPriority, setFilterPriority] = useState("");
+  // Sin rango de entrada («Todo»): la lista completa, como siempre; los botones rápidos acotan.
+  const [dateRange, setDateRange] = useState({ start: null, end: null });
 
   const [viewerTicket, setViewerTicket] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -59,10 +75,17 @@ export default function TransactionTable({ creators, brands, onChange }) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
 
-  const filteredTickets = useMemo(() => {
-    if (!filterPriority) return tickets;
-    return tickets.filter((t) => t.brand_priority === filterPriority);
-  }, [tickets, filterPriority]);
+  // Prioridad y fechas se filtran aquí: la lista llega completa. Las fechas se comparan por el
+  // día local, el mismo que muestra la tabla.
+  const filteredTickets = useMemo(
+    () =>
+      tickets.filter(
+        (t) =>
+          (!filterPriority || t.brand_priority === filterPriority) &&
+          enRango(t.upload_date, dateRange.start, dateRange.end)
+      ),
+    [tickets, filterPriority, dateRange]
+  );
 
   const { sortedItems: sortedTickets, sortKey, sortDir, cycleSort: cycleSortRaw } = useSortable(
     filteredTickets,
@@ -112,7 +135,35 @@ export default function TransactionTable({ creators, brands, onChange }) {
 
   return (
     <div className="go-pagina">
-      <CabeceraDePagina subtitulo={`${sortedTickets.length} registros`} />
+      <CabeceraDePagina
+        subtitulo={`${sortedTickets.length} registros`}
+        acciones={
+          <button
+            type="button"
+            onClick={() =>
+              descargarCsv(nombreDeArchivo("transacciones", dateRange.start, dateRange.end), armarCsv(COLUMNAS_CSV, sortedTickets))
+            }
+            disabled={loading || sortedTickets.length === 0}
+            className="btn-go-ghost w-full disabled:pointer-events-none disabled:opacity-40 sm:w-auto"
+            data-testid="descargar-transacciones"
+          >
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Descargar lista
+          </button>
+        }
+      />
+
+      {/* ── Date filter ──────────────────────────────────────────────── */}
+      <DateRangeFilter
+        startDate={dateRange.start}
+        endDate={dateRange.end}
+        onChange={(start, end) => {
+          setDateRange({ start, end });
+          setPage(1);
+        }}
+      />
 
       {/* ── Filters ──────────────────────────────────────────────────── */}
       <div className="flex flex-wrap gap-4">
@@ -187,7 +238,7 @@ export default function TransactionTable({ creators, brands, onChange }) {
           </select>
         </div>
 
-        {(filterCreator || filterBrand || filterPriority || filterStatus) && (
+        {(filterCreator || filterBrand || filterPriority || filterStatus || dateRange.start || dateRange.end) && (
           <div className="flex items-end">
             <button
               onClick={() => {
@@ -195,6 +246,8 @@ export default function TransactionTable({ creators, brands, onChange }) {
                 setFilterBrand("");
                 setFilterPriority("");
                 setFilterStatus("");
+                setDateRange({ start: null, end: null });
+                setPage(1);
               }}
               className="btn-go-ghost text-xs px-3 py-1.5"
             >
@@ -265,7 +318,11 @@ export default function TransactionTable({ creators, brands, onChange }) {
               d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
             />
           </svg>
-          <p>No hay transacciones registradas.</p>
+          <p>
+            {filterCreator || filterBrand || filterPriority || filterStatus || dateRange.start || dateRange.end
+              ? "No hay transacciones con estos filtros."
+              : "No hay transacciones registradas."}
+          </p>
         </div>
       )}
 
