@@ -117,6 +117,8 @@ Plan por fases: `docs/diseno/plan-personalidad.md`.
 
 - **Piezas (fase 2):** una barra de avance se dibuja con `BarraDeAvance` (se llena con `transform`), las pestañas de seccion con `Pestanas` (la marca se desliza) y la confirmacion de algo decidido con `Palomita`. No repetir barras ni pestañas a mano. Una fila que se resuelve y sale de una cola usa `useFilasResueltas` (marcada, despues sale, y solo entonces se recarga sin esqueleto).
 
+- **Detalles (fase 4):** la seccion activa de un menu se marca con `MarcaDeMenu` (el elemento fijo que lo contenga lleva `layoutScroll`, o la marca salta si la pagina esta desplazada). Una pantalla vacia usa `EmptyState` con su `ilustracion` (vacio, busqueda, acceso, equipo, listo), nunca un parrafo suelto. El cambio de tema va con View Transitions.
+
 Libreria: `motion` (sucesor de framer-motion). Se usa para: entrada escalonada de KPIs y cards, transicion de layout compartido card → modal de ficha, indicador de nav tipo pildora magnetica, `AnimatePresence` en modales y toasts, contadores animados. Hover/focus/press en CSS puro — no montar JS donde no hace falta.
 
 ## Componentes del sistema (`frontend/src/design/`)

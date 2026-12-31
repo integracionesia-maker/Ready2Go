@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { changePassword, deleteMySignature, fetchCreators, mySignatureUrl, saveMySignature, updateMe } from "@/api";
-import { GlassPanel, usePageTitle } from "@/design";
+import { GlassPanel, Palomita, usePageTitle } from "@/design";
 import SignaturePad from "@/modules/equipos/components/SignaturePad";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
@@ -24,14 +24,15 @@ function Banner({ type, children }) {
   const isError = type === "error";
   return (
     <div
-      className="rounded-go border px-4 py-3 font-body text-sm"
+      className="flex items-center gap-3 rounded-go border px-4 py-3 font-body text-sm"
       style={{
         background: isError ? "rgba(229,62,62,0.08)" : "rgba(0,163,110,0.08)",
         borderColor: isError ? "rgba(229,62,62,0.25)" : "rgba(0,163,110,0.25)",
         color: isError ? "var(--go-error)" : "var(--go-success)",
       }}
     >
-      {children}
+      {!isError && <Palomita />}
+      <span className="min-w-0">{children}</span>
     </div>
   );
 }

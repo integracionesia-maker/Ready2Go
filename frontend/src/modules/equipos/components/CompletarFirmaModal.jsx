@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { GlassModal } from "@/design";
+import { GlassModal, Palomita } from "@/design";
 import { useAuth } from "@/context/AuthContext";
 import { mySignatureUrl } from "@/api";
 import SignaturePad from "./SignaturePad";
@@ -30,6 +30,7 @@ export default function CompletarFirmaModal({ loanId, kind, permiteFirmaGuardada
   const [modo, setModo] = useState(ofreceGuardada ? "guardada" : "dibujar");
   const [guardarComoPredeterminada, setGuardarComoPredeterminada] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [firmado, setFirmado] = useState(false);
   const [error, setError] = useState(null);
   const [version] = useState(() => Date.now());
 
@@ -53,6 +54,9 @@ export default function CompletarFirmaModal({ loanId, kind, permiteFirmaGuardada
         // La firma del préstamo ya quedó; el perfil se refresca sin bloquear.
         if (permiteFirmaGuardada && guardarComoPredeterminada) refreshUser().catch(() => {});
       }
+      // La palomita alcanza a verse antes de cerrar.
+      setFirmado(true);
+      await new Promise((listo) => setTimeout(listo, 800));
       onSuccess();
     } catch (e) {
       setError(e.detail || e.message);
@@ -67,17 +71,25 @@ export default function CompletarFirmaModal({ loanId, kind, permiteFirmaGuardada
       onClose={enviando ? undefined : onClose}
       title="Completar firma pendiente"
       footer={
-        <div className="flex items-center justify-end gap-3">
-          <button type="button" onClick={onClose} disabled={enviando} className="btn-go-ghost">
-            Cancelar
-          </button>
-          <button type="button" onClick={handleSubmit} disabled={enviando} className="btn-go">
-            {enviando ? "Guardando..." : modo === "guardada" ? "Firmar con mi firma guardada" : "Guardar firma"}
-          </button>
-        </div>
+        firmado ? null : (
+          <div className="flex items-center justify-end gap-3">
+            <button type="button" onClick={onClose} disabled={enviando} className="btn-go-ghost">
+              Cancelar
+            </button>
+            <button type="button" onClick={handleSubmit} disabled={enviando} className="btn-go">
+              {enviando ? "Guardando..." : modo === "guardada" ? "Firmar con mi firma guardada" : "Guardar firma"}
+            </button>
+          </div>
+        )
       }
     >
-      <div className="space-y-3">
+      {firmado && (
+        <div className="flex flex-col items-center gap-3 py-8" role="status">
+          <Palomita className="h-16 w-16" />
+          <p className="font-display text-base font-bold" style={{ color: "var(--go-text-primary)" }}>¡Listo!</p>
+        </div>
+      )}
+      <div className={firmado ? "hidden" : "space-y-3"}>
         <p className="go-eyebrow">{ETIQUETA[kind] || kind}</p>
 
         {modo === "guardada" ? (

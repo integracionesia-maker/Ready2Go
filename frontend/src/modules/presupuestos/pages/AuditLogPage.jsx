@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Modal from "../components/Modal";
 import DateRangeFilter from "../components/DateRangeFilter";
-import { ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoDePantalla } from "@/design";
+import { ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoDePantalla, EmptyState } from "@/design";
 import { fetchAuditLogs, fetchUsers } from "@/api";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
@@ -248,12 +248,7 @@ export default function AuditLogPage() {
       {loading ? (
         <EsqueletoDePantalla tipo="tabla" texto="Cargando auditoría..." />
       ) : logs.length === 0 ? (
-        <div
-          className="flex flex-col items-center justify-center py-16 font-body text-sm"
-          style={{ color: "var(--go-text-secondary)" }}
-        >
-          <p>No hay entradas de auditoría con estos filtros.</p>
-        </div>
+        <EmptyState ilustracion="busqueda" title="No hay entradas de auditoría con estos filtros." />
       ) : (
         <div className="min-w-0">
           <div className="go-table-scroll-wrapper">

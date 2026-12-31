@@ -132,7 +132,7 @@ export default function HistorialPage() {
   if (permisosNoDisponibles) {
     return (
       <EmptyState
-        title="No se pudieron resolver los permisos"
+        ilustracion="acceso" title="No se pudieron resolver los permisos"
         message="Esto es temporal — reintenta en un momento. Tu sesión sigue activa."
         action={
           <button type="button" onClick={cargar} className="btn-go mt-2">
@@ -209,7 +209,7 @@ export default function HistorialPage() {
       </div>
 
       {resultado.items.length === 0 ? (
-        <EmptyState title="Sin resultados" message="Ningún préstamo coincide con estos filtros." />
+        <EmptyState ilustracion="busqueda" title="Sin resultados" message="Ningún préstamo coincide con estos filtros." />
       ) : (
         <div className="min-w-0">
         <div className="go-table-scroll-wrapper">

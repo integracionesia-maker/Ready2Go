@@ -164,6 +164,12 @@
 **Observatorio:** #2738 (entregable #660).
 **Pendiente o bloqueo:** fases 2 y 3 sin desplegar; falta la fase 4.
 
+### 2026-12-31 — Personalidad, fase 4: detalles con carácter
+**Qué se hizo:** marca deslizante en menús, palomita al registrar y firmar, ilustraciones en pantallas vacías, entrada del inicio de sesión y fundido de tema. Las pestañas de módulo ya se deslizaban.
+**Evidencia:** 12 de 12 pruebas de navegador en verde (se ajustó la del tema para esperar el fundido) y 52 unitarias; recorrido con copia de la base local en claro, oscuro, teléfono y «reducir movimiento».
+**Observatorio:** #2739 (entregable #660).
+**Pendiente o bloqueo:** nada del plan desplegado.
+
 ---
 
 ## Historial de semaforos

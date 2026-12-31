@@ -5,7 +5,7 @@ import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 import MediaViewerModal from "./MediaViewerModal";
 import Modal from "./Modal";
-import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoTabla, Palomita, useFilasResueltas, claseDeFila } from "@/design";
+import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoTabla, Palomita, useFilasResueltas, claseDeFila, EmptyState } from "@/design";
 
 import { formatMXN } from "@/design";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
@@ -193,12 +193,7 @@ export default function ValidationQueue({ onChange }) {
       {loading ? (
         <EsqueletoTabla />
       ) : tickets.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-          <svg className="mb-4 h-12 w-12" fill="none" stroke="currentColor" strokeWidth={1} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <p>No hay tickets pendientes de validación.</p>
-        </div>
+        <EmptyState ilustracion="listo" title="No hay tickets pendientes de validación." />
       ) : (
         <div className="min-w-0">
         <div className="go-table-scroll-wrapper">

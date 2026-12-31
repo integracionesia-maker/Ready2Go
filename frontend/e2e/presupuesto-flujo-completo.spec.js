@@ -266,8 +266,9 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
 
     const initialTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
     await page.click('button[aria-label*="Cambiar a tema"]');
+    // El cambio entra con fundido (View Transitions): se aplica un instante después del clic.
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", initialTheme);
     const toggledTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-    expect(toggledTheme).not.toBe(initialTheme);
 
     await page.reload();
     await page.waitForLoadState("networkidle");

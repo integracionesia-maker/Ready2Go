@@ -11,6 +11,15 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 - El reporte descargable ahora tiene tres apartados: Resumen, Caja chica (creadores y otros gastos) y Gastos generales (lo que en la aplicación son los gastos operativos).
 - Las listas de mayores gastos muestran los 5 más grandes y, con «Ver todos», el resto.
 
+## 2026-12-31 — Detalles con carácter
+
+### Actualizado
+
+- La sección activa del menú lateral y de la barra del teléfono se desliza hasta la nueva.
+- Al registrar un ticket o un gasto, al firmar y al guardar cambios del perfil aparece una palomita que se dibuja.
+- Las pantallas vacías tienen su propio dibujo en lugar de una línea de texto suelta.
+- El inicio de sesión entra suave y el cambio de tema claro u oscuro se funde.
+
 ## 2026-12-31 — Control de Equipos se mueve
 
 ### Actualizado

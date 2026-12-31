@@ -13,7 +13,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import Modal from "./Modal";
 import PasswordTemporal from "./PasswordTemporal";
-import { RowActions, ICONS, useToast, SortableHeaderCell, useSortable, EsqueletoLineas } from "@/design";
+import { RowActions, ICONS, useToast, SortableHeaderCell, useSortable, EsqueletoLineas, EmptyState } from "@/design";
 
 const ROLE_LABELS = {
   superadmin: "Superadministrador",
@@ -528,12 +528,7 @@ export default function UserManagement({ creators, onCreatorsChange }) {
       {loading ? (
         <EsqueletoLineas n={4} />
       ) : users.length === 0 ? (
-        <div
-          className="flex flex-col items-center justify-center py-16 font-body text-sm"
-          style={{ color: "var(--go-text-secondary)" }}
-        >
-          <p>No hay usuarios registrados.</p>
-        </div>
+        <EmptyState title="No hay usuarios registrados." />
       ) : (
         <>
         <div className="go-table-scroll-wrapper">

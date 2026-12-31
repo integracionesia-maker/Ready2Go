@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
 const ThemeContext = createContext(null);
 
@@ -20,7 +21,18 @@ export function ThemeProvider({ children }) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#ffffff" : "#09090b");
   }, [theme]);
 
-  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
+  // Con fundido donde el navegador lo permite; si no, o con «reducir
+  // movimiento», cambia de golpe como siempre.
+  const toggleTheme = () => {
+    const nuevo = theme === "dark" ? "light" : "dark";
+    const aplicar = () => {
+      flushSync(() => setTheme(nuevo));
+      document.documentElement.setAttribute("data-theme", nuevo);
+    };
+    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || quieto) aplicar();
+    else document.startViewTransition(aplicar);
+  };
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>

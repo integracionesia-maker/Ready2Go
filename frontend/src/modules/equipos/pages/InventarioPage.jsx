@@ -141,7 +141,7 @@ export default function InventarioPage() {
   if (permisosNoDisponibles) {
     return (
       <EmptyState
-        title="No se pudieron resolver los permisos"
+        ilustracion="acceso" title="No se pudieron resolver los permisos"
         message="Esto es temporal — reintenta en un momento. Tu sesión sigue activa."
         action={
           <button type="button" onClick={cargar} className="btn-go mt-2">
@@ -261,7 +261,7 @@ export default function InventarioPage() {
       </div>
 
       {resultado.items.length === 0 ? (
-        <EmptyState title="Sin equipos" message="Ningún equipo coincide con estos filtros." />
+        <EmptyState ilustracion="equipo" title="Sin equipos" message="Ningún equipo coincide con estos filtros." />
       ) : vista === "grid" ? (
         <div className="go-cascada grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {resultado.items.map((eq) => (

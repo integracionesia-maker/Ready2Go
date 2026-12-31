@@ -3,7 +3,7 @@ import { createCreator, updateCreator, createBrand, updateBrand, fetchCreatorCyc
 import { useAuth } from "@/context/AuthContext";
 import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import Modal from "./Modal";
-import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoLineas, Pestanas } from "@/design";
+import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoLineas, Pestanas, EmptyState } from "@/design";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const CREATOR_COLUMNS = [
@@ -389,19 +389,7 @@ export default function AdminView({ creators, brands, onChange }) {
           </div>
 
           {creators.length === 0 ? (
-            <div
-              className="flex flex-col items-center justify-center py-16 font-body text-sm"
-              style={{ color: "var(--go-text-secondary)" }}
-            >
-              <svg className="mb-3 h-10 w-10" fill="none" stroke="currentColor" strokeWidth={1} viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                />
-              </svg>
-              <p>No hay creadores registrados.</p>
-            </div>
+            <EmptyState title="No hay creadores registrados." />
           ) : (
             <div className="go-table-scroll-wrapper">
             <div
@@ -524,19 +512,7 @@ export default function AdminView({ creators, brands, onChange }) {
           </div>
 
           {brands.length === 0 ? (
-            <div
-              className="flex flex-col items-center justify-center py-16 font-body text-sm"
-              style={{ color: "var(--go-text-secondary)" }}
-            >
-              <svg className="mb-3 h-10 w-10" fill="none" stroke="currentColor" strokeWidth={1} viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M7 7h.01M7 3h5a2 2 0 011.414.586l7 7a2 2 0 010 2.828l-5 5a2 2 0 01-2.828 0l-7-7A2 2 0 015 8V5a2 2 0 012-2z"
-                />
-              </svg>
-              <p>No hay marcas registradas.</p>
-            </div>
+            <EmptyState title="No hay marcas registradas." />
           ) : (
             <div className="go-table-scroll-wrapper">
             <div

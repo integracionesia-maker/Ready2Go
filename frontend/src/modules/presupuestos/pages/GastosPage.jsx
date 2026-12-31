@@ -28,7 +28,7 @@ import {
   operationalExpenseFileUrl,
   listRubros,
 } from "@/api";
-import { Esqueleto, EsqueletoTabla, MediaViewer, usePageTitle, formatMXN } from "@/design";
+import { Esqueleto, EsqueletoTabla, MediaViewer, usePageTitle, formatMXN, EmptyState } from "@/design";
 import { useAuth } from "@/context/AuthContext";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 import { ADMIN_ROLES, PRESUPUESTOS_ROLES } from "../roles";
@@ -286,9 +286,10 @@ export default function GastosPage({ brands = [], onChange }) {
       )}
 
       {!loading && !error && lista.length === 0 && (
-        <p className="py-16 text-center font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-          {filas.length === 0 ? "No hay movimientos registrados." : "No hay movimientos con estos filtros."}
-        </p>
+        <EmptyState
+          ilustracion={filas.length === 0 ? "vacio" : "busqueda"}
+          title={filas.length === 0 ? "No hay movimientos registrados." : "No hay movimientos con estos filtros."}
+        />
       )}
 
       {!loading && lista.length > 0 && (

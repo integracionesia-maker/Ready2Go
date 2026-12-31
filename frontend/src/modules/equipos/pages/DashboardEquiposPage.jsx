@@ -151,7 +151,7 @@ export default function DashboardEquiposPage() {
   if (permisosNoDisponibles) {
     return (
       <EmptyState
-        title="No se pudieron resolver los permisos"
+        ilustracion="acceso" title="No se pudieron resolver los permisos"
         message="Esto es temporal — reintenta en un momento. Tu sesión sigue activa."
         action={
           <button type="button" onClick={cargarDashboard} className="btn-go mt-2">
@@ -328,7 +328,7 @@ export default function DashboardEquiposPage() {
       )}
 
       {loansForbidden ? (
-        <EmptyState title="Sin permiso para ver préstamos" message="Estas métricas requieren acceso a préstamos de equipo." />
+        <EmptyState ilustracion="acceso" title="Sin permiso para ver préstamos" message="Estas métricas requieren acceso a préstamos de equipo." />
       ) : loadingLoans ? (
         <Esqueleto className="!space-y-6">
           <EsqueletoGrafica />
@@ -387,7 +387,7 @@ export default function DashboardEquiposPage() {
           Distribución de estados
         </h2>
         {totalEnCiclo === 0 ? (
-          <EmptyState title="Sin préstamos en curso" />
+          <EmptyState ilustracion="equipo" title="Sin préstamos en curso" />
         ) : (
           <div className="flex flex-wrap items-center gap-6">
             <StatusDonut data={porEstadoData} centerValue={totalEnCiclo} centerLabel="préstamos" />

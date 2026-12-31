@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { uploadTicket } from "@/api";
 import { useAuth } from "@/context/AuthContext";
-import { CameraCaptureButton, useMobile } from "@/design";
+import { CameraCaptureButton, Palomita, useMobile } from "@/design";
 
 const ALLOWED_EXTS = [".jpg", ".jpeg", ".png", ".pdf"];
 const ALLOWED_MIME = [
@@ -475,13 +475,14 @@ export default function UploadTicketModal({
           )}
           {successMsg && (
             <div
-              className="rounded-go border px-4 py-3 font-body text-sm"
+              className="flex items-center gap-3 rounded-go border px-4 py-3 font-body text-sm"
               style={{
                 background: "rgba(0,163,110,0.08)",
                 borderColor: "rgba(0,163,110,0.25)",
                 color: "var(--go-success)",
               }}
             >
+              <Palomita className="h-7 w-7" />
               {successMsg}
             </div>
           )}

@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { createGeneralExpense, createOperationalExpense, updateGeneralExpense, updateOperationalExpense } from "@/api";
-import { CameraCaptureButton, useMobile } from "@/design";
+import { CameraCaptureButton, Palomita, useMobile } from "@/design";
 
 function hoyISO() {
   const t = new Date();
@@ -474,13 +474,14 @@ export default function GeneralExpenseModal({ brands, rubros, gasto, tipoInicial
           )}
           {successMsg && (
             <div
-              className="rounded-go border px-4 py-3 font-body text-sm"
+              className="flex items-center gap-3 rounded-go border px-4 py-3 font-body text-sm"
               style={{
                 background: "rgba(0,163,110,0.08)",
                 borderColor: "rgba(0,163,110,0.25)",
                 color: "var(--go-success)",
               }}
             >
+              <Palomita className="h-7 w-7" />
               {successMsg}
             </div>
           )}

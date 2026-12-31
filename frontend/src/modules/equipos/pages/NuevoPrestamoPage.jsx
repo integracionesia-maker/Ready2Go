@@ -537,7 +537,7 @@ export default function NuevoPrestamoPage() {
             {cargandoDisponibles ? (
               <SkeletonShimmer className="h-48 w-full" />
             ) : disponibles.length === 0 ? (
-              <EmptyState title="Sin equipos disponibles" />
+              <EmptyState ilustracion="equipo" title="Sin equipos disponibles" />
             ) : (
               <div className="space-y-3">
                 {disponibles.map((eq) => (
@@ -590,7 +590,7 @@ export default function NuevoPrestamoPage() {
               En este préstamo ({loan.items.length})
             </h2>
             {loan.items.length === 0 ? (
-              <EmptyState title="Sin equipos agregados todavía" />
+              <EmptyState ilustracion="equipo" title="Sin equipos agregados todavía" />
             ) : (
               <ul className="space-y-2" data-testid="equipos-seleccionados">
                 {loan.items.map((it) => (

@@ -132,7 +132,7 @@ export default function AprobacionesPage() {
   if (permisosNoDisponibles) {
     return (
       <EmptyState
-        title="No se pudieron resolver los permisos"
+        ilustracion="acceso" title="No se pudieron resolver los permisos"
         message="Esto es temporal — reintenta en un momento. Tu sesión sigue activa."
         action={
           <button type="button" onClick={cargar} className="btn-go mt-2">
@@ -160,7 +160,7 @@ export default function AprobacionesPage() {
     !puede("equipos_aprobacion", "cerrar_incidencia");
 
   if (sinPermisoAlguno) {
-    return <EmptyState title="Sin acceso" message="Tu rol no tiene permisos de aprobación en Equipos." />;
+    return <EmptyState ilustracion="acceso" title="Sin acceso" message="Tu rol no tiene permisos de aprobación en Equipos." />;
   }
 
   return (
