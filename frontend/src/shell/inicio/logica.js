@@ -172,7 +172,7 @@ export function accionesDeInicio({ user, puede }) {
   const rol = user?.role;
   const acciones = [];
   if (PRESUPUESTOS_ROLES.includes(rol)) {
-    acciones.push({ id: "gasto", label: "Nuevo gasto", to: "/gastos-generales?nuevo=1" });
+    acciones.push({ id: "gasto", label: "Nuevo gasto", to: "/gastos?nuevo=1" });
   }
   if (TICKETS_ROLES.includes(rol)) acciones.push({ id: "ticket", label: "Nuevo ticket", accion: "ticket" });
   if (puede("equipos_prestamos", "solicitar")) {
@@ -186,8 +186,6 @@ const ICONOS = {
     "M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm0 8a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zm12 0a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z",
   gastos:
     "M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z",
-  transacciones:
-    "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
   validacion: "M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
   creadores:
     "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z",
@@ -206,17 +204,11 @@ export function tarjetasDePresupuestos(user) {
       description: "Gastos, metas y tendencias por periodo.",
       icon: ICONOS.dashboard,
     },
-    consulta && {
-      to: "/gastos-generales",
-      title: "Gastos Generales",
-      description: "Gastos generales y operativos, sin creador.",
-      icon: ICONOS.gastos,
-    },
     (TICKETS_ROLES.includes(rol) || puedeValidarTickets(user)) && {
-      to: "/transacciones",
-      title: soloPropias ? "Mis Transacciones" : "Transacciones",
-      description: soloPropias ? "Tus tickets, su estado y comprobantes." : "Historial de tickets y comprobantes.",
-      icon: ICONOS.transacciones,
+      to: "/gastos",
+      title: soloPropias ? "Mis tickets" : "Gastos",
+      description: soloPropias ? "Tus tickets, su estado y comprobantes." : "Tickets, generales y operativos en un solo lugar.",
+      icon: ICONOS.gastos,
     },
     puedeValidarTickets(user) && {
       to: "/validacion",

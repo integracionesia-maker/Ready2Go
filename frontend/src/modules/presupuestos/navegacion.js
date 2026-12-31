@@ -2,7 +2,7 @@
  * Destinos del módulo de Presupuestos: los usan el menú lateral y la tarjeta de
  * título de cada pantalla (`shell/pagina/secciones.js`).
  */
-import { ADMINISTRACION_ROLES, PRESUPUESTOS_ROLES } from "./roles";
+import { ADMINISTRACION_ROLES, PRESUPUESTOS_ROLES, TICKETS_ROLES } from "./roles";
 
 export const NAV_ITEMS = [
   {
@@ -25,10 +25,10 @@ export const NAV_ITEMS = [
     roles: PRESUPUESTOS_ROLES,
   },
   {
-    to: "/transacciones",
-    label: "Transacciones",
+    to: "/gastos",
+    label: "Gastos",
     icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
-    roles: null,
+    roles: TICKETS_ROLES,
   },
   {
     to: "/validacion",
@@ -39,18 +39,6 @@ export const NAV_ITEMS = [
     // APROBADOR_PRESUPUESTOS.
     roles: null,
     badgeKey: "pendingCount",
-  },
-  {
-    to: "/gastos-generales",
-    label: "Gastos Generales",
-    icon: "M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z",
-    roles: PRESUPUESTOS_ROLES,
-  },
-  {
-    to: "/todos-los-gastos",
-    label: "Todos los gastos",
-    icon: "M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm0 5.25h.007v.008H3.75V12zm0 5.25h.007v.008H3.75v-.008z",
-    roles: PRESUPUESTOS_ROLES,
   },
   {
     to: "/administracion",

@@ -21,8 +21,8 @@ Ve a **Mi Perfil** (ícono en la barra lateral) → sección "Cambiar contraseñ
 | Rol | Ves en la barra lateral | Puedes hacer |
 |---|---|---|
 | **Superadministrador** | Todo, incluida "Usuarios" | Todo lo del Administrador, **más** gestionar usuarios (crear/editar/resetear contraseña/activar-desactivar) |
-| **Administrador** | Inicio, Dashboard, Creadores, Transacciones, Validación, Gastos Generales, Administración (Creadores/Marcas) | Gestionar creadores y marcas, asignar presupuestos por ciclo, validar tickets de cualquier creador, descargar el PDF del dashboard, registrar/eliminar gastos generales, eliminar tickets (lógico o permanente). **No** gestiona usuarios (ver más abajo) |
-| **Creador** | Inicio, Transacciones, Mi Perfil | Ver y subir **solo tus propios** tickets (nacen pendientes hasta que un admin los valide); ver tu ciclo de presupuesto en Mi Perfil |
+| **Administrador** | Inicio, Dashboard, Creadores, Gastos, Validación, Administración (Creadores/Marcas) | Gestionar creadores y marcas, asignar presupuestos por ciclo, validar tickets de cualquier creador, descargar el PDF del dashboard, registrar/eliminar gastos generales, eliminar tickets (lógico o permanente). **No** gestiona usuarios (ver más abajo) |
+| **Creador** | Inicio, Gastos (solo sus tickets), Mi Perfil | Ver y subir **solo tus propios** tickets (nacen pendientes hasta que un admin los valide); ver tu ciclo de presupuesto en Mi Perfil |
 
 Si entras a una URL que tu rol no puede ver, te muestra una página de "Acceso no autorizado" (no un error).
 
@@ -74,28 +74,28 @@ Botón "Descargar reporte" en el Dashboard (admin/superadmin/marketing con acces
 
 ## Para Admin/Superadmin: Gastos Generales
 
-Sección **Gastos Generales** (barra lateral, entre Validación y Administración): gastos operativos que **no** están ligados a ningún creador ni marca (suscripciones, servicios, herramientas internas). No tienen ciclo de presupuesto ni pasan por validación — se registran y cuentan de inmediato.
+Pantalla **Gastos**, pestaña **Generales**: gastos que **no** están ligados a ningún creador ni marca (suscripciones, servicios, herramientas internas). No tienen ciclo de presupuesto ni pasan por validación — se registran y cuentan de inmediato.
 
 - **Nuevo Gasto General**: descripción, monto y comprobante (mismas reglas de archivo que un ticket: JPG/PNG/PDF, máx. 10 MB).
-- **Exportar**: elige uno o más de los últimos 12 meses y genera un PDF propio (independiente del PDF del Dashboard) con el detalle y el total.
+- **Reporte PDF**: elige uno o más de los últimos 12 meses y genera un PDF propio (independiente del PDF del Dashboard) con el detalle y el total.
 - **Eliminar**: igual mecanismo de dos niveles que los tickets — ver la siguiente sección.
 
 El Dashboard incluye una gráfica y un KPI de Gastos Generales para el período filtrado, y el PDF del Dashboard también los incluye. Detalle completo: `docs/presupuestos/gastos-generales-manual.md`.
 
 ## Para Admin/Superadmin: eliminar tickets
 
-Cualquier ticket (en Transacciones o en Validación) tiene un botón **"Eliminar"**, con dos niveles:
+Cualquier ticket (en Gastos o en Validación) tiene un botón **"Eliminar"**, con dos niveles:
 
 1. **Eliminar** (borrado lógico): el ticket deja de contar en listados, Dashboard y reportes, pero el registro y el comprobante se conservan — es reversible en el sentido de que queda auditado, aunque no hay un botón de "restaurar" en la UI todavía. Si el ticket estaba **aprobado**, su monto se devuelve al ciclo de presupuesto del creador.
 2. **Eliminar permanentemente**: un segundo paso con advertencia en rojo, ⚠️ **irreversible** — borra el registro y el archivo para siempre. Úsalo solo cuando estés seguro.
 
-Un creador nunca ve estos botones (ni en su propia vista de Transacciones). Detalle completo, incluida la tabla de impacto por estado del ticket: `docs/presupuestos/borrado-tickets.md`.
+Un creador nunca ve estos botones (ni en su propia vista de Gastos). Detalle completo, incluida la tabla de impacto por estado del ticket: `docs/presupuestos/borrado-tickets.md`.
 
 ## Para Creadores: tu presupuesto y tickets
 
 - **Mi Perfil** muestra tu ciclo de presupuesto vigente: periodicidad, fechas del ciclo actual, monto, gastado y restante.
 - **Nuevo Ticket** (botón naranja de la barra lateral): tu nombre ya viene preseleccionado y no se puede cambiar — solo puedes registrar gastos a tu propio nombre. Tu ticket queda **pendiente de validación** — no se descuenta de tu presupuesto hasta que un administrador lo apruebe.
-- **Transacciones** muestra únicamente tus propios tickets, con su estado (Pendiente/Aprobado/Rechazado). Si uno fue rechazado, el motivo aparece al pasar el cursor sobre la etiqueta — puedes volver a subir el ticket corregido como uno nuevo.
+- **Gastos** muestra únicamente tus propios tickets, con su estado (Pendiente/Aprobado/Rechazado). Si uno fue rechazado, el motivo aparece al pasar el cursor sobre la etiqueta — puedes volver a subir el ticket corregido como uno nuevo.
 
 ## Si perdiste el acceso
 

@@ -146,12 +146,12 @@ test("acciones principales según el rol", () => {
 
 test("tarjetas de Presupuestos: ninguna lleva a una pantalla sin acceso", () => {
   const rutas = (user) => tarjetasDePresupuestos(user).map((t) => t.to);
-  assert.deepEqual(rutas(admin), ["/dashboard", "/gastos-generales", "/transacciones", "/validacion", "/creadores"]);
-  assert.deepEqual(rutas(creador), ["/transacciones"]);
-  assert.deepEqual(rutas(basico), ["/transacciones"]);
+  assert.deepEqual(rutas(admin), ["/dashboard", "/gastos", "/validacion", "/creadores"]);
+  assert.deepEqual(rutas(creador), ["/gastos"]);
+  assert.deepEqual(rutas(basico), ["/gastos"]);
   assert.deepEqual(rutas(usuario), []);
   assert.deepEqual(rutas({ role: "usuario", paquetes_aditivos: ["APROBADOR_PRESUPUESTOS"] }), [
-    "/transacciones",
+    "/gastos",
     "/validacion",
   ]);
   assert.ok(!rutas({ role: "superadmin" }).includes("/administracion-sistema"));

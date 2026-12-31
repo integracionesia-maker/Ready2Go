@@ -249,7 +249,7 @@ def ticket_resuelto(v: dict, url: str, con_adjunto: bool) -> d.Mensaje:
                 ("Notas", _linea(v.get("notas"))),
             )),
             *motivo,
-            d.Boton("Ver mis tickets", f"{url}/transacciones"),
+            d.Boton("Ver mis tickets", f"{url}/gastos?ver=tickets"),
         ),
     )
 

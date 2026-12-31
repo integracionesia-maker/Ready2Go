@@ -22,7 +22,7 @@ const ICONOS = {
 function dePresupuestos({ user, acceso }) {
   const rol = user?.role;
   const veReportes = PRESUPUESTOS_ROLES.includes(rol);
-  const tickets = { to: "/transacciones", label: "Tickets", icon: ICONOS.tickets };
+  const tickets = { to: "/gastos", label: veReportes ? "Gastos" : "Tickets", icon: ICONOS.tickets };
   const validacion = { to: "/validacion", label: "Validar", icon: ICONOS.validacion, insignia: "validacion" };
 
   const secciones = [{ to: "/", end: true, label: "Inicio", icon: ICONOS.inicio }];

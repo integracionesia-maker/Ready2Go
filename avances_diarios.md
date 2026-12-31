@@ -128,6 +128,20 @@
 
 ---
 
+### 2026-12-31 — Una sola pantalla «Gastos»
+**Qué se hizo:** `/gastos` reemplaza a Transacciones, Gastos Generales y Todos los gastos: selector grande por tipo, descarga junto a los filtros, mismas herramientas y permisos; las rutas viejas redirigen.
+**Evidencia:** 52/52 unitarias del frontend; navegador: gastos 12/12, presupuesto 9/9, auth 7/7, pantallas 20/20; 67 pruebas de correo. Capturas revisadas en oscuro, claro y teléfono.
+**Observatorio:** #2732 (entregable #658).
+**Pendiente o bloqueo:** commit y despliegue por confirmar. El Dashboard sigue comparando fechas en UTC.
+
+### 2026-12-31 — «Gastos»: interruptor sin relleno naranja y filtros en una línea
+**Qué se hizo:** a petición de Damián, la opción elegida se levanta sobre un riel neutro con una raya del color de su tipo, y los filtros caben en una línea con el periodo en un desplegable.
+**Evidencia:** pruebas de navegador de gastos, presupuesto, auth y pantallas; capturas en claro, oscuro y teléfono.
+**Observatorio:** #2732 (entregable #658).
+**Pendiente o bloqueo:** despliegue por confirmar.
+
+---
+
 ## Historial de semaforos
 
 | Semana | Semaforo | Bloqueo principal |

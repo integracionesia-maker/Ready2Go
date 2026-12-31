@@ -90,6 +90,31 @@
     color: var(--go-orange);
   }
 
+  /* ── Interruptor de vista: riel neutro y la opción elegida levantada ── */
+  .go-segmentos {
+    @apply rounded-go-xl border p-1;
+    background: var(--go-hover-bg);
+    border-color: var(--go-panel-border);
+  }
+  .go-segmento {
+    @apply relative rounded-go transition-colors duration-200;
+    color: var(--go-text-secondary);
+  }
+  .go-segmento:hover {
+    background: var(--go-hover-bg);
+  }
+  .go-segmento[aria-pressed="true"] {
+    background: var(--go-segmento-activo);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18), inset 0 0 0 1px var(--go-panel-border);
+    color: var(--go-text-primary);
+  }
+  .go-segmento[aria-pressed="true"]::after {
+    content: "";
+    @apply absolute bottom-0 left-3.5 right-3.5 rounded-full;
+    height: 3px;
+    background: var(--go-segmento-acento);
+  }
+
   /* ── GO card ──────────────────────────────────────────────────────── */
   .go-card {
     @apply rounded-go-xl border p-4 sm:p-6;

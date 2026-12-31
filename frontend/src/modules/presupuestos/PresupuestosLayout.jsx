@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useEffect, useCallback } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import UploadTicketModal from "./components/UploadTicketModal";
@@ -27,15 +27,21 @@ import {
 const HomePage = lazy(() => import("./pages/HomePage"));
 const Dashboard = lazy(() => import("./components/Dashboard"));
 const CreatorList = lazy(() => import("./components/CreatorList"));
-const TransactionTable = lazy(() => import("./components/TransactionTable"));
+const GastosPage = lazy(() => import("./pages/GastosPage"));
 const AdminView = lazy(() => import("./components/AdminView"));
 const ValidationQueue = lazy(() => import("./components/ValidationQueue"));
-const GeneralExpensesPage = lazy(() => import("./pages/GeneralExpensesPage"));
-const AllExpensesPage = lazy(() => import("./pages/AllExpensesPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const ForbiddenPage = lazy(() => import("./pages/ForbiddenPage"));
 const SystemAdminPage = lazy(() => import("./pages/SystemAdminPage"));
 const AuditLogPage = lazy(() => import("./pages/AuditLogPage"));
+
+/** Redirige una ruta retirada a «Gastos», conservando sus parámetros (p. ej. `?nuevo=1`). */
+function IrAGastos({ ver }) {
+  const params = new URLSearchParams(useLocation().search);
+  if (ver) params.set("ver", ver);
+  const consulta = params.toString();
+  return <Navigate to={consulta ? `/gastos?${consulta}` : "/gastos"} replace />;
+}
 
 function firstOfMonth(y, m) {
   return new Date(y, m, 1);
@@ -204,21 +210,22 @@ export default function PresupuestosLayout() {
             }
           />
           <Route
-            path="/transacciones"
+            path="/gastos"
             element={
               <ProtectedRoute roles={TICKETS_ROLES}>
+                {/* Con `loading`, un ticket nuevo desde el menú remonta la lista y aparece. */}
                 {loading || networkError ? (
                   <LoadingScreen isOffline={networkError} onRetry={loadData} />
                 ) : (
-                  <TransactionTable
-                    creators={creators}
-                    brands={brands}
-                    onChange={() => loadData({ silent: true })}
-                  />
+                  <GastosPage brands={brands} onChange={() => loadData({ silent: true })} />
                 )}
               </ProtectedRoute>
             }
           />
+          {/* Pantallas que «Gastos» sustituyó: siguen en favoritos y en correos ya enviados. */}
+          <Route path="/transacciones" element={<IrAGastos ver="tickets" />} />
+          <Route path="/gastos-generales" element={<IrAGastos />} />
+          <Route path="/todos-los-gastos" element={<IrAGastos />} />
           <Route
             path="/administracion"
             element={
@@ -240,23 +247,6 @@ export default function PresupuestosLayout() {
             element={
               <ProtectedRoute roles={ADMIN_ROLES} allow={canValidate}>
                 <ValidationQueue onChange={() => loadData({ silent: true })} />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/gastos-generales"
-            element={
-              <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
-                <GeneralExpensesPage brands={brands} />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/todos-los-gastos"
-            element={
-              <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
-                {/* Con `loading`, un ticket nuevo desde el menú remonta la lista y aparece. */}
-                {loading || networkError ? <LoadingScreen isOffline={networkError} onRetry={loadData} /> : <AllExpensesPage />}
               </ProtectedRoute>
             }
           />

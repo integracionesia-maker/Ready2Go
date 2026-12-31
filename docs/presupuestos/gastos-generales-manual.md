@@ -22,11 +22,19 @@ Acceso: `admin`, `superadmin`, `marketing_presupuestos` y `marketing_admin` pued
 
 ## Acceder a la sección
 
-Barra lateral → **Gastos Generales** (entre "Validación" y "Administración"). También hay una tarjeta de acceso directo en **Inicio**.
+Barra lateral → **Gastos** (o la tarjeta de **Inicio**). Desde el 31/12/26 es la única pantalla de movimientos: sustituye a Transacciones, Gastos Generales y Todos los gastos, cuyas rutas redirigen a `/gastos`.
+
+- **Interruptor de tipo:** Todo, Tickets, Generales y Operativos, cada uno con lo que suma con los filtros puestos (`?ver=` en la dirección). «Todo» es la suma de los otros tres; los tickets pendientes o rechazados se ven pero no suman.
+- **Filtros (una línea):** periodo (abre en este mes; «Personalizado» muestra Desde y Hasta), búsqueda y marca o rubro valen en todas las pestañas; prioridad solo en Tickets y estado en Todo y Tickets.
+- **Debajo de los filtros:** qué se está viendo, **Descargar lista** y, según la pestaña, **Gestionar rubros** (Operativos) o **Reporte PDF** (Generales).
+- **Quién ve qué:** `creador` y `marketing_basico` entran a la misma pantalla pero solo con sus tickets, sin selector.
+- Las fechas se filtran por el día local; el Dashboard y el reporte PDF comparan en UTC, así que lo subido de noche puede diferir.
+
+Código: `pages/GastosPage.jsx`, `components/gastos/` y `utils/gastos.js`.
 
 ## Crear un gasto
 
-1. En la página de Gastos Generales, botón **"Nuevo Gasto"**.
+1. En la pantalla Gastos, botón **"Nuevo Gasto"**.
 2. Elige el **tipo** con el selector al inicio del formulario: **General** u **Operativo**.
 3. Completa según el tipo elegido:
    - **General**: **Marca** (selecciona del tablero de marcas activas, obligatorio).
@@ -36,23 +44,15 @@ Barra lateral → **Gastos Generales** (entre "Validación" y "Administración")
 
 ### Gestionar rubros (solo para gastos operativos)
 
-Botón **"Gestionar rubros"** (junto a "Reporte PDF") abre el catálogo de rubros: crear uno nuevo, renombrar uno existente, o desactivarlo (un rubro desactivado no aparece como opción al crear un gasto nuevo, pero los gastos históricos que ya lo usan lo conservan).
-
-## Consultar el historial
-
-La tabla principal combina **ambos tipos** en un solo listado (más recientes primero, según la fecha que corresponda a cada tipo), con un filtro de rango de fechas. Cada fila muestra el **badge de tipo**, fecha, marca o rubro, descripción, monto y un botón **"Ver"** para abrir el comprobante.
+Botón **"Gestionar rubros"** (pestaña Operativos) abre el catálogo de rubros: crear uno nuevo, renombrar uno existente, o desactivarlo (un rubro desactivado no aparece como opción al crear un gasto nuevo, pero los gastos históricos que ya lo usan lo conservan).
 
 ## Descargar la lista (CSV)
 
-Botón **"Descargar lista"** (también en **Transacciones**): baja un CSV con las filas que se ven, con los mismos filtros y el mismo orden, incluidas todas las páginas. Abre en Excel con acentos (UTF-8 con BOM) y el texto que empieza como fórmula se guarda como texto. Lógica: `frontend/src/modules/presupuestos/utils/listas.js`. Transacciones tiene además el mismo filtro de fechas y botones rápidos que Gastos Generales.
-
-## Todos los gastos (lista única)
-
-Pantalla `/todos-los-gastos` (mismos roles que Gastos Generales): tickets, generales y operativos juntos, solo lectura; se edita y se borra en la pantalla de cada tipo. El total no suma tickets pendientes ni rechazados. Las fechas se filtran por el día local (los operativos por su `fecha_gasto`), así que lo subido de noche puede diferir del Dashboard y de Gastos Generales, que comparan en UTC. Código: `pages/AllExpensesPage.jsx` y `utils/todosLosGastos.js`.
+Botón **"Descargar lista"**: baja un CSV con las filas de la pestaña, con los mismos filtros y el mismo orden, incluidas todas las páginas. Abre en Excel con acentos (UTF-8 con BOM) y el texto que empieza como fórmula se guarda como texto. Lógica: `utils/listas.js`.
 
 ## Exportar a PDF
 
-1. Botón **"Reporte PDF"**.
+1. Pestaña **Generales** → botón **"Reporte PDF"**.
 2. Selecciona uno o más de los últimos 12 meses (checkboxes).
 3. **"Generar PDF"** produce un reporte con: título, período seleccionado, tabla, total general, y pie de página con fecha de generación y quién lo generó.
 

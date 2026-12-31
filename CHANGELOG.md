@@ -4,6 +4,15 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-31 — Todos los gastos en una sola pantalla: «Gastos»
+
+### Actualizado
+
+- **Gastos** reemplaza a Transacciones, Gastos Generales y Todos los gastos. Arriba, un interruptor con Todo, Tickets, Generales y Operativos y lo que suma cada uno.
+- Los filtros van en una sola línea, con el periodo en un desplegable, y **Descargar lista** justo debajo con el resumen de lo que se va a descargar.
+- «Gestionar rubros» aparece en Operativos y «Reporte PDF» en Generales. Nuevo gasto, ver, editar y eliminar siguen igual.
+- Los creadores entran a la misma pantalla y ven solo sus tickets. Los enlaces anteriores siguen funcionando.
+
 ## 2026-12-30 — «Todos los gastos»: tickets, generales y operativos en una sola lista
 
 ### Agregado

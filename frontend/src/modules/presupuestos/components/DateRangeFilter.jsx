@@ -14,7 +14,7 @@ function today() {
   return new Date(t.getFullYear(), t.getMonth(), t.getDate());
 }
 
-const PRESETS = [
+export const PRESETS = [
   {
     label: "Este mes",
     getRange: () => {

@@ -30,11 +30,11 @@ function extensionDe(nombre) {
  * cambia, los campos salen con sus valores y el comprobante es opcional (si no
  * se elige otro, se conserva el actual).
  */
-export default function GeneralExpenseModal({ brands, rubros, gasto, onClose, onSuccess }) {
+export default function GeneralExpenseModal({ brands, rubros, gasto, tipoInicial, onClose, onSuccess }) {
   const editando = Boolean(gasto);
   const actual = gasto?.raw;
 
-  const [tipo, setTipo] = useState(gasto?.tipo ?? "general"); // "general" | "operativo" — el distintivo
+  const [tipo, setTipo] = useState(gasto?.tipo ?? tipoInicial ?? "general"); // "general" | "operativo" — el distintivo
   const [brandId, setBrandId] = useState(actual?.brand_id != null ? String(actual.brand_id) : "");
   const [rubroId, setRubroId] = useState(actual?.rubro_id != null ? String(actual.rubro_id) : "");
   const [fechaGasto, setFechaGasto] = useState(actual?.fecha_gasto ?? hoyISO());
