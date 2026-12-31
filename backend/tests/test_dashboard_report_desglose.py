@@ -116,7 +116,6 @@ def test_comprobante_perdido_no_tumba_el_reporte(logged_in_admin, db, brand_a):
 
     assert resp.status_code == 200
     assert d["detalle"]["gen"][0]["a"] == [{"k": "pdf", "e": "falta"}]
-    assert any("no se encontr" in n["t"] for n in d["notas"])
 
 
 def test_las_fotos_se_reducen(logged_in_admin, brand_a):

@@ -1,7 +1,7 @@
 """GET /api/dashboard/report.html: reporte del dashboard como HTML autocontenido
 para compartir (reemplazó al PDF de reportlab). Los datos viajan incrustados en
 un <script type="application/json"> — las aserciones los leen de ahí (no hay
-navegador en pytest) y verifican headers, permisos, alertas/textos automáticos
+navegador en pytest) y verifican headers, permisos, que solo salgan datos
 y que el texto libre nunca pueda romper el archivo."""
 
 import json
@@ -106,7 +106,6 @@ def test_ticket_pendiente_va_aparte_no_como_gastado(logged_in_admin, db, creator
 
     assert d["totales"]["cre"] == 0
     assert d["totales"]["pendiente_monto"] == 5000.0
-    assert any("pendientes por confirmar" in a["t"] for a in d["alertas"])
 
 
 def test_sin_datos_no_revienta(logged_in_admin):
@@ -114,8 +113,7 @@ def test_sin_datos_no_revienta(logged_in_admin):
     assert resp.status_code == 200
     d = _datos(resp)
     assert d["totales"]["total"] == 0
-    assert d["creadores"] == [] and d["top_all"] == [] and d["alertas"] == []
-    assert d["textos"]["reparto"] is None
+    assert d["creadores"] == [] and d["top_all"] == []
 
 
 def test_top5_global_y_por_seccion(logged_in_admin, brand_a):
@@ -162,7 +160,7 @@ def test_la_plantilla_escapa_antes_de_usar_innerhtml(logged_in_admin):
     assert "const esc =" in texto
 
 
-# ── Periodo, comparación y textos automáticos ──────────────────────────────
+# ── Periodo y comparación ──────────────────────────────
 
 
 def test_mes_completo_activa_titulo_y_comparacion(logged_in_admin, brand_a):
@@ -173,11 +171,10 @@ def test_mes_completo_activa_titulo_y_comparacion(logged_in_admin, brand_a):
     assert set(d["comparacion"]["items"]) == {"cre", "chica", "gen", "ope"}
 
 
-def test_rango_multimes_no_trae_comparacion_y_lo_explica(logged_in_admin):
+def test_rango_multimes_no_trae_comparacion(logged_in_admin):
     d = _datos(logged_in_admin.get("/api/dashboard/report.html?start_date=2026-06-01&end_date=2026-08-31"))
     assert d["comparacion"] is None
     assert d["meta"]["titulo"] == "Reporte de presupuesto"
-    assert any("Sin comparativo" in n["t"] for n in d["notas"])
 
 
 def test_una_sola_fecha_no_se_etiqueta_como_todo_el_historico(logged_in_admin):
@@ -191,62 +188,26 @@ def test_sin_fechas_es_todo_el_historico(logged_in_admin):
     assert d["meta"]["periodo"] == "Todo el histórico"
 
 
-def test_alerta_creador_que_excedio_su_ciclo(logged_in_admin, db, creator_a, brand_a):
+# ── Solo datos ─────────────────────────────────────────────────────────────
+
+
+def test_no_trae_notas_alertas_ni_frases_redactadas(logged_in_admin, db, creator_a, brand_a):
+    # Un creador pasado de su ciclo y un gasto que domina su sección: antes
+    # disparaban alertas y frases.
     creator_a.cycle_budget_amount = 100.0
     db.commit()
     make_ticket(db, creator=creator_a, brand=brand_a, amount=250, status="aprobado")
-
-    d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
-
-    c = d["creadores"][0]
-    assert c["ciclo"] == 100.0 and c["g"] == 250.0
-    alerta = next(a for a in d["alertas"] if a["k"] == "bad")
-    assert "250% de su ciclo" in alerta["t"]
-    assert alerta["go"] == ["chica", c["id"]]
-
-
-def test_alerta_creador_sin_ciclo_asignado(logged_in_admin, db, creator_a, brand_a):
-    creator_a.cycle_budget_amount = 0.0
-    db.commit()
-    make_ticket(db, creator=creator_a, brand=brand_a, amount=400, status="aprobado")
-
-    d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
-
-    assert d["creadores"][0]["ciclo"] == 0.0
-    assert any(a["k"] == "warn" and "sin presupuesto" in a["t"] for a in d["alertas"])
-    assert any("Sin ciclo asignado" in n["t"] for n in d["notas"])
-
-
-def test_alerta_gasto_unico_que_domina_su_seccion(logged_in_admin, brand_a):
     _crear_general(logged_in_admin, brand_a.id, amount=900, description="Kermés")
-    _crear_general(logged_in_admin, brand_a.id, amount=100, description="Chico")
 
-    d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
+    resp = logged_in_admin.get("/api/dashboard/report.html")
+    d = _datos(resp)
 
-    alerta = next(a for a in d["alertas"] if a.get("ancla") == "#otros-panel")
-    assert alerta["go"] == ["chica"]
-    assert "Kermés" in alerta["t"] and "90% de los otros gastos de caja chica" in alerta["s"]
-
-
-def test_sin_alerta_de_gasto_unico_si_solo_hay_un_gasto(logged_in_admin, brand_a):
-    _crear_general(logged_in_admin, brand_a.id, amount=900, description="Solo uno")
-    d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
-    assert not any(a.get("ancla") == "#otros-panel" for a in d["alertas"])
-
-
-def test_frase_de_reparto(logged_in_admin, brand_a):
-    rubro_id = _crear_rubro(logged_in_admin)
-    _crear_gasto(logged_in_admin, rubro_id, amount=800, descripcion="Canva")
-    _crear_general(logged_in_admin, brand_a.id, amount=200)
-
-    d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
-
-    assert d["textos"]["reparto"].startswith("El 80% del gasto del periodo fue en gastos generales")
-
-
-def test_nota_de_ciclo_vigente_siempre_presente(logged_in_admin):
-    d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
-    assert any("son de hoy" in n["t"] for n in d["notas"])
+    assert not {"alertas", "notas", "textos"} & set(d)
+    for texto in ("Notas sobre los datos", "Lo que requiere atención", "día con más actividad"):
+        assert texto not in resp.text
+    # Las cifras siguen ahí.
+    assert d["creadores"][0]["ciclo"] == 100.0 and d["creadores"][0]["g"] == 250.0
+    assert d["totales"]["total"] == 1150.0
 
 
 # ── Nombres y apartados de la exportación ──────────────────────────────────
@@ -266,7 +227,7 @@ def test_tres_apartados_y_los_operativos_salen_como_gastos_generales(logged_in_a
     # Caja chica junta creadores y gastos generales de la app: 100 + 200 contra 700.
     d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
     assert d["totales"]["cre"] + d["totales"]["gen"] == 300.0
-    assert d["textos"]["reparto"].startswith("El 70% del gasto del periodo fue en gastos generales")
+    assert d["totales"]["ope"] == 700.0
 
 
 def test_el_comparativo_de_caja_chica_suma_creadores_y_gastos_generales(logged_in_admin, db, creator_a, brand_a):

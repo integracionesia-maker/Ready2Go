@@ -170,6 +170,24 @@
 **Observatorio:** #2739 (entregable #660).
 **Pendiente o bloqueo:** nada del plan desplegado.
 
+### 2026-12-31 — «Gastos» y la personalidad de la app, en producción
+**Qué se hizo:** `dami-branch` integrada en `master`, `jose-branch` y `BeniBranch` alineadas y desplegado en gocreate.mx.
+**Evidencia:** merge `9a3580d`; `current.sha` y `version.json` en `9a3580d`, health OK y el inicio de sesión carga.
+**Observatorio:** #2740 (entregable #660).
+**Pendiente o bloqueo:** sin revisar con sesión iniciada en producción ni en un teléfono real.
+
+### 2026-12-31 — Reporte de diciembre con solo datos (propuesta)
+**Qué se hizo:** HTML de diciembre con datos de producción sin notas, alertas ni frases automáticas, para aprobarlo antes de cambiar el código.
+**Evidencia:** `reportes/reporte-diciembre-2026_solo-datos.html` (fuera del repositorio); mismos totales y comprobantes que la versión anterior.
+**Observatorio:** #2743 (entregable #661).
+**Pendiente o bloqueo:** visto bueno para pasar el cambio al reporte de la aplicación.
+
+### 2026-12-31 — El reporte descargable muestra solo datos
+**Qué se hizo:** aprobada la propuesta, se pasó al código: fuera alertas, notas y frases automáticas, con sus pruebas y documentación.
+**Evidencia:** 143 pruebas de reporte y dashboard en verde; con los datos del archivo aprobado, la plantilla del repositorio muestra el mismo texto.
+**Observatorio:** #2743 (entregable #661).
+**Pendiente o bloqueo:** sin desplegar.
+
 ---
 
 ## Historial de semaforos

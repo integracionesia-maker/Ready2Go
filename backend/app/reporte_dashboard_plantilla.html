@@ -80,7 +80,7 @@ nav.tabs::-webkit-scrollbar{display:none}
 .tab:hover{color:var(--fg);background:var(--hair)}
 .tab[aria-selected="true"]{color:var(--fg);background:color-mix(in srgb, var(--tc,var(--accent)) 18%, transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--tc,var(--accent)) 55%, transparent)}
 .tab .dot{width:9px;height:9px;border-radius:50%;background:var(--tc,var(--accent));box-shadow:0 0 10px var(--tc,var(--accent))}
-.tab:focus-visible,.chip:focus-visible,.alert:focus-visible,.seg button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.tab:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 
 section{display:grid;gap:20px}
 section[hidden]{display:none}
@@ -117,20 +117,6 @@ section[hidden]{display:none}
 .pill.warn{background:var(--warn-bg);color:var(--warn)}
 .pill.good{background:var(--good-bg);color:var(--good)}
 .pill.up{background:var(--hair);color:var(--fg2)}
-
-/* Alertas */
-.alerts{display:grid;gap:10px}
-.alert{appearance:none;font:inherit;color:inherit;text-align:left;width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--raised);border:1px solid var(--line);border-left:3px solid var(--k,var(--line));border-radius:12px;padding:12px 14px;cursor:pointer;transition:transform .2s var(--ease),border-color .15s}
-.alert:has(.ico.bad){--k:var(--bad)}
-.alert:has(.ico.warn){--k:var(--warn)}
-.alert:hover{transform:translateX(3px);border-color:var(--k,var(--muted))}
-.alert .ico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem}
-.alert .ico.bad{background:var(--bad-bg);color:var(--bad)}
-.alert .ico.warn{background:var(--warn-bg);color:var(--warn)}
-.alert b{font-weight:600}
-.alert small{display:block;color:var(--fg2);font-size:.83rem;margin-top:1px}
-.alert .go{color:var(--muted);font-size:.8rem;white-space:nowrap}
-.alert:hover .go{color:var(--accent-text)}
 
 /* Barra apilada de distribución */
 .stack{display:flex;height:36px;gap:3px;border-radius:999px;overflow:hidden;margin:6px 0 14px}
@@ -185,7 +171,6 @@ section[hidden]{display:none}
 .meter .cap{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--fg)}
 .person .facts{display:flex;justify-content:space-between;flex-wrap:wrap;font-size:.82rem;color:var(--fg2);gap:4px 8px}
 .person .facts b{font-family:var(--mono);font-weight:500;font-size:.8rem}
-.person .note{font-size:.83rem;color:var(--fg2);border-top:1px dashed var(--line);padding-top:10px}
 .person.focus{grid-column:1/-1;border-color:color-mix(in srgb, var(--orange) 55%, var(--line))}
 .person.focus .spent{font-size:2.3rem}
 
@@ -212,9 +197,6 @@ td.r b{font-family:var(--mono);font-weight:500}
 .cols .xaxis{grid-column:2;display:flex;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
 .cols .xaxis span{flex:1;text-align:center;white-space:nowrap;overflow:visible;min-width:1px}
 
-.notes{font-size:.86rem;color:var(--fg2);display:grid;gap:10px;padding:0;margin:0;list-style:none}
-.notes li{position:relative;padding-left:20px}
-.notes li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .foot{margin-top:28px;font-size:.78rem;color:var(--muted)}
 
 /* Desglose: cada «+» abre un grupo (marca, rubro, creador) o un gasto con su comprobante */
@@ -264,8 +246,6 @@ summary:hover .mas{border-color:var(--orange)}
   header{padding:20px}
   .bar-row{grid-template-columns:minmax(0,105px) 1fr auto}
   .bar-row .val{min-width:76px}
-  .alert{grid-template-columns:auto 1fr}
-  .alert .go{display:none}
   .tab{padding:9px 14px}
 }
 @media (prefers-reduced-motion:no-preference){
@@ -290,7 +270,7 @@ summary:hover .mas{border-color:var(--orange)}
     --glass:#ffffff; --glass-shadow:none;
     color-scheme:light}
   body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  nav.tabs,#theme-btn,.seg,.go,#tip{display:none !important}
+  nav.tabs,#theme-btn,.seg,#tip{display:none !important}
   header{backdrop-filter:none;box-shadow:none;border:1px solid var(--line)}
   section[hidden]{display:grid !important}
   #resp-body{display:grid !important}
@@ -299,7 +279,7 @@ summary:hover .mas{border-color:var(--orange)}
   .gasto{break-inside:avoid}
   .gasto .tx{white-space:normal}
   #view-marca,#marca-body{display:none !important}
-  .panel,.person,.kpi,.alert{break-inside:avoid;box-shadow:none}
+  .panel,.person,.kpi{break-inside:avoid;box-shadow:none}
   section{break-before:page}
   section#resumen{break-before:auto}
   section>*{animation:none !important}
@@ -332,10 +312,9 @@ summary:hover .mas{border-color:var(--orange)}
 
     <div class="grid2">
       <div class="panel">
-        <div class="panel-head"><h2>¿En qué se fue el dinero?</h2><p>Reparto del gasto del periodo</p></div>
+        <div class="panel-head"><h2>Reparto del gasto</h2></div>
         <div class="stack" id="stack"></div>
         <div class="legend" id="stack-legend"></div>
-        <p id="reparto-texto" style="margin-top:14px;font-size:.88rem;color:var(--fg2)"></p>
       </div>
       <div class="panel" id="cmp-panel">
         <div class="panel-head"><h2 id="cmp-titulo">Comparativo</h2><p>Barra clara = periodo anterior</p></div>
@@ -343,16 +322,10 @@ summary:hover .mas{border-color:var(--orange)}
       </div>
     </div>
 
-    <div class="grid2">
-      <div class="panel">
-        <div class="panel-head"><h2>Lo que requiere atención</h2><p>Toca una alerta para ver el detalle</p></div>
-        <div class="alerts" id="alerts"></div>
-      </div>
-      <div class="panel" id="ciclos-panel"></div>
-    </div>
+    <div class="panel" id="ciclos-panel"></div>
 
     <div class="panel">
-      <div class="panel-head"><h2>Los 5 gastos más grandes del periodo</h2><p>Caja chica y gastos generales</p></div>
+      <div class="panel-head"><h2>Los 5 gastos más grandes del periodo</h2></div>
       <div class="tbl-wrap"><table id="top-all"></table></div>
     </div>
   </section>
@@ -397,7 +370,7 @@ summary:hover .mas{border-color:var(--orange)}
     </div>
 
     <div class="panel" id="otros-panel">
-      <div class="panel-head"><h2>Otros gastos por marca</h2><p>Toca «+» para ver cada gasto con su comprobante</p><button class="mini" type="button" data-expand="#gen-bars">Desplegar todo</button></div>
+      <div class="panel-head"><h2>Otros gastos por marca</h2><button class="mini" type="button" data-expand="#gen-bars">Desplegar todo</button></div>
       <div class="chips" id="gen-chips" style="margin-bottom:16px"></div>
       <div class="bars" id="gen-bars"></div>
     </div>
@@ -412,7 +385,7 @@ summary:hover .mas{border-color:var(--orange)}
   <section id="generales" role="tabpanel" aria-labelledby="t-generales" hidden>
     <div class="kpis" id="kpis-ope"></div>
     <div class="panel">
-      <div class="panel-head"><h2>Por rubro</h2><p>Toca «+» para ver cada gasto con su comprobante</p><button class="mini" type="button" data-expand="#ope-bars">Desplegar todo</button></div>
+      <div class="panel-head"><h2>Por rubro</h2><button class="mini" type="button" data-expand="#ope-bars">Desplegar todo</button></div>
       <div class="chips" id="ope-chips" style="margin-bottom:16px"></div>
       <div class="bars" id="ope-bars"></div>
     </div>
@@ -423,10 +396,6 @@ summary:hover .mas{border-color:var(--orange)}
     </div>
   </section>
 
-  <div class="panel" style="margin-top:20px">
-    <div class="panel-head"><h2>Notas sobre los datos</h2><p>Cosas que conviene saber al leer este reporte</p></div>
-    <ul class="notes" id="notas"></ul>
-  </div>
   <p class="foot" id="foot"></p>
 </div>
 <div id="tip" hidden></div>
@@ -473,7 +442,6 @@ if(dist.length){
   $('#stack').style.display='none';
   $('#stack-legend').innerHTML = '<span style="color:var(--muted)">Sin gasto registrado en el periodo.</span>';
 }
-if(DATA.textos.reparto) $('#reparto-texto').textContent = DATA.textos.reparto; else $('#reparto-texto').remove();
 
 if(CMP){
   const cap = CMP.label.charAt(0).toUpperCase()+CMP.label.slice(1);
@@ -495,18 +463,6 @@ if(CMP){
   $('#cmp-panel').hidden = true;
 }
 
-const alerts = DATA.alertas;
-$('#alerts').innerHTML = alerts.length
-  ? alerts.map((a,i)=>`<button class="alert" id="al-${i}" data-i="${i}"><span class="ico ${esc(a.k)}">${esc(a.ico)}</span><span><b>${esc(a.t)}</b><small>${esc(a.s)}</small></span><span class="go">Ver →</span></button>`).join('')
-  : '<p style="color:var(--muted);font-size:.9rem">Nada fuera de lo normal en este periodo.</p>';
-$('#alerts').addEventListener('click',e=>{
-  const b=e.target.closest('.alert'); if(!b) return;
-  const a=alerts[b.dataset.i]; showTab(a.go[0]);
-  if(a.go[1]!=null){ setView('resp'); selectResp(a.go[1]); }
-  if(a.ancla) $(a.ancla).scrollIntoView({behavior:'smooth'});
-  else window.scrollTo({top:0,behavior:'smooth'});
-});
-
 (function ciclos(){
   const asig = CI.asignado, gas = CI.gastado, disp = CI.disponible;
   let meter = '', texto;
@@ -514,11 +470,9 @@ $('#alerts').addEventListener('click',e=>{
     const scale = Math.max(gas, asig);
     const over = gas>asig;
     meter = `<div class="meter" style="margin:16px 0 8px"><div class="fill" style="width:${gas/scale*100}%;background:var(--${over?'bad':'good'})"></div><div class="cap" style="left:calc(${asig/scale*100}% - 1px)" data-tip="${esc('Límite del presupuesto: '+fmt(asig))}"></div></div>`;
-    texto = over
-      ? `Se gastó <b style="color:var(--bad)">${(gas/asig).toFixed(1)} veces</b> lo asignado. La línea marca dónde terminaba el presupuesto de ${fmt(asig)}.`
-      : `Se ha ejecutado el <b>${(gas/asig*100).toFixed(0)}%</b> del presupuesto asignado.`;
+    texto = `Ejecutado: <b${over?' style="color:var(--bad)"':''}>${(gas/asig*100).toFixed(0)}%</b>`;
   } else {
-    texto = 'Ningún creador activo tiene presupuesto asignado en su ciclo vigente.';
+    texto = '';
   }
   const big = 'font-family:var(--display);font-size:1.5rem;font-weight:800';
   $('#ciclos-panel').innerHTML = `
@@ -578,11 +532,6 @@ function personCard(c, focus){
   const scale = c.ciclo>0 ? Math.max(c.g,c.ciclo) : c.g;
   const fillW = c.ciclo>0 && scale>0 ? c.g/scale*100 : 100;
   const capL = c.ciclo>0 ? c.ciclo/scale*100 : null;
-  const share = shareBase>0 ? c.g/shareBase*100 : 0;
-  let note;
-  if(e.k==='warn') note = `No tiene ciclo vigente, por eso no hay porcentaje de uso. Representa el ${share.toFixed(0)}% del gasto de creadores.`;
-  else if(e.k==='bad') note = `Se pasó por ${fmt(c.g-c.ciclo)}. Representa el ${share.toFixed(0)}% del gasto de creadores.`;
-  else note = `Le quedan ${fmt(c.ciclo-c.g)} de su ciclo. Representa el ${share.toFixed(0)}% del gasto de creadores.`;
   const tip = c.ciclo>0 ? `Gastó ${fmt(c.g)} de ${fmt(c.ciclo)} (${pct.toFixed(1)}%)` : `Gastó ${fmt(c.g)} sin ciclo asignado`;
   return `<article class="person${focus?' focus':''}">
     <div class="top"><span class="name">${esc(c.n)}</span><span class="pill ${e.k}">${e.ico} ${e.t}</span></div>
@@ -592,7 +541,6 @@ function personCard(c, focus){
       ${capL!==null?`<div class="cap" style="left:calc(${capL}% - 1px)"></div>`:''}
     </div>
     <div class="facts num"><span>Ciclo: <b>${c.ciclo>0?fmt(c.ciclo):'Sin asignar'}</b></span><span>Usado: <b>${pct!==null?pct.toFixed(1)+'%':'—'}</b></span>${c.p>0?`<span>Pendiente: <b>${fmt(c.p)}</b></span>`:''}</div>
-    ${focus?`<p class="note">${esc(note)}</p>`:''}
     ${verTickets(DET.cre.filter(x=>x.c===c.id), focus)}
   </article>`;
 }
@@ -712,7 +660,7 @@ function renderMarca(){
   const m = rows[marcaSel];
   $('#marca-sub').textContent = m
     ? `${m.n}: ${fmt(m.g)} · ${(shareBase>0?m.g/shareBase*100:0).toFixed(0)}% del gasto de creadores · prioridad ${m.p}`
-    : plural(rows.length,'marca','marcas') + (rows.some(r=>r.p==='Alta') ? ' · las de prioridad alta van marcadas' : '');
+    : plural(rows.length,'marca','marcas');
 }
 $('#marca-chips').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(b){marcaSel=+b.dataset.i; renderMarca();}});
 
@@ -804,9 +752,6 @@ function renderOpe(){
   $('#ope-sub').textContent = GENERALES.length ? (m ? `${m.n} · ${resumen}` : resumen) : 'Sin gastos generales en el periodo';
 }
 $('#ope-chips').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(b){opeSel=+b.dataset.i; renderOpe();}});
-
-/* ---------- Notas ---------- */
-$('#notas').innerHTML = DATA.notas.map(n=>`<li><b>${esc(n.t)}</b> ${esc(n.s)}</li>`).join('');
 
 /* ---------- Pestañas ---------- */
 const TABS=['resumen','chica','generales'];
