@@ -9,6 +9,12 @@ de sistema si no hay internet.
 El desglose gasto por gasto lleva sus comprobantes incrustados en el mismo
 archivo (ver `reporte_comprobantes.py`).
 
+NOMBRES DEL REPORTE (31/12/26, pedido de marketing; SOLO en esta exportación, la
+app sigue igual): los tickets de creadores más los gastos generales de la app se
+muestran juntos como «Caja chica» (los generales ahí se llaman «Otros gastos»), y
+los gastos OPERATIVOS de la app se muestran como «Gastos generales». Las claves
+internas no cambian: `cre` = tickets, `gen` = generales, `ope` = operativos.
+
 Este módulo no toca la base de datos: recibe un diccionario con los datos ya
 consultados (lo arma `routers/dashboard.py`) y devuelve el HTML como `str`.
 Aquí también viven las alertas y los textos automáticos: reglas simples sobre
@@ -279,6 +285,7 @@ def construir_datos(datos: dict, comprobantes: Optional[Comprobantes] = None) ->
         items = {}
         for clave, a, p in (
             ("cre", act.total_spent, ant.total_spent),
+            ("chica", act.total_spent + act.general_expenses_total, ant.total_spent + ant.general_expenses_total),
             ("gen", act.general_expenses_total, ant.general_expenses_total),
             ("ope", act.operational_expenses_total, ant.operational_expenses_total),
         ):
@@ -297,9 +304,9 @@ def construir_datos(datos: dict, comprobantes: Optional[Comprobantes] = None) ->
     top_global = top_all[0] if top_all else None
     reparto = _frase_reparto(
         total,
-        [("Creadores", cre_total), ("Gastos generales", gen_total), ("Gastos operativos", ope_total)],
+        [("Caja chica", cre_total + gen_total), ("Gastos generales", ope_total)],
         top_global,
-        {"gen": "Gastos generales", "ope": "Gastos operativos"}.get(top_global["t"]) if top_global else None,
+        {"gen": "Caja chica", "ope": "Gastos generales"}.get(top_global["t"]) if top_global else None,
     )
 
     alertas = _alertas(
@@ -365,7 +372,8 @@ def _alertas(
     pending_total, pending_count,
 ) -> list[dict]:
     """Reglas simples sobre los mismos datos del reporte. `k`: bad|warn.
-    `go`: [pestaña] o [pestaña, id de creador]. Más graves primero."""
+    `go`: [pestaña] o [pestaña, id de creador]; `ancla`: sección de esa pestaña
+    a la que se baja. Más graves primero."""
     malas: list[dict] = []
     avisos: list[dict] = []
 
@@ -378,7 +386,7 @@ def _alertas(
             "k": "bad", "ico": "▲",
             "t": f"{c['short']} gastó {c['g'] / c['ciclo'] * 100:.0f}% de su ciclo",
             "s": f"{_moneda(c['g'])} contra {_moneda(c['ciclo'])} asignados",
-            "go": ["creadores", c["id"]],
+            "go": ["chica", c["id"]],
         })
 
     sin_ciclo = sorted((c for c in creadores if c["ciclo"] <= 0 and c["g"] > 0), key=lambda c: -c["g"])
@@ -388,7 +396,7 @@ def _alertas(
             "k": "warn", "ico": "!",
             "t": f"{c['short']} gastó {_moneda(c['g'])} sin presupuesto",
             "s": "No tiene ciclo vigente asignado." + share,
-            "go": ["creadores", c["id"]],
+            "go": ["chica", c["id"]],
         })
 
     if pending_total > 0:
@@ -396,12 +404,12 @@ def _alertas(
             "k": "warn", "ico": "!",
             "t": f"{_moneda(pending_total)} en tickets pendientes por confirmar",
             "s": f"{pending_count} {'ticket' if pending_count == 1 else 'tickets'} que aún no cuentan contra el ciclo",
-            "go": ["creadores"],
+            "go": ["chica"],
         })
 
-    for tab, nombre, tot, cnt, top in (
-        ("generales", "gastos generales", gen_total, gen_count, gen_top),
-        ("operativos", "gastos operativos", ope_total, ope_count, ope_top),
+    for tab, ancla, nombre, tot, cnt, top in (
+        ("chica", "#otros-panel", "otros gastos de caja chica", gen_total, gen_count, gen_top),
+        ("generales", None, "gastos generales", ope_total, ope_count, ope_top),
     ):
         if cnt >= 2 and tot > 0 and top and top[0]["g"] / tot >= _UMBRAL_GASTO_UNICO:
             avisos.append({
@@ -409,12 +417,13 @@ def _alertas(
                 "t": f"{top[0]['d']}: {_moneda(top[0]['g'])} en un solo gasto",
                 "s": f"{top[0]['g'] / tot * 100:.0f}% de los {nombre} del periodo",
                 "go": [tab],
+                "ancla": ancla,
             })
 
     if comp:
-        nombres = {"cre": ("Creadores", "creadores"), "gen": ("Gastos generales", "generales"),
-                   "ope": ("Gastos operativos", "operativos")}
-        for clave, (nombre, tab) in nombres.items():
+        nombres = {"cre": ("Creadores", "chica", None), "gen": ("Otros gastos de caja chica", "chica", "#otros-panel"),
+                   "ope": ("Gastos generales", "generales", None)}
+        for clave, (nombre, tab, ancla) in nombres.items():
             it = comp["items"][clave]
             if it["p"] > 0 and it["pct"] is not None and it["pct"] >= _UMBRAL_SUBIDA_PCT and it["a"] - it["p"] >= _UMBRAL_SUBIDA_MONTO:
                 avisos.append({
@@ -422,6 +431,7 @@ def _alertas(
                     "t": f"{nombre} subieron {it['pct']:.0f}% vs {comp['label']}",
                     "s": f"{_moneda(it['a'])} contra {_moneda(it['p'])}",
                     "go": [tab],
+                    "ancla": ancla,
                 })
 
     return (malas + avisos)[:_MAX_ALERTAS]
@@ -477,7 +487,7 @@ def _notas(*, creadores, cre_total, summary, tickets_total, comp, comp_parcial, 
 
     notas.append({
         "t": "Cada tipo de gasto usa su propia fecha.",
-        "s": "Tickets y gastos generales se ubican por su fecha de subida; los gastos operativos por la fecha de gasto capturada.",
+        "s": "En caja chica, los tickets y los otros gastos se ubican por su fecha de subida; los gastos generales, por la fecha de gasto capturada.",
     })
     return notas
 

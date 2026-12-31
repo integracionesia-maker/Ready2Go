@@ -4,6 +4,13 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-31 — Reporte del Dashboard en tres apartados
+
+### Actualizado
+
+- El reporte descargable ahora tiene tres apartados: Resumen, Caja chica (creadores y otros gastos) y Gastos generales (lo que en la aplicación son los gastos operativos).
+- Las listas de mayores gastos muestran los 5 más grandes y, con «Ver todos», el resto.
+
 ## 2026-12-30 — «Todos los gastos»: tickets, generales y operativos en una sola lista
 
 ### Agregado

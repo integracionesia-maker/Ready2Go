@@ -6,6 +6,7 @@ y que el texto libre nunca pueda romper el archivo."""
 
 import json
 import re
+from datetime import date, timedelta
 
 from .conftest import make_ticket
 
@@ -169,7 +170,7 @@ def test_mes_completo_activa_titulo_y_comparacion(logged_in_admin, brand_a):
     assert d["meta"]["titulo"] == "Presupuesto de agosto 2026"
     assert d["meta"]["periodo"] == "1 – 31 ago 2026"
     assert d["comparacion"]["label"] == "julio"
-    assert set(d["comparacion"]["items"]) == {"cre", "gen", "ope"}
+    assert set(d["comparacion"]["items"]) == {"cre", "chica", "gen", "ope"}
 
 
 def test_rango_multimes_no_trae_comparacion_y_lo_explica(logged_in_admin):
@@ -201,7 +202,7 @@ def test_alerta_creador_que_excedio_su_ciclo(logged_in_admin, db, creator_a, bra
     assert c["ciclo"] == 100.0 and c["g"] == 250.0
     alerta = next(a for a in d["alertas"] if a["k"] == "bad")
     assert "250% de su ciclo" in alerta["t"]
-    assert alerta["go"] == ["creadores", c["id"]]
+    assert alerta["go"] == ["chica", c["id"]]
 
 
 def test_alerta_creador_sin_ciclo_asignado(logged_in_admin, db, creator_a, brand_a):
@@ -222,14 +223,15 @@ def test_alerta_gasto_unico_que_domina_su_seccion(logged_in_admin, brand_a):
 
     d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
 
-    alerta = next(a for a in d["alertas"] if a["go"] == ["generales"])
-    assert "Kermés" in alerta["t"] and "90%" in alerta["s"]
+    alerta = next(a for a in d["alertas"] if a.get("ancla") == "#otros-panel")
+    assert alerta["go"] == ["chica"]
+    assert "Kermés" in alerta["t"] and "90% de los otros gastos de caja chica" in alerta["s"]
 
 
 def test_sin_alerta_de_gasto_unico_si_solo_hay_un_gasto(logged_in_admin, brand_a):
     _crear_general(logged_in_admin, brand_a.id, amount=900, description="Solo uno")
     d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
-    assert not any(a["go"] == ["generales"] for a in d["alertas"])
+    assert not any(a.get("ancla") == "#otros-panel" for a in d["alertas"])
 
 
 def test_frase_de_reparto(logged_in_admin, brand_a):
@@ -239,12 +241,45 @@ def test_frase_de_reparto(logged_in_admin, brand_a):
 
     d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
 
-    assert d["textos"]["reparto"].startswith("El 80% del gasto del periodo fue en gastos operativos")
+    assert d["textos"]["reparto"].startswith("El 80% del gasto del periodo fue en gastos generales")
 
 
 def test_nota_de_ciclo_vigente_siempre_presente(logged_in_admin):
     d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
     assert any("son de hoy" in n["t"] for n in d["notas"])
+
+
+# ── Nombres y apartados de la exportación ──────────────────────────────────
+
+
+def test_tres_apartados_y_los_operativos_salen_como_gastos_generales(logged_in_admin, db, creator_a, brand_a):
+    rubro_id = _crear_rubro(logged_in_admin)
+    _crear_gasto(logged_in_admin, rubro_id, amount=700, descripcion="Canva")
+    _crear_general(logged_in_admin, brand_a.id, amount=200, description="Lonas")
+    make_ticket(db, creator=creator_a, brand=brand_a, amount=100, status="aprobado")
+
+    texto = logged_in_admin.get("/api/dashboard/report.html").text
+
+    assert re.findall(r'data-tab="(\w+)"', texto) == ["resumen", "chica", "generales"]
+    # La palabra de la app no aparece en ningún texto del archivo exportado.
+    assert "operativo" not in texto.lower()
+    # Caja chica junta creadores y gastos generales de la app: 100 + 200 contra 700.
+    d = _datos(logged_in_admin.get("/api/dashboard/report.html"))
+    assert d["totales"]["cre"] + d["totales"]["gen"] == 300.0
+    assert d["textos"]["reparto"].startswith("El 70% del gasto del periodo fue en gastos generales")
+
+
+def test_el_comparativo_de_caja_chica_suma_creadores_y_gastos_generales(logged_in_admin, db, creator_a, brand_a):
+    _crear_general(logged_in_admin, brand_a.id, amount=200)
+    make_ticket(db, creator=creator_a, brand=brand_a, amount=100, status="aprobado")
+
+    items = _datos(logged_in_admin.get("/api/dashboard/report.html"))["comparacion"]
+    # Sin fechas no hay comparativo; con el mes en curso, sí.
+    assert items is None
+    hoy = date.today()
+    fin = date(hoy.year + (hoy.month == 12), hoy.month % 12 + 1, 1) - timedelta(days=1)
+    comp = _datos(logged_in_admin.get(f"/api/dashboard/report.html?start_date={hoy.replace(day=1)}&end_date={fin}"))["comparacion"]["items"]
+    assert comp["chica"]["a"] == comp["cre"]["a"] + comp["gen"]["a"] == 300.0
 
 
 # ── Permisos ───────────────────────────────────────────────────────────────

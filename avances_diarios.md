@@ -126,6 +126,12 @@
 **Observatorio:** #2700 (entregable #654).
 **Pendiente o bloqueo:** se despliega el mismo día; vista móvil sin revisar.
 
+### 2026-12-31 — Reporte del Dashboard en tres apartados y reporte de diciembre
+**Qué se hizo:** el reporte descargable pasa a Resumen, Caja chica y Gastos generales, con «Ver todos» en las listas. Se generó el de diciembre con datos de producción en solo lectura. Damián pidió subirlo a la página, solo este cambio.
+**Evidencia:** 38 pruebas del reporte en verde; cifras iguales a las del reporte que descargó la página el 30/12.
+**Observatorio:** #2736 (entregable #661).
+**Pendiente o bloqueo:** la pantalla «Gastos» y las animaciones siguen sin desplegar.
+
 ---
 
 ## Historial de semaforos
