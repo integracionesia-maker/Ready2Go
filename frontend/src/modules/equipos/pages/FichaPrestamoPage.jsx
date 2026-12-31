@@ -82,11 +82,11 @@ function Miniatura({ mediaId, label, onExpand }) {
     <button
       type="button"
       onClick={() => onExpand(mediaId, label)}
-      className="h-24 w-24 shrink-0 overflow-hidden rounded-go border"
+      className="group h-24 w-24 shrink-0 overflow-hidden rounded-go border"
       style={{ borderColor: "var(--go-border)", background: "var(--go-surface)" }}
       aria-label={`Ampliar ${label}`}
     >
-      {url && <img src={url} alt={label} className="h-full w-full object-cover" onError={() => setError(true)} />}
+      {url && <img src={url} alt={label} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none" onError={() => setError(true)} />}
     </button>
   );
 }

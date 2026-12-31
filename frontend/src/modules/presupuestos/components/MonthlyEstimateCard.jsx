@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { GlassPanel, InfoTooltip, formatMXN, EsqueletoLineas } from "@/design";
+import { GlassPanel, InfoTooltip, formatMXN, EsqueletoLineas, BarraDeAvance } from "@/design";
 import { fetchMonthlyEstimates, updateMonthlyEstimate } from "@/api";
 
 const MESES = [
@@ -101,19 +101,7 @@ function CategoriaBlock({ label, info, item, year, month, categoria, onSaved }) 
         </span>
       </div>
 
-      <div
-        className="h-2.5 w-full overflow-hidden rounded-full"
-        style={{ background: "var(--go-border)" }}
-        aria-hidden="true"
-      >
-        <div
-          className="h-full rounded-full transition-all"
-          style={{
-            width: `${amount ? Math.min(pct, 100) : 0}%`,
-            background: amount ? barColor(pct) : "var(--go-border)",
-          }}
-        />
-      </div>
+      <BarraDeAvance pct={amount ? pct : 0} color={amount ? barColor(pct) : "var(--go-border)"} className="h-2.5 rounded-full" />
 
       {amount != null && (
         <p className="font-body text-xs" style={{ color: "var(--go-text-secondary)" }}>

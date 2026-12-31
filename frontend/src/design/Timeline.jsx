@@ -28,11 +28,13 @@ export default function Timeline({ events = [], emptyMessage = "Sin eventos toda
   }
 
   return (
-    <ol className="relative flex flex-col gap-6 border-l pl-6" style={{ borderColor: "var(--go-border)" }}>
+    <div className="relative pl-6">
+      <span aria-hidden="true" className="go-linea-trazo absolute inset-y-0 left-0 w-px" style={{ background: "var(--go-border)" }} />
+      <ol className="go-linea flex flex-col gap-6">
       {events.map((ev) => (
         <li key={ev.id} className="relative">
           <span
-            className="absolute -left-[29px] top-1 h-3 w-3 rounded-full"
+            className="absolute -left-[29.5px] top-1 h-3 w-3 rounded-full"
             style={{ background: "var(--go-orange)" }}
             aria-hidden="true"
           />
@@ -47,6 +49,7 @@ export default function Timeline({ events = [], emptyMessage = "Sin eventos toda
           </time>
         </li>
       ))}
-    </ol>
+      </ol>
+    </div>
   );
 }

@@ -152,6 +152,18 @@
 **Observatorio:** #2736 (entregable #661).
 **Pendiente o bloqueo:** la pantalla «Gastos» y las animaciones siguen sin desplegar.
 
+### 2026-12-31 — Personalidad, fase 2: movimiento en Presupuestos
+**Qué se hizo:** barras que se llenan, marca deslizante en «Gastos» y pestañas, fila validada que sale con palomita. Se corrigió un desborde del Dashboard a 320 px que ya venía.
+**Evidencia:** 12 de 12 pruebas de navegador en verde; recorrido con una copia de la base local en claro, oscuro, 320 px y «reducir movimiento».
+**Observatorio:** #2737 (entregable #660); #2734 cerrada con `2dbaae2`.
+**Pendiente o bloqueo:** fase 2 sin desplegar; faltan las fases 3 y 4.
+
+### 2026-12-31 — Personalidad, fase 3: movimiento en Control de Equipos
+**Qué se hizo:** colas de Aprobaciones con palomita y salida, transición entre pasos del préstamo, bitácora y dona animadas, acercamiento en fotos. Las tarjetas del inventario no tienen foto, así que el acercamiento quedó en la ficha.
+**Evidencia:** 12 de 12 pruebas de navegador y 52 unitarias en verde; recorrido con una copia de la base local en claro, oscuro, 320 px y «reducir movimiento».
+**Observatorio:** #2738 (entregable #660).
+**Pendiente o bloqueo:** fases 2 y 3 sin desplegar; falta la fase 4.
+
 ---
 
 ## Historial de semaforos

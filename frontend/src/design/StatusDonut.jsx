@@ -31,6 +31,8 @@ export default function StatusDonut({ data = [], size = 120, thickness = 14, cen
               strokeWidth={thickness}
               strokeDasharray={`${dash} ${gap}`}
               strokeDashoffset={strokeDashoffset}
+              className="go-arco"
+              style={{ "--go-largo": circumference }}
             />
           );
         })}

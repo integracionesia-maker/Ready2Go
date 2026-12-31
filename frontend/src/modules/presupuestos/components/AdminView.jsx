@@ -3,7 +3,7 @@ import { createCreator, updateCreator, createBrand, updateBrand, fetchCreatorCyc
 import { useAuth } from "@/context/AuthContext";
 import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import Modal from "./Modal";
-import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoLineas } from "@/design";
+import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoLineas, Pestanas } from "@/design";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const CREATOR_COLUMNS = [
@@ -371,28 +371,7 @@ export default function AdminView({ creators, brands, onChange }) {
     <div className="go-pagina">
       <CabeceraDePagina
         acciones={
-          <nav
-            aria-label="Secciones de Administracion"
-            className="flex items-center gap-1 rounded-go p-1"
-            style={{ background: "var(--go-surface)" }}
-          >
-            {visibleSections.map((s) => {
-              const isActive = section === s.key;
-              return (
-                <button
-                  key={s.key}
-                  onClick={() => setSection(s.key)}
-                  className="rounded-go px-3 sm:px-4 py-1.5 font-display text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200"
-                  style={{
-                    background: isActive ? "var(--go-surface-sunken)" : "transparent",
-                    color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)",
-                  }}
-                >
-                  {s.label}
-                </button>
-              );
-            })}
-          </nav>
+          <Pestanas etiqueta="Secciones de Administracion" opciones={visibleSections} actual={section} onCambiar={setSection} />
         }
       />
 

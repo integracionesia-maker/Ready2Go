@@ -24,7 +24,7 @@ const SOLO_SUPERADMIN = ["asignaciones", "correo"];
  * (Asignaciones) y las cuentas superadmin siguen siendo solo de superadmin (R4),
  * igual que la configuracion del Correo. `?tab=` abre una pestaña concreta.
  */
-import { usePageTitle, EsqueletoTabla } from "@/design";
+import { usePageTitle, EsqueletoTabla, Pestanas } from "@/design";
 
 export default function SystemAdminPage({ creators, onCreatorsChange }) {
   usePageTitle("Administración del Sistema");
@@ -68,28 +68,7 @@ export default function SystemAdminPage({ creators, onCreatorsChange }) {
     <div className="go-pagina">
       <CabeceraDePagina
         acciones={
-          <nav
-            aria-label="Secciones de Administración del Sistema"
-            className="flex flex-wrap items-center gap-1 rounded-go p-1"
-            style={{ background: "var(--go-surface)" }}
-          >
-            {tabs.map((t) => {
-              const isActive = tab === t.key;
-              return (
-                <button
-                  key={t.key}
-                  onClick={() => setTab(t.key)}
-                  className="rounded-go px-3 sm:px-4 py-1.5 font-display text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200"
-                  style={{
-                    background: isActive ? "var(--go-surface-sunken)" : "transparent",
-                    color: isActive ? "var(--go-orange)" : "var(--go-text-secondary)",
-                  }}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </nav>
+          <Pestanas etiqueta="Secciones de Administración del Sistema" opciones={tabs} actual={tab} onCambiar={setTab} />
         }
       />
 

@@ -5,7 +5,7 @@ import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 import MediaViewerModal from "./MediaViewerModal";
 import Modal from "./Modal";
-import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoTabla } from "@/design";
+import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoTabla, Palomita, useFilasResueltas, claseDeFila } from "@/design";
 
 import { formatMXN } from "@/design";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
@@ -39,6 +39,11 @@ function ObservacionesDelCreador({ notes }) {
 }
 
 const UNDO_SECONDS = 5;
+const RESUELTOS = {
+  aprobado: { tono: "exito", texto: "Aprobado" },
+  rechazado: { tono: "aviso", texto: "Rechazado" },
+  eliminado: { tono: "error", texto: "Eliminado" },
+};
 
 const SORTABLE_COLUMNS = [
   { key: "creator_name", label: "Creador", type: "string" },
@@ -112,8 +117,12 @@ export default function ValidationQueue({ onChange }) {
     setUndoLeft(0);
   };
 
-  const load = async () => {
-    setLoading(true);
+  // Tickets ya decididos que siguen en pantalla: { id: { accion, sale } }.
+  const { resueltas: resueltos, marcar, despedir } = useFilasResueltas();
+
+  // En silencio tras decidir un ticket: la tabla no debe volver al esqueleto.
+  const load = async ({ silencioso = false } = {}) => {
+    if (!silencioso) setLoading(true);
     setError(null);
     try {
       setTickets(await fetchTickets({ status: "pendiente" }));
@@ -128,32 +137,26 @@ export default function ValidationQueue({ onChange }) {
     load();
   }, []);
 
-  const doApprove = async (ticket) => {
+  // Aplica la decisión y, ya confirmada por el servidor, la fila sale de la cola.
+  const resolver = async (ticket, accion, aplicar) => {
     setSubmitting(true); setError(null);
+    marcar(ticket.id, { accion });
     try {
-      await approveTicket(ticket.id);
-      load(); if (onChange) onChange();
+      await aplicar();
+      await despedir(ticket.id, { accion });
+      await load({ silencioso: true });
+      if (onChange) onChange();
     } catch (err) { setError(err.message); }
-    finally { setSubmitting(false); }
+    finally { marcar(ticket.id, null); setSubmitting(false); }
   };
 
-  const doReject = async (ticket, reason) => {
-    setSubmitting(true); setError(null);
-    try {
+  const doApprove = (ticket) => resolver(ticket, "aprobado", () => approveTicket(ticket.id));
+  const doReject = (ticket, reason) =>
+    resolver(ticket, "rechazado", async () => {
       await rejectTicket(ticket.id, reason);
-      setRejectReason(""); load(); if (onChange) onChange();
-    } catch (err) { setError(err.message); }
-    finally { setSubmitting(false); }
-  };
-
-  const doSoftDelete = async (ticket) => {
-    setSubmitting(true); setError(null);
-    try {
-      await softDeleteTicket(ticket.id);
-      load(); if (onChange) onChange();
-    } catch (err) { setError(err.message); }
-    finally { setSubmitting(false); }
-  };
+      setRejectReason("");
+    });
+  const doSoftDelete = (ticket) => resolver(ticket, "eliminado", () => softDeleteTicket(ticket.id));
 
   const handleApprove = () => {
     if (!approveTarget) return;
@@ -220,8 +223,10 @@ export default function ValidationQueue({ onChange }) {
             <tbody>
               {sortedTickets.map((t) => {
                 const cycleRemaining = t.cycle_amount != null ? t.cycle_amount - t.cycle_spent : null;
+                // Decidido: en la ventana de «Deshacer» o ya enviado al servidor.
+                const accion = resueltos[t.id]?.accion ?? (undo?.ticket.id === t.id ? undo.action : null);
                 return (
-                  <tr key={t.id}>
+                  <tr key={t.id} className={accion ? claseDeFila(resueltos[t.id] ?? {}) : undefined}>
                     <td>
                       <span className="font-display text-sm font-semibold" style={{ color: "var(--go-text-primary)" }}>
                         {t.creator_name}
@@ -248,6 +253,12 @@ export default function ValidationQueue({ onChange }) {
                       {cycleRemaining != null ? formatMXN(cycleRemaining) : "—"}
                     </td>
                     <td>
+                      {accion ? (
+                        <span className="flex items-center justify-end gap-2 font-body text-sm" data-testid="ticket-resuelto">
+                          <Palomita tono={RESUELTOS[accion].tono} />
+                          {RESUELTOS[accion].texto}
+                        </span>
+                      ) : (
                       <RowActions
                         actions={[
                           { key: "ver", label: "Ver comprobante", icon: ICONS.ver, onClick: () => setViewerTicket(t) },
@@ -256,6 +267,7 @@ export default function ValidationQueue({ onChange }) {
                           { key: "eliminar", label: "Eliminar", icon: ICONS.eliminar, variant: "danger", onClick: () => setDeleteTarget(t) },
                         ]}
                       />
+                      )}
                     </td>
                   </tr>
                 );
@@ -359,6 +371,7 @@ export default function ValidationQueue({ onChange }) {
             className="flex items-center gap-4 rounded-go px-5 py-3 shadow-lg"
             style={{ background: "var(--go-surface-raised)", border: "1px solid var(--go-border)" }}
           >
+            <Palomita key={`${undo.ticket.id}-${undo.action}`} tono={RESUELTOS[undo.action].tono} className="h-6 w-6" />
             <span className="font-body text-sm" style={{ color: "var(--go-text-primary)" }}>
               Ticket <strong>{undo.label.toLowerCase()}</strong> — {undo.ticket.creator_name} · {formatMXN(undo.ticket.amount)}
             </span>

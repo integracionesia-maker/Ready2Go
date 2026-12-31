@@ -459,7 +459,7 @@ export default function Dashboard({ kpi, dateRange, onDateRangeChange }) {
               </GlassPanel>
             )}
 
-            <div className="grid gap-8 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
               <GlassPanel as="section" className="p-4 sm:p-6">
                 <ChartHeader
                   title="Gastos por Marca"
@@ -538,7 +538,7 @@ export default function Dashboard({ kpi, dateRange, onDateRangeChange }) {
               </GlassPanel>
             )}
 
-            <div className={isSinglePeriod ? "grid gap-8" : "grid gap-8 lg:grid-cols-2"}>
+            <div className={isSinglePeriod ? "grid grid-cols-1 gap-8" : "grid grid-cols-1 gap-8 lg:grid-cols-2"}>
               {!isSinglePeriod && (
                 <GlassPanel as="section" className="p-4 sm:p-6">
                   <ChartHeader

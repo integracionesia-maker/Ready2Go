@@ -11,6 +11,27 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 - El reporte descargable ahora tiene tres apartados: Resumen, Caja chica (creadores y otros gastos) y Gastos generales (lo que en la aplicación son los gastos operativos).
 - Las listas de mayores gastos muestran los 5 más grandes y, con «Ver todos», el resto.
 
+## 2026-12-31 — Control de Equipos se mueve
+
+### Actualizado
+
+- En Aprobaciones, lo que se autoriza, firma o confirma queda marcado con una palomita y sale de su cola, sin que la pantalla se vuelva a cargar.
+- En «Nuevo préstamo», cada paso entra del lado hacia el que se avanza y la marca del paso se desliza.
+- La bitácora del préstamo se dibuja de arriba abajo y la gráfica de devoluciones a tiempo crece al aparecer.
+- Las fotos de la ficha se acercan al pasar el cursor; en Inventario las tarjetas entran una tras otra.
+
+## 2026-12-31 — Presupuestos se mueve: barras, pestañas y validación
+
+### Actualizado
+
+- Las barras de meta, de presupuesto por creador y de mayores gastos se llenan al aparecer.
+- En «Gastos» y en las pestañas de Administración, la marca de lo elegido se desliza.
+- Al aprobar, rechazar o eliminar un ticket, la fila queda marcada con una palomita y sale de la cola, sin que la tabla se vuelva a cargar.
+
+### Corregido
+
+- El Dashboard ya no se desliza hacia los lados en teléfonos muy angostos.
+
 ## 2026-12-31 — La aplicación se mueve: carga, esqueletos y tarjetas
 
 ### Actualizado

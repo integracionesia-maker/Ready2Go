@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { fetchTickets } from "@/api";
-import { SectionCard, formatMXN, usePageTitle } from "@/design";
+import { SectionCard, formatMXN, usePageTitle, BarraDeAvance } from "@/design";
 import { usePermisos } from "@/modules/equipos/permisos/usePermisos";
 import { Acciones, Pendientes, Saludo } from "@/shell/inicio/Portada";
 import {
@@ -93,9 +93,7 @@ function MiPresupuesto({ creator }) {
             </div>
 
             <div className="mt-4">
-              <div className="h-2.5 w-full overflow-hidden rounded-full" style={{ background: "var(--go-surface-sunken)" }}>
-                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: barColor }} />
-              </div>
+              <BarraDeAvance pct={pct} color={barColor} fondo="var(--go-surface-sunken)" className="h-2.5 rounded-full" retraso={0.15} />
               <p className="mt-1.5 font-body text-xs" style={{ color: "var(--go-text-secondary)" }}>
                 {pct.toFixed(0)}% del ciclo utilizado
               </p>

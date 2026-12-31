@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import { EmptyState, GlassPanel, SkeletonShimmer, useToast, usePageTitle, EsqueletoDePantalla } from "@/design";
 import { esCodigo, fetchBrands, fetchCreators } from "@/api";
+import { springSnappy } from "@/design/motion";
 import { useAuth } from "@/context/AuthContext";
 import {
   createLoan,
@@ -38,6 +40,13 @@ export default function NuevoPrestamoPage() {
 
   const [loan, setLoan] = useState(null);
   const [paso, setPaso] = useState(1);
+  // Hacia dónde se movió la persona, para que el paso entre desde ese lado.
+  const [pasoVisto, setPasoVisto] = useState(1);
+  const [sentido, setSentido] = useState("adelante");
+  if (paso !== pasoVisto) {
+    setPasoVisto(paso);
+    setSentido(paso > pasoVisto ? "adelante" : "atras");
+  }
 
   // Los beneficiarios reales son los creadores (I9, 07/09/2026): si quien
   // llena el formulario ya ES un creador, el beneficiario es él mismo, sin
@@ -356,13 +365,16 @@ export default function NuevoPrestamoPage() {
         {PASOS.map((label, i) => (
           <div key={label} className="flex items-center gap-1 sm:gap-2">
             <span
-              className="flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold"
+              className="relative flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors duration-300"
               style={{
-                background: paso === i + 1 ? "var(--go-orange)" : "var(--go-surface)",
+                background: "var(--go-surface)",
                 color: paso === i + 1 ? "#fff" : "var(--go-text-secondary)",
               }}
             >
-              {i + 1}
+              {paso === i + 1 && (
+                <motion.span layoutId="paso-actual" aria-hidden="true" className="absolute inset-0" style={{ background: "var(--go-orange)", borderRadius: 999 }} transition={springSnappy} />
+              )}
+              <span className="relative z-10">{i + 1}</span>
             </span>
             <span
               className="hidden font-body text-xs sm:inline"
@@ -370,13 +382,20 @@ export default function NuevoPrestamoPage() {
             >
               {label}
             </span>
-            {i < PASOS.length - 1 && <span className="h-px w-3 sm:w-6" style={{ background: "var(--go-border)" }} />}
+            {i < PASOS.length - 1 && (
+              <span className="relative h-px w-3 sm:w-6" style={{ background: "var(--go-border)" }}>
+                <span
+                  className="absolute inset-0 origin-left transition-transform duration-500 motion-reduce:transition-none"
+                  style={{ background: "var(--go-orange)", transform: `scaleX(${paso > i + 1 ? 1 : 0})` }}
+                />
+              </span>
+            )}
           </div>
         ))}
       </div>
 
       {paso === 1 && (
-        <GlassPanel as="form" onSubmit={handleSubmitPaso1} className="mx-auto max-w-xl space-y-4 p-5">
+        <GlassPanel as="form" onSubmit={handleSubmitPaso1} className={`go-paso-${sentido} mx-auto max-w-xl space-y-4 p-5`}>
           <div>
             <p className="go-eyebrow mb-1.5">Solicitado por</p>
             <p className="font-body text-sm" style={{ color: "var(--go-text-primary)" }}>
@@ -510,7 +529,7 @@ export default function NuevoPrestamoPage() {
       )}
 
       {paso === 2 && loan && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className={`go-paso-${sentido} grid grid-cols-1 gap-6 lg:grid-cols-2`}>
           <section>
             <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-[0.06em]" style={{ color: "var(--go-text-primary)" }}>
               Equipos disponibles
@@ -601,7 +620,7 @@ export default function NuevoPrestamoPage() {
       )}
 
       {paso === 3 && loan && (
-        <div className="space-y-6">
+        <div className={`go-paso-${sentido} space-y-6`}>
           {loan.items.map((it) => (
             <GlassPanel key={it.id} className="p-4">
               <p className="mb-3 font-display text-sm font-semibold" style={{ color: "var(--go-text-primary)" }}>

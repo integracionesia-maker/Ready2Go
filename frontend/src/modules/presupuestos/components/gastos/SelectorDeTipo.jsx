@@ -1,4 +1,7 @@
+import { useId } from "react";
+import { motion } from "motion/react";
 import { formatMXN, useCuentaAnimada } from "@/design";
+import { springSnappy } from "@/design/motion";
 import SkeletonShimmer from "@/design/SkeletonShimmer";
 import { PESTANAS } from "../../utils/gastos";
 
@@ -14,6 +17,7 @@ function Cifra({ valor }) {
  * para que no se confunda con los botones naranjas.
  */
 export default function SelectorDeTipo({ actual, resumen, cargando = false, onCambiar }) {
+  const marca = useId();
   return (
     <div role="group" aria-label="Qué gastos ver" className="go-segmentos grid grid-cols-2 gap-1 lg:grid-cols-4">
       {PESTANAS.map((p) => {
@@ -28,7 +32,10 @@ export default function SelectorDeTipo({ actual, resumen, cargando = false, onCa
             className="go-segmento min-w-0 px-3.5 py-2.5 text-left"
             style={{ "--go-segmento-acento": ACENTOS[p.id] }}
           >
-            <span className="flex flex-wrap items-center justify-between gap-x-2">
+            {p.id === actual && (
+              <motion.span layoutId={marca} aria-hidden="true" className="go-segmento-marca" style={{ borderRadius: "var(--go-radius)" }} transition={springSnappy} />
+            )}
+            <span className="relative z-10 flex flex-wrap items-center justify-between gap-x-2">
               <span className="flex items-center gap-2 font-display text-sm font-bold tracking-wide">
                 <span aria-hidden="true" className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: ACENTOS[p.id] }} />
                 {p.titulo}
@@ -37,7 +44,7 @@ export default function SelectorDeTipo({ actual, resumen, cargando = false, onCa
                 {cargando ? "" : cuantos === 1 ? "1 movimiento" : `${cuantos} movimientos`}
               </span>
             </span>
-            <span className="mt-0.5 block truncate font-display text-lg font-bold tracking-tight sm:text-xl">
+            <span className="relative z-10 mt-0.5 block truncate font-display text-lg font-bold tracking-tight sm:text-xl">
               {cargando ? <SkeletonShimmer className="my-1 h-5 w-28 max-w-full" /> : <Cifra valor={total} />}
             </span>
           </button>

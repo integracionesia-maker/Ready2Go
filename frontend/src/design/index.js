@@ -43,3 +43,7 @@ export {
   EsqueletoTabla,
   EsqueletoTarjetas,
 } from "./Esqueletos";
+export { default as BarraDeAvance } from "./BarraDeAvance";
+export { default as Palomita } from "./Palomita";
+export { default as Pestanas } from "./Pestanas";
+export { default as useFilasResueltas, claseDeFila } from "./useFilasResueltas";
