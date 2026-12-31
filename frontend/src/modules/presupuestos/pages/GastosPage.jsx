@@ -28,7 +28,7 @@ import {
   operationalExpenseFileUrl,
   listRubros,
 } from "@/api";
-import { MediaViewer, usePageTitle, formatMXN } from "@/design";
+import { Esqueleto, EsqueletoTabla, MediaViewer, usePageTitle, formatMXN } from "@/design";
 import { useAuth } from "@/context/AuthContext";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 import { ADMIN_ROLES, PRESUPUESTOS_ROLES } from "../roles";
@@ -214,7 +214,7 @@ export default function GastosPage({ brands = [], onChange }) {
         }
       />
 
-      {completo && !error && <SelectorDeTipo actual={pestana} resumen={resumen} onCambiar={cambiarPestana} />}
+      {completo && !error && <SelectorDeTipo actual={pestana} resumen={resumen} cargando={loading} onCambiar={cambiarPestana} />}
 
       {/* ── Filtros y, debajo, lo que se va a descargar ─────────────── */}
       <section className="go-card flex flex-col gap-2.5 !p-3" aria-label="Filtros">
@@ -280,9 +280,9 @@ export default function GastosPage({ brands = [], onChange }) {
       )}
 
       {loading && (
-        <div className="py-16 text-center font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-          Cargando gastos...
-        </div>
+        <Esqueleto texto="Cargando gastos...">
+          <EsqueletoTabla />
+        </Esqueleto>
       )}
 
       {!loading && !error && lista.length === 0 && (

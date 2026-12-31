@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { EmptyState, SkeletonShimmer, useToast, usePageTitle } from "@/design";
+import { EmptyState, useToast, usePageTitle, EsqueletoDePantalla } from "@/design";
 import { esCodigo } from "@/api";
 import { fetchLoans, fetchLoanById, authorizeDelivery, fetchTitularFirmaEquipo } from "../api";
 import { usePermisos } from "../permisos/usePermisos";
@@ -104,13 +104,7 @@ export default function AprobacionesPage() {
   }
 
   if (loading) {
-    return (
-      <div className="space-y-3">
-        {[0, 1, 2].map((i) => (
-          <SkeletonShimmer key={i} className="h-24 w-full" />
-        ))}
-      </div>
-    );
+    return <EsqueletoDePantalla tipo="lista" />;
   }
 
   if (permisosNoDisponibles) {

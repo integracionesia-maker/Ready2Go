@@ -140,9 +140,15 @@
 **Observatorio:** #2732 (entregable #658).
 **Pendiente o bloqueo:** despliegue por confirmar.
 
+### 2026-12-31 — Personalidad, fase 1: arranque, esqueletos y movimiento (Presupuestos y Equipos)
+**Qué se hizo:** plan por fases en `docs/diseno/plan-personalidad.md` y su fase 1, con la luz verde de Jose que confirmó Damián. Se corrigieron dos fallas de pruebas que ya venían (servidor de desarrollo de las pruebas y conteo de «Versión actual»).
+**Evidencia:** unitarias del frontend y las pruebas de navegador en verde; capturas en claro, oscuro y teléfono con una copia de la base local.
+**Observatorio:** #2734 (entregable #660); #2732 cerrada con el commit `19597a8`.
+**Pendiente o bloqueo:** fase 1 en commit local, sin desplegar; faltan las fases 2 a 4.
+
 ### 2026-12-31 — Reporte del Dashboard en tres apartados y reporte de diciembre
-**Qué se hizo:** el reporte descargable pasa a Resumen, Caja chica y Gastos generales, con «Ver todos» en las listas. Se generó el de diciembre con datos de producción en solo lectura. Damián pidió subirlo a la página, solo este cambio.
-**Evidencia:** 38 pruebas del reporte en verde; cifras iguales a las del reporte que descargó la página el 30/12.
+**Qué se hizo:** el reporte descargable pasa a Resumen, Caja chica y Gastos generales, con «Ver todos» en las listas. Se generó el de diciembre con datos de producción en solo lectura y, a pedido de Damián, se desplegó solo este cambio.
+**Evidencia:** commit `e499097` (en `master`, `53979b7`); 119 pruebas del Dashboard en verde; en producción el reporte trae los tres apartados y las mismas cifras.
 **Observatorio:** #2736 (entregable #661).
 **Pendiente o bloqueo:** la pantalla «Gastos» y las animaciones siguen sin desplegar.
 

@@ -3,4 +3,6 @@
 import { mergeConfig } from "vite";
 import base from "../../vite.config.js";
 
-export default mergeConfig(base, { cacheDir: "node_modules/.vite-e2e" });
+// `vite.config.js` exporta una función (depende de si compila o sirve).
+export default (entorno) =>
+  mergeConfig(typeof base === "function" ? base(entorno) : base, { cacheDir: "node_modules/.vite-e2e" });

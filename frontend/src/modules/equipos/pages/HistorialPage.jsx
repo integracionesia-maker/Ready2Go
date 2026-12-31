@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { EmptyState, SkeletonShimmer, useToast, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { EmptyState, useToast, usePageTitle, SortableHeaderCell, useSortable, EsqueletoDePantalla } from "@/design";
 import { esCodigo, ApiError } from "@/api";
 import { fetchLoans, fetchLoansExport } from "../api";
 import { usePermisos } from "../permisos/usePermisos";
@@ -126,13 +126,7 @@ export default function HistorialPage() {
   const rangeEnd = resultado ? Math.min(offset + limit, resultado.total) : 0;
 
   if (loading && !resultado) {
-    return (
-      <div className="space-y-3">
-        {[0, 1, 2].map((i) => (
-          <SkeletonShimmer key={i} className="h-16 w-full" />
-        ))}
-      </div>
-    );
+    return <EsqueletoDePantalla tipo="lista" />;
   }
 
   if (permisosNoDisponibles) {

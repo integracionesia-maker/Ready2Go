@@ -115,7 +115,7 @@ test.describe("Actualización automática de la app", () => {
 
     const panel = page.getByRole("dialog", { name: "Historial de versiones" });
     await expect(panel).toBeVisible();
-    await expect(panel.getByText("Versión actual")).toHaveCount(1);
+    await expect(panel.getByText("Versión actual", { exact: true })).toHaveCount(1);
     await expect(panel.getByTestId("historial-versiones").locator("li").first()).toBeVisible();
     expect(await panel.getByTestId("historial-versiones").locator("li").count()).toBeGreaterThan(3);
 

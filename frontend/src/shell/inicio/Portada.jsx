@@ -95,7 +95,7 @@ export function Pendientes({ items, cargando = false, errores = [] }) {
       )}
 
       {items.length > 0 && (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <ul className="go-cascada grid grid-cols-1 gap-3 md:grid-cols-2">
           {items.map((p) => {
             const tono = TONOS[p.tono] || TONOS.neutro;
             return (

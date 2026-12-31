@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Outlet, Navigate } from "react-router-dom";
+import { Suspense, useEffect, useState } from "react";
+import { Outlet, Navigate, useLocation } from "react-router-dom";
+import { EsqueletoDePantalla } from "@/design";
 import Header from "@/modules/presupuestos/components/Header";
 import EquiposSidebar from "./components/EquiposSidebar";
 import BarraMovil from "@/shell/barra/BarraMovil";
@@ -18,7 +19,15 @@ const ESTADOS_ABIERTOS_NO_TERMINALES = ["borrador", "cancelado"];
  *
  * Si el usuario no tiene ningún permiso de Equipos, se redirige a la raíz.
  */
+const ESQUELETO_DE = {
+  "/equipos": "inicio",
+  "/equipos/dashboard": "dashboardEquipos",
+  "/equipos/inventario": "inventario",
+  "/equipos/nuevo": "asistente",
+};
+
 export default function EquiposLayout() {
+  const { pathname } = useLocation();
   const { user } = useAuth();
   const { puede } = usePermisos();
   const permisos = user?.permisos || {};
@@ -81,7 +90,9 @@ export default function EquiposLayout() {
       />
 
       <MarcoDePagina contraido={sidebarCollapsed}>
-        <Outlet />
+        <Suspense fallback={<EsqueletoDePantalla tipo={ESQUELETO_DE[pathname] || "lista"} />}>
+          <Outlet />
+        </Suspense>
       </MarcoDePagina>
 
       <BarraMovil

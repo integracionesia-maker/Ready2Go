@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { EmptyState, GlassPanel, SkeletonShimmer, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { EmptyState, GlassPanel, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoDePantalla } from "@/design";
 import { esCodigo } from "@/api";
 import { fetchEquipmentList } from "../api";
 import { usePermisos } from "../permisos/usePermisos";
@@ -133,13 +133,7 @@ export default function InventarioPage() {
   const rangeEnd = resultado ? Math.min(filtros.offset + filtros.limit, resultado.total) : 0;
 
   if (loading && !resultado) {
-    return (
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <SkeletonShimmer key={i} className="h-32" />
-        ))}
-      </div>
-    );
+    return <EsqueletoDePantalla tipo="inventario" />;
   }
 
   if (permisosNoDisponibles) {

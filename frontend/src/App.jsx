@@ -5,7 +5,7 @@ import PresupuestosLayout from "./modules/presupuestos/PresupuestosLayout";
 import AppShell from "./shell/AppShell";
 import AppUpdater from "./shell/actualizacion/AppUpdater";
 import EquiposLayout from "./modules/equipos/EquiposLayout";
-import { NotFoundPage, QaBanner, ScrollToTop, SkeletonShimmer } from "@/design";
+import { NotFoundPage, PantallaDeArranque, QaBanner, ScrollToTop } from "@/design";
 
 const LoginPage = lazy(() => import("./modules/presupuestos/pages/LoginPage"));
 const InstalarPage = lazy(() => import("./shell/instalacion/InstalarPage"));
@@ -42,7 +42,7 @@ export default function App() {
       <Route
         path="/login"
         element={
-          <Suspense fallback={<div className="min-h-screen" />}>
+          <Suspense fallback={<PantallaDeArranque />}>
             <LoginPage />
           </Suspense>
         }
@@ -51,7 +51,7 @@ export default function App() {
       <Route
         path="/instalar"
         element={
-          <Suspense fallback={<div className="min-h-screen" />}>
+          <Suspense fallback={<PantallaDeArranque />}>
             <InstalarPage />
           </Suspense>
         }
@@ -80,11 +80,7 @@ export default function App() {
           )}
           <Route
             path="/equipos"
-            element={
-              <Suspense fallback={<SkeletonShimmer className="h-64 w-full" />}>
-                <EquiposLayout />
-              </Suspense>
-            }
+            element={<EquiposLayout />}
           >
             <Route index element={<InicioPage />} />
             <Route path="dashboard" element={<DashboardEquiposPage />} />

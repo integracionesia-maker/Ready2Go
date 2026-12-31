@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchRoles, fetchUserRoles, grantUserRole, revokeUserRole } from "@/api";
-import { EmptyState, useToast } from "@/design";
+import { EmptyState, useToast, EsqueletoLineas } from "@/design";
 
 const ROLE_LABELS = {
   superadmin: "Superadministrador",
@@ -166,9 +166,7 @@ export default function UserRoleAssignment({ users }) {
       )}
 
       {selectedUserId && userRolesLoading && (
-        <p className="font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-          Cargando...
-        </p>
+        <EsqueletoLineas n={3} />
       )}
 
       {selectedUserId && !userRolesLoading && userRoles && (

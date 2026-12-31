@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { EmptyState, GlassPanel, SkeletonShimmer, Timeline, MediaViewer, usePageTitle } from "@/design";
+import { EmptyState, GlassPanel, Timeline, MediaViewer, usePageTitle, EsqueletoDePantalla } from "@/design";
 import { esCodigo } from "@/api";
 import { useAuth } from "@/context/AuthContext";
 import { fetchLoanByFolio, fetchTitularFirmaEquipo, mediaUrl, loanResponsivaUrl, updateFechaRegresoEsperada } from "../api";
@@ -156,12 +156,7 @@ export default function FichaPrestamoPage() {
   }
 
   if (loading) {
-    return (
-      <div className="space-y-4">
-        <SkeletonShimmer className="h-10 w-64" />
-        <SkeletonShimmer className="h-48 w-full" />
-      </div>
-    );
+    return <EsqueletoDePantalla tipo="ficha" />;
   }
 
   if (permisosNoDisponibles) {

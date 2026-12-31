@@ -11,6 +11,15 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 - El reporte descargable ahora tiene tres apartados: Resumen, Caja chica (creadores y otros gastos) y Gastos generales (lo que en la aplicación son los gastos operativos).
 - Las listas de mayores gastos muestran los 5 más grandes y, con «Ver todos», el resto.
 
+## 2026-12-31 — La aplicación se mueve: carga, esqueletos y tarjetas
+
+### Actualizado
+
+- Al abrir GOCreate aparece una pantalla de carga con el logo, en lugar de la pantalla en blanco.
+- Mientras llegan los datos se ve la forma de cada pantalla en gris, en Presupuestos y en Equipos.
+- Las tarjetas responden al pasar el puntero y los botones al presionarlos; el contenido entra con un movimiento suave y los totales de «Gastos» cuentan.
+- Quien tiene activado «reducir movimiento» en su equipo no ve desplazamientos.
+
 ## 2026-12-31 — Todos los gastos en una sola pantalla: «Gastos»
 
 ### Actualizado

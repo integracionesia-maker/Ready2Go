@@ -123,7 +123,7 @@ function MiPresupuesto({ creator }) {
             { label: "Aprobados", value: counts.aprobado, punto: "var(--go-success)" },
             { label: "Rechazados", value: counts.rechazado, punto: "var(--go-error)" },
           ].map((c) => (
-            <div key={c.label} className="go-card flex min-w-0 flex-col items-center !p-3">
+            <div key={c.label} className="go-card go-alzable flex min-w-0 flex-col items-center !p-3">
               <span className="font-mono text-2xl font-semibold" style={{ color: "var(--go-text-primary)" }}>
                 {c.value}
               </span>
@@ -193,7 +193,7 @@ export default function HomePage({
       )}
       {isCreator && !sinDatos && <MiPresupuesto creator={myCreator} />}
       {tarjetas.length > 0 && (
-        <nav aria-label="Accesos" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <nav aria-label="Accesos" className="go-cascada grid grid-cols-1 gap-3 sm:grid-cols-2">
           {tarjetas.map((s) => (
             <SectionCard key={s.to} {...s} />
           ))}

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { GlassPanel, InfoTooltip, formatMXN } from "@/design";
+import { GlassPanel, InfoTooltip, formatMXN, EsqueletoLineas } from "@/design";
 import { fetchMonthlyEstimates, updateMonthlyEstimate } from "@/api";
 
 const MESES = [
@@ -239,9 +239,7 @@ export default function MonthlyEstimateCard() {
       )}
 
       {loading ? (
-        <p className="py-6 text-center font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-          Cargando…
-        </p>
+        <EsqueletoLineas n={3} />
       ) : (
         <div className="grid gap-8 sm:grid-cols-2">
           {CATEGORIAS.map(({ key, label, info }) => (

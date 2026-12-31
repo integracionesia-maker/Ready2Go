@@ -3,7 +3,7 @@ import { createCreator, updateCreator, createBrand, updateBrand, fetchCreatorCyc
 import { useAuth } from "@/context/AuthContext";
 import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import Modal from "./Modal";
-import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoLineas } from "@/design";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
 
 const CREATOR_COLUMNS = [
@@ -995,9 +995,7 @@ export default function AdminView({ creators, brands, onChange }) {
         >
           <div className="space-y-4 px-4 sm:px-6 py-5">
             {cycleHistoryLoading ? (
-              <p className="font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-                Cargando...
-              </p>
+              <EsqueletoLineas n={4} />
             ) : cycleHistory.length === 0 ? (
               <p className="font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
                 Sin ciclos registrados todavía.

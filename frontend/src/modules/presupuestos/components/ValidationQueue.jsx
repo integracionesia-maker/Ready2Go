@@ -5,7 +5,7 @@ import { PRIORITY_BADGE_CLASS, PRIORITY_LABELS } from "../utils/priority";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 import MediaViewerModal from "./MediaViewerModal";
 import Modal from "./Modal";
-import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoTabla } from "@/design";
 
 import { formatMXN } from "@/design";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
@@ -188,9 +188,7 @@ export default function ValidationQueue({ onChange }) {
       {errorBanner}
 
       {loading ? (
-        <p className="font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-          Cargando...
-        </p>
+        <EsqueletoTabla />
       ) : tickets.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
           <svg className="mb-4 h-12 w-12" fill="none" stroke="currentColor" strokeWidth={1} viewBox="0 0 24 24">

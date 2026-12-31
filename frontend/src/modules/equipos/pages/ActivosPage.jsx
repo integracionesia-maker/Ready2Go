@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { EmptyState, SkeletonShimmer, useToast, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { EmptyState, useToast, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoDePantalla } from "@/design";
 import { esCodigo } from "@/api";
 import { fetchLoans, fetchLoanById, loanResponsivaUrl } from "../api";
 import { usePermisos } from "../permisos/usePermisos";
@@ -130,13 +130,7 @@ export default function ActivosPage() {
   }
 
   if (loading) {
-    return (
-      <div className="space-y-3">
-        {[0, 1, 2].map((i) => (
-          <SkeletonShimmer key={i} className="h-16 w-full" />
-        ))}
-      </div>
-    );
+    return <EsqueletoDePantalla tipo="lista" />;
   }
 
   if (permisosNoDisponibles) {

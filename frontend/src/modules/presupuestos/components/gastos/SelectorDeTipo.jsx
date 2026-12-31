@@ -1,14 +1,19 @@
-import { formatMXN } from "@/design";
+import { formatMXN, useCuentaAnimada } from "@/design";
+import SkeletonShimmer from "@/design/SkeletonShimmer";
 import { PESTANAS } from "../../utils/gastos";
 
 const ACENTOS = { todo: "var(--go-text-primary)", tickets: "#8B6FE8", generales: "var(--go-orange)", operativos: "#00A3B6" };
+
+function Cifra({ valor }) {
+  return formatMXN(useCuentaAnimada(valor));
+}
 
 /**
  * El interruptor de la pantalla «Gastos»: cambia la lista y de paso dice cuánto suma cada tipo
  * con los filtros puestos. Lo elegido se levanta sobre un riel neutro, sin relleno de color,
  * para que no se confunda con los botones naranjas.
  */
-export default function SelectorDeTipo({ actual, resumen, onCambiar }) {
+export default function SelectorDeTipo({ actual, resumen, cargando = false, onCambiar }) {
   return (
     <div role="group" aria-label="Qué gastos ver" className="go-segmentos grid grid-cols-2 gap-1 lg:grid-cols-4">
       {PESTANAS.map((p) => {
@@ -29,11 +34,11 @@ export default function SelectorDeTipo({ actual, resumen, onCambiar }) {
                 {p.titulo}
               </span>
               <span className="font-body text-xs" style={{ color: "var(--go-text-muted)" }}>
-                {cuantos === 1 ? "1 movimiento" : `${cuantos} movimientos`}
+                {cargando ? "" : cuantos === 1 ? "1 movimiento" : `${cuantos} movimientos`}
               </span>
             </span>
             <span className="mt-0.5 block truncate font-display text-lg font-bold tracking-tight sm:text-xl">
-              {formatMXN(total)}
+              {cargando ? <SkeletonShimmer className="my-1 h-5 w-28 max-w-full" /> : <Cifra valor={total} />}
             </span>
           </button>
         );

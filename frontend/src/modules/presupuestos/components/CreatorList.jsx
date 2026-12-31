@@ -127,9 +127,9 @@ export default function CreatorList({ creators }) {
     <div className="go-pagina">
       <CabeceraDePagina subtitulo={`${activos.length} activos · ciclo vigente por creador`} />
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="go-cascada grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {activos.map((c) => (
-          <GlassPanel key={c.id} className="p-5">
+          <GlassPanel key={c.id} className="go-alzable p-5">
             {/* ── Avatar + name ──────────────────────────────────── */}
             <div className="mb-4 flex items-center gap-3">
               <div

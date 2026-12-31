@@ -24,7 +24,7 @@ const SOLO_SUPERADMIN = ["asignaciones", "correo"];
  * (Asignaciones) y las cuentas superadmin siguen siendo solo de superadmin (R4),
  * igual que la configuracion del Correo. `?tab=` abre una pestaña concreta.
  */
-import { usePageTitle } from "@/design";
+import { usePageTitle, EsqueletoTabla } from "@/design";
 
 export default function SystemAdminPage({ creators, onCreatorsChange }) {
   usePageTitle("Administración del Sistema");
@@ -107,9 +107,7 @@ export default function SystemAdminPage({ creators, onCreatorsChange }) {
             {usersError}
           </div>
         ) : usersLoading ? (
-          <p className="font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-            Cargando...
-          </p>
+          <EsqueletoTabla />
         ) : (
           <UserRoleAssignment users={users} />
         ))}

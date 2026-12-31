@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchEquipmentDashboard, fetchLoans } from "../api";
 import { esCodigo } from "@/api";
 import { useAuth } from "@/context/AuthContext";
-import { GlassPanel, KpiTile, StatusDonut, EmptyState, SkeletonShimmer, usePageTitle } from "@/design";
+import { GlassPanel, KpiTile, StatusDonut, EmptyState, usePageTitle, EsqueletoDePantalla, Esqueleto, EsqueletoGrafica } from "@/design";
 import DateRangeFilter from "@/modules/presupuestos/components/DateRangeFilter";
 import LoansByMonthChart from "../components/charts/LoansByMonthChart";
 import TopEquipmentChart from "../components/charts/TopEquipmentChart";
@@ -145,19 +145,7 @@ export default function DashboardEquiposPage() {
   }, [cargarLoans]);
 
   if (loadingDashboard) {
-    return (
-      <div className="space-y-8">
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <SkeletonShimmer key={i} className="h-24" />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <SkeletonShimmer className="h-80" />
-          <SkeletonShimmer className="h-80" />
-        </div>
-      </div>
-    );
+    return <EsqueletoDePantalla tipo="dashboardEquipos" />;
   }
 
   if (permisosNoDisponibles) {
@@ -316,7 +304,7 @@ export default function DashboardEquiposPage() {
       )}
 
       {/* ── KPIs de estado actual (no dependen del filtro de fechas) ─────── */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="go-cascada grid grid-cols-2 gap-4 lg:grid-cols-5">
         <KpiTile label="Prestados" value={dashboard.prestados} accentColor="#FB670B" glass />
         <KpiTile label="Atrasados" value={dashboard.atrasados} accentColor="#E53E3E" glass />
         <KpiTile label="Pend. confirmación" value={dashboard.pendientes_confirmacion} accentColor="#F59E0B" glass />
@@ -342,13 +330,13 @@ export default function DashboardEquiposPage() {
       {loansForbidden ? (
         <EmptyState title="Sin permiso para ver préstamos" message="Estas métricas requieren acceso a préstamos de equipo." />
       ) : loadingLoans ? (
-        <div className="space-y-6">
-          <SkeletonShimmer className="h-80" />
+        <Esqueleto className="!space-y-6">
+          <EsqueletoGrafica />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <SkeletonShimmer className="h-80" />
-            <SkeletonShimmer className="h-80" />
+            <EsqueletoGrafica />
+            <EsqueletoGrafica />
           </div>
-        </div>
+        </Esqueleto>
       ) : (
         <>
           <GlassPanel as="section" className="p-4 sm:p-6">

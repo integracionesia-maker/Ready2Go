@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { GlassPanel, KpiTile, InfoTooltip, ICONS, usePageTitle } from "@/design";
+import { GlassPanel, KpiTile, InfoTooltip, ICONS, usePageTitle , EsqueletoDePantalla } from "@/design";
 import DateRangeFilter from "./DateRangeFilter";
 import MonthlyEstimateCard from "./MonthlyEstimateCard";
 import MonthlySpendChart from "./charts/MonthlySpendChart";
@@ -281,23 +281,7 @@ export default function Dashboard({ kpi, dateRange, onDateRangeChange }) {
       )}
 
       {/* ── Loading ───────────────────────────────────────────────────── */}
-      {loading && (
-        <div className="flex items-center justify-center py-16">
-          <div
-            className="h-8 w-8 animate-spin rounded-full border-[3px]"
-            style={{
-              borderColor: "var(--go-border)",
-              borderTopColor: "var(--go-orange)",
-            }}
-          />
-          <span
-            className="ml-3 font-body text-sm"
-            style={{ color: "var(--go-text-secondary)" }}
-          >
-            Cargando dashboard...
-          </span>
-        </div>
-      )}
+      {loading && <EsqueletoDePantalla tipo="dashboard" texto="Cargando dashboard..." />}
 
       {!loading && (
         <>
@@ -307,7 +291,7 @@ export default function Dashboard({ kpi, dateRange, onDateRangeChange }) {
           <MonthlyEstimateCard />
 
           {/* ── KPI row 1: Cumulative ─────────────────────────────────── */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="go-cascada grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <KpiTile
               label="Presupuesto Total"
               value={kpi ? kpi.total_budget : "—"}
@@ -346,7 +330,7 @@ export default function Dashboard({ kpi, dateRange, onDateRangeChange }) {
           </div>
 
           {/* ── KPI row 2: Period-specific ────────────────────────────── */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="go-cascada grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <KpiTile
               label="Gastado en el Período"
               value={summary ? summary.total_spent : "—"}
@@ -426,7 +410,7 @@ export default function Dashboard({ kpi, dateRange, onDateRangeChange }) {
           </div>
 
           {/* ── KPI row 3: Gastos Operativos (fusionados con Gastos Generales) ── */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="go-cascada grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <KpiTile
               label="Gastos Operativos"
               value={operationalTotal}

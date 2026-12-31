@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { EmptyState, GlassPanel, SkeletonShimmer, useToast, usePageTitle } from "@/design";
+import { EmptyState, GlassPanel, SkeletonShimmer, useToast, usePageTitle, EsqueletoDePantalla } from "@/design";
 import { esCodigo, fetchBrands, fetchCreators } from "@/api";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -317,12 +317,7 @@ export default function NuevoPrestamoPage() {
   }
 
   if (cargandoInicial) {
-    return (
-      <div className="space-y-4">
-        <SkeletonShimmer className="h-10 w-full" />
-        <SkeletonShimmer className="h-64 w-full" />
-      </div>
-    );
+    return <EsqueletoDePantalla tipo="asistente" />;
   }
 
   if (errorInicial) {
