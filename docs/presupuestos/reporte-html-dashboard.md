@@ -12,13 +12,24 @@ El botón **Descargar reporte** del Dashboard baja un único archivo `.html` pen
 
 ## Identidad visual
 
-**Estructura = la del HTML de referencia de marketing** (encabezado con el badge "GO", pestañas, KPI destacado + 3 KPIs, barra apilada de reparto, comparativo, alertas, etc.); lo que se aplicó encima son **solo estilos** de GOCreate (`frontend/src/design/tokens.css`, `DESIGN_SYSTEM.md`): fondo oscuro con ruido y retícula de puntos, cristal en encabezado y barra de pestañas, naranja `#FB670B` como acento, tema claro con los neutros de marca. Series: Creadores naranja, Generales turquesa, Operativos violeta (paleta de gráficas de la app). Sin emojis. No cambiar el marcado del HTML para "rediseñar": si se quiere otro look, tocar el CSS.
+**Estructura = la del HTML de referencia de marketing** (encabezado con el badge "GO", pestañas, KPI destacado + 3 KPIs, barra apilada de reparto, comparativo, alertas, etc.); lo que se aplicó encima son **solo estilos** de GOCreate (`frontend/src/design/tokens.css`, `DESIGN_SYSTEM.md`): fondo oscuro con ruido y retícula de puntos, cristal en encabezado y barra de pestañas, naranja `#FB670B` como acento, tema claro con los neutros de marca. Series: caja chica naranja (sus «Otros gastos» turquesa), gastos generales violeta (paleta de gráficas de la app). Sin emojis. No cambiar el marcado del HTML para "rediseñar": si se quiere otro look, tocar el CSS.
 
 **Autocontenido:** el archivo no incluye imágenes de diseño (ni logo) ni pide nada a internet, así que no hay nada que pueda dejar de verse al compartirlo. Viajan en base64 las fuentes y los comprobantes del desglose; las fuentes (si un visor las bloquea, cae a la fuente del sistema sin perder nada). Archivos en `backend/app/reporte_assets/`: Nunito 700/800 (display), Inter 400/600 (cuerpo), JetBrains Mono 500 (cifras) — los mismos respaldos de la app mientras llegan Blauer Nue/Conthic (si el equipo que abre el archivo las tiene instaladas, las usa primero). Nunito/Inter/JetBrains son OFL (licencia de Nunito en la misma carpeta). Para cambiar la tipografía de marca cuando lleguen los woff2: reemplazar los archivos y ajustar `_RECURSOS` en `reporte_dashboard.py`.
 
 ## Contenido
 
-Cuatro pestañas, cada una con el color de su serie: **Resumen** (KPIs, reparto del gasto, comparativo vs periodo anterior, alertas, presupuesto de creadores, top 5), **Creadores** (por responsable o por marca, tickets por día), **Gastos generales** y **Gastos operativos** (barras + chips que filtran el top 5). Cierra con "Notas sobre los datos". Modo oscuro por defecto con botón; al imprimir / "Guardar como PDF" sale en tema claro con todas las secciones seguidas.
+Tres pestañas (31/12/26, pedido de marketing): **Resumen**, **Caja chica** y **Gastos generales**. Cierra con "Notas sobre los datos". Modo oscuro por defecto con botón; al imprimir / "Guardar como PDF" sale en tema claro con todas las secciones seguidas.
+
+**Los nombres de esta exportación no son los de la app** (la app sigue igual, y las claves internas tampoco cambian):
+
+| En el reporte | En la app | Clave |
+|---|---|---|
+| Caja chica → Creadores | Tickets de creadores | `cre` |
+| Caja chica → Otros gastos | Gastos generales | `gen` |
+| Gastos generales | Gastos **operativos** | `ope` |
+
+- **Caja chica** junta creadores (tarjetas por responsable o por marca, tickets por día) y «Otros gastos por marca». **Gastos generales** muestra barras y chips por rubro.
+- Cada una de las dos cierra con su lista de mayores gastos: primero los 5 más grandes y un botón **Ver todos (N)**. Al imprimir salen todos. La lista se arma en el navegador con el desglose, sin consultas nuevas; los tickets pendientes no entran porque no suman.
 
 - Comparativo "vs mes pasado / año pasado": solo en periodo único (si no, la tarjeta se oculta y una nota lo explica).
 - Solo aparecen creadores con actividad (gastado o pendiente > 0), marcas y rubros con monto > 0.
