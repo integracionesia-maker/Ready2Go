@@ -126,11 +126,49 @@
 **Observatorio:** #2700 (entregable #654).
 **Pendiente o bloqueo:** se despliega el mismo día; vista móvil sin revisar.
 
+---
+
+### 2026-12-31 — Una sola pantalla «Gastos»
+**Qué se hizo:** `/gastos` reemplaza a Transacciones, Gastos Generales y Todos los gastos: selector grande por tipo, descarga junto a los filtros, mismas herramientas y permisos; las rutas viejas redirigen.
+**Evidencia:** 52/52 unitarias del frontend; navegador: gastos 12/12, presupuesto 9/9, auth 7/7, pantallas 20/20; 67 pruebas de correo. Capturas revisadas en oscuro, claro y teléfono.
+**Observatorio:** #2732 (entregable #658).
+**Pendiente o bloqueo:** commit y despliegue por confirmar. El Dashboard sigue comparando fechas en UTC.
+
+### 2026-12-31 — «Gastos»: interruptor sin relleno naranja y filtros en una línea
+**Qué se hizo:** a petición de Damián, la opción elegida se levanta sobre un riel neutro con una raya del color de su tipo, y los filtros caben en una línea con el periodo en un desplegable.
+**Evidencia:** pruebas de navegador de gastos, presupuesto, auth y pantallas; capturas en claro, oscuro y teléfono.
+**Observatorio:** #2732 (entregable #658).
+**Pendiente o bloqueo:** despliegue por confirmar.
+
+### 2026-12-31 — Personalidad, fase 1: arranque, esqueletos y movimiento (Presupuestos y Equipos)
+**Qué se hizo:** plan por fases en `docs/diseno/plan-personalidad.md` y su fase 1, con la luz verde de Jose que confirmó Damián. Se corrigieron dos fallas de pruebas que ya venían (servidor de desarrollo de las pruebas y conteo de «Versión actual»).
+**Evidencia:** unitarias del frontend y las pruebas de navegador en verde; capturas en claro, oscuro y teléfono con una copia de la base local.
+**Observatorio:** #2734 (entregable #660); #2732 cerrada con el commit `19597a8`.
+**Pendiente o bloqueo:** fase 1 en commit local, sin desplegar; faltan las fases 2 a 4.
+
 ### 2026-12-31 — Reporte del Dashboard en tres apartados y reporte de diciembre
-**Qué se hizo:** el reporte descargable pasa a Resumen, Caja chica y Gastos generales, con «Ver todos» en las listas. Se generó el de diciembre con datos de producción en solo lectura. Damián pidió subirlo a la página, solo este cambio.
-**Evidencia:** 38 pruebas del reporte en verde; cifras iguales a las del reporte que descargó la página el 30/12.
+**Qué se hizo:** el reporte descargable pasa a Resumen, Caja chica y Gastos generales, con «Ver todos» en las listas. Se generó el de diciembre con datos de producción en solo lectura y, a pedido de Damián, se desplegó solo este cambio.
+**Evidencia:** commit `e499097` (en `master`, `53979b7`); 119 pruebas del Dashboard en verde; en producción el reporte trae los tres apartados y las mismas cifras.
 **Observatorio:** #2736 (entregable #661).
 **Pendiente o bloqueo:** la pantalla «Gastos» y las animaciones siguen sin desplegar.
+
+### 2026-12-31 — Personalidad, fase 2: movimiento en Presupuestos
+**Qué se hizo:** barras que se llenan, marca deslizante en «Gastos» y pestañas, fila validada que sale con palomita. Se corrigió un desborde del Dashboard a 320 px que ya venía.
+**Evidencia:** 12 de 12 pruebas de navegador en verde; recorrido con una copia de la base local en claro, oscuro, 320 px y «reducir movimiento».
+**Observatorio:** #2737 (entregable #660); #2734 cerrada con `2dbaae2`.
+**Pendiente o bloqueo:** fase 2 sin desplegar; faltan las fases 3 y 4.
+
+### 2026-12-31 — Personalidad, fase 3: movimiento en Control de Equipos
+**Qué se hizo:** colas de Aprobaciones con palomita y salida, transición entre pasos del préstamo, bitácora y dona animadas, acercamiento en fotos. Las tarjetas del inventario no tienen foto, así que el acercamiento quedó en la ficha.
+**Evidencia:** 12 de 12 pruebas de navegador y 52 unitarias en verde; recorrido con una copia de la base local en claro, oscuro, 320 px y «reducir movimiento».
+**Observatorio:** #2738 (entregable #660).
+**Pendiente o bloqueo:** fases 2 y 3 sin desplegar; falta la fase 4.
+
+### 2026-12-31 — Personalidad, fase 4: detalles con carácter
+**Qué se hizo:** marca deslizante en menús, palomita al registrar y firmar, ilustraciones en pantallas vacías, entrada del inicio de sesión y fundido de tema. Las pestañas de módulo ya se deslizaban.
+**Evidencia:** 12 de 12 pruebas de navegador en verde (se ajustó la del tema para esperar el fundido) y 52 unitarias; recorrido con copia de la base local en claro, oscuro, teléfono y «reducir movimiento».
+**Observatorio:** #2739 (entregable #660).
+**Pendiente o bloqueo:** nada del plan desplegado.
 
 ---
 

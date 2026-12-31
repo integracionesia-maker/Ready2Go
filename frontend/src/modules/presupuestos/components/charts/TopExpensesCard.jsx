@@ -1,4 +1,4 @@
-import { GlassPanel, InfoTooltip, formatMXN } from "@/design";
+import { GlassPanel, InfoTooltip, formatMXN, BarraDeAvance } from "@/design";
 
 // Fecha por split manual: `new Date("YYYY-MM-DD")` se interpreta como UTC y
 // puede mostrar el día anterior en México. "2026-08-15" -> "15/08/2026".
@@ -83,19 +83,11 @@ export default function TopExpensesCard({ data = [] }) {
                   </span>
                 </div>
               </div>
-              <div
-                className="mt-2 h-1.5 w-full overflow-hidden rounded-full"
-                style={{ background: "var(--go-border)" }}
-                aria-hidden="true"
-              >
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${max > 0 ? Math.max((item.monto / max) * 100, 4) : 0}%`,
-                    background: "var(--go-orange)",
-                  }}
-                />
-              </div>
+              <BarraDeAvance
+                pct={max > 0 ? Math.max((item.monto / max) * 100, 4) : 0}
+                color="var(--go-orange)"
+                className="mt-2 h-1.5 rounded-full"
+              />
             </li>
           ))}
         </ul>

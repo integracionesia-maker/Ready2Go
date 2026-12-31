@@ -173,8 +173,8 @@ test.describe.serial("Flujo de autenticación por rol", () => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/403/);
 
-    await page.goto("/transacciones");
-    await expect(page.getByText("Historial de Transacciones")).toBeVisible();
+    await page.goto("/gastos");
+    await expect(page.getByText("Tus tickets, su estado y comprobantes.")).toBeVisible();
 
     await page.goto("/perfil");
     await expect(page.getByText("Mi ciclo de presupuesto")).toBeVisible();

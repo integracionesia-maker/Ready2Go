@@ -210,8 +210,8 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
   test("creador ve el motivo de rechazo y vuelve a subir el ticket", async ({ page }) => {
     await login(page, CREADOR.username, CREADOR.newPassword);
 
-    await page.goto("/transacciones");
-    await page.locator("select").nth(2).selectOption("rechazado"); // orden de filtros: Marca, Prioridad, Estado
+    await page.goto("/gastos?ver=tickets");
+    await page.locator("#gastos-estado").selectOption("rechazado");
     const rejectedRow = page.locator("tr", { hasText: BRAND_NAME });
     await expect(rejectedRow).toBeVisible();
     const badge = rejectedRow.getByText("Rechazado");
@@ -266,8 +266,9 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
 
     const initialTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
     await page.click('button[aria-label*="Cambiar a tema"]');
+    // El cambio entra con fundido (View Transitions): se aplica un instante después del clic.
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme", initialTheme);
     const toggledTheme = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
-    expect(toggledTheme).not.toBe(initialTheme);
 
     await page.reload();
     await page.waitForLoadState("networkidle");
@@ -321,7 +322,7 @@ test.describe.serial("Flujo completo de negocio (R1-R11)", () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await login(page, CREADOR.username, CREADOR.newPassword);
 
-    for (const path of ["/", "/transacciones", "/perfil"]) {
+    for (const path of ["/", "/gastos", "/perfil"]) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const overflow = await page.evaluate(() => ({

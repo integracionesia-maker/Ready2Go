@@ -1,17 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { PantallaDeArranque } from "@/design";
 import LoadingScreen from "./LoadingScreen";
-
-function FullScreenSpinner() {
-  return (
-    <div className="flex min-h-screen items-center justify-center">
-      <div
-        className="h-10 w-10 animate-spin rounded-full border-[3px]"
-        style={{ borderColor: "var(--go-border)", borderTopColor: "var(--go-orange)" }}
-      />
-    </div>
-  );
-}
 
 /**
  * Guard de rutas: sin sesión -> /login (preservando destino); con sesión pero
@@ -28,7 +18,7 @@ export default function ProtectedRoute({ roles, allow, children }) {
   const location = useLocation();
 
   if (loading) {
-    return <FullScreenSpinner />;
+    return <PantallaDeArranque />;
   }
 
   if (networkError) {

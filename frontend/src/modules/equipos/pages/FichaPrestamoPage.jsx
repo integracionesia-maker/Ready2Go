@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { EmptyState, GlassPanel, SkeletonShimmer, Timeline, MediaViewer, usePageTitle } from "@/design";
+import { EmptyState, GlassPanel, Timeline, MediaViewer, usePageTitle, EsqueletoDePantalla } from "@/design";
 import { esCodigo } from "@/api";
 import { useAuth } from "@/context/AuthContext";
 import { fetchLoanByFolio, fetchTitularFirmaEquipo, mediaUrl, loanResponsivaUrl, updateFechaRegresoEsperada } from "../api";
@@ -82,11 +82,11 @@ function Miniatura({ mediaId, label, onExpand }) {
     <button
       type="button"
       onClick={() => onExpand(mediaId, label)}
-      className="h-24 w-24 shrink-0 overflow-hidden rounded-go border"
+      className="group h-24 w-24 shrink-0 overflow-hidden rounded-go border"
       style={{ borderColor: "var(--go-border)", background: "var(--go-surface)" }}
       aria-label={`Ampliar ${label}`}
     >
-      {url && <img src={url} alt={label} className="h-full w-full object-cover" onError={() => setError(true)} />}
+      {url && <img src={url} alt={label} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none" onError={() => setError(true)} />}
     </button>
   );
 }
@@ -156,18 +156,13 @@ export default function FichaPrestamoPage() {
   }
 
   if (loading) {
-    return (
-      <div className="space-y-4">
-        <SkeletonShimmer className="h-10 w-64" />
-        <SkeletonShimmer className="h-48 w-full" />
-      </div>
-    );
+    return <EsqueletoDePantalla tipo="ficha" />;
   }
 
   if (permisosNoDisponibles) {
     return (
       <EmptyState
-        title="No se pudieron resolver los permisos"
+        ilustracion="acceso" title="No se pudieron resolver los permisos"
         message="Esto es temporal — reintenta en un momento. Tu sesión sigue activa."
         action={
           <button type="button" onClick={cargar} className="btn-go mt-2">

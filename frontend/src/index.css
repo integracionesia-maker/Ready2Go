@@ -90,6 +90,36 @@
     color: var(--go-orange);
   }
 
+  /* ── Interruptor de vista: riel neutro y la opción elegida levantada ── */
+  .go-segmentos {
+    @apply rounded-go-xl border p-1;
+    background: var(--go-hover-bg);
+    border-color: var(--go-panel-border);
+  }
+  .go-segmento {
+    @apply relative rounded-go transition-colors duration-200;
+    color: var(--go-text-secondary);
+  }
+  .go-segmento:hover {
+    background: var(--go-hover-bg);
+  }
+  .go-segmento[aria-pressed="true"] {
+    background: transparent;
+    color: var(--go-text-primary);
+  }
+  /* La marca es un elemento aparte para que pueda deslizarse de uno a otro. */
+  .go-segmento-marca {
+    @apply absolute inset-0 z-0;
+    background: var(--go-segmento-activo);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18), inset 0 0 0 1px var(--go-panel-border);
+  }
+  .go-segmento-marca::after {
+    content: "";
+    @apply absolute bottom-0 left-3.5 right-3.5 rounded-full;
+    height: 3px;
+    background: var(--go-segmento-acento);
+  }
+
   /* ── GO card ──────────────────────────────────────────────────────── */
   .go-card {
     @apply rounded-go-xl border p-4 sm:p-6;
@@ -112,11 +142,25 @@
      izquierda que se ve igual con la barra contraída. */
   .go-nav-lateral a[aria-current="page"] {
     color: var(--go-acento-texto);
-    background: var(--go-activo-bg);
-    box-shadow: inset 0 0 0 1px var(--go-activo-aro);
+    background: transparent;
     font-weight: 700;
   }
-  .go-nav-lateral a[aria-current="page"]::before {
+  /* El fondo de la sección activa es un elemento aparte para que pueda
+     deslizarse; `isolation` lo deja detrás del texto del propio enlace. */
+  .go-nav-lateral a,
+  .go-barra-item {
+    position: relative;
+    isolation: isolate;
+  }
+  .go-menu-marca {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--go-activo-bg);
+    box-shadow: inset 0 0 0 1px var(--go-activo-aro);
+  }
+  .go-nav-lateral .go-menu-marca::before {
     content: "";
     position: absolute;
     left: 0;
@@ -155,6 +199,8 @@
   .go-barra-item[aria-current="page"],
   .go-barra-item[aria-expanded="true"] {
     color: var(--go-acento-texto);
+  }
+  .go-barra-item[aria-expanded="true"] {
     background: var(--go-activo-bg);
     box-shadow: inset 0 0 0 1px var(--go-activo-aro);
   }
@@ -438,8 +484,7 @@
 }
 
 /* ── SkeletonShimmer (sistema de diseño, src/design/) ─────────────────────
-   Mismo lenguaje visual que LoadingScreen: degradado naranja en movimiento,
-   no un shimmer gris genérico. */
+   Gris con un barrido de luz: imita el panel real sin información. */
 @keyframes go-skeleton-shimmer {
   0% {
     background-position: -150% 0;
@@ -449,18 +494,195 @@
   }
 }
 .go-skeleton-shimmer {
-  background: linear-gradient(
-    100deg,
-    var(--go-surface-sunken) 30%,
-    var(--go-orange-tint) 50%,
-    var(--go-surface-sunken) 70%
-  );
+  background: linear-gradient(100deg, var(--go-hueso) 30%, var(--go-hueso-brillo) 50%, var(--go-hueso) 70%);
   background-size: 250% 100%;
   animation: go-skeleton-shimmer 1.6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .go-skeleton-shimmer {
     animation: none;
-    background: var(--go-surface-sunken);
+    background: var(--go-hueso);
   }
+}
+
+/* ── Movimiento ───────────────────────────────────────────────────────────
+   Va sin @layer y al final para ganarle a `transition-colors` de Tailwind.
+   Las entradas usan `backwards`: al terminar no dejan `transform` puesto, que
+   atraparía a las ventanas `fixed` de dentro. */
+@keyframes go-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes go-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+.go-esqueleto {
+  animation: go-aparecer 200ms ease 150ms backwards;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .go-pagina > *:not(.fixed),
+  .go-cascada > * {
+    animation: go-entrada 380ms var(--go-ease) backwards;
+  }
+  .go-pagina > *:nth-child(2),
+  .go-cascada > *:nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .go-pagina > *:nth-child(3),
+  .go-cascada > *:nth-child(3) {
+    animation-delay: 100ms;
+  }
+  .go-pagina > *:nth-child(4),
+  .go-cascada > *:nth-child(4) {
+    animation-delay: 150ms;
+  }
+  .go-pagina > *:nth-child(n + 5),
+  .go-cascada > *:nth-child(n + 5) {
+    animation-delay: 200ms;
+  }
+
+  /* Lo que se puede presionar rebota; lo que solo informa apenas se eleva. */
+  a.go-card,
+  button.go-card,
+  .go-alzable {
+    transition: transform 280ms cubic-bezier(0.34, 1.7, 0.64, 1), box-shadow 200ms ease, border-color 200ms ease,
+      background-color 200ms ease;
+  }
+  .btn-go,
+  .btn-go-ghost,
+  .go-segmento {
+    transition: transform 180ms cubic-bezier(0.34, 1.7, 0.64, 1), background-color 200ms ease, color 200ms ease,
+      border-color 200ms ease;
+  }
+  .btn-go:active,
+  .btn-go-ghost:active,
+  .go-segmento:active {
+    transform: scale(0.95);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .go-alzable:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--go-sombra-alzada);
+  }
+  a.go-card:hover,
+  button.go-card:hover {
+    transform: translateY(-5px) scale(1.015);
+    box-shadow: var(--go-sombra-alzada);
+  }
+  a.go-card:active,
+  button.go-card:active {
+    transform: translateY(-1px) scale(0.99);
+  }
+}
+
+/* ── Confirmaciones: la palomita se dibuja y la fila resuelta sale de la cola ── */
+.go-palomita > * {
+  stroke-dasharray: 1;
+}
+.go-table tr.go-fila-resuelta > td {
+  background: color-mix(in srgb, var(--go-success) 10%, transparent);
+}
+/* En listas el fondo viene del `style` de cada fila: el tinte va como sombra interior. */
+li.go-fila-resuelta {
+  box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--go-success) 10%, transparent);
+}
+.go-table tr.go-fila-sale,
+li.go-fila-sale {
+  animation: go-desvanece 420ms var(--go-ease) forwards;
+}
+@keyframes go-trazo {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes go-desvanece {
+  35% { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .go-palomita > * {
+    animation: go-trazo 380ms var(--go-ease) backwards;
+  }
+  .go-palomita > path {
+    animation-delay: 180ms;
+  }
+  .go-table tr.go-fila-sale,
+  li.go-fila-sale {
+    animation-name: go-sale;
+  }
+
+  /* Pasos del asistente de préstamo. */
+  .go-paso-adelante {
+    animation: go-desde-derecha 300ms var(--go-ease) backwards;
+  }
+  .go-paso-atras {
+    animation: go-desde-izquierda 300ms var(--go-ease) backwards;
+  }
+
+  /* Línea de tiempo: el trazo baja y los eventos aparecen detrás. */
+  .go-linea-trazo {
+    transform-origin: top;
+    animation: go-baja 700ms var(--go-ease) backwards;
+  }
+  .go-linea > li {
+    animation: go-entrada 380ms var(--go-ease) backwards;
+    animation-delay: 80ms;
+  }
+  .go-linea > li:nth-child(2) {
+    animation-delay: 180ms;
+  }
+  .go-linea > li:nth-child(3) {
+    animation-delay: 280ms;
+  }
+  .go-linea > li:nth-child(4) {
+    animation-delay: 380ms;
+  }
+  .go-linea > li:nth-child(n + 5) {
+    animation-delay: 460ms;
+  }
+
+  .go-arco {
+    animation: go-arco 900ms var(--go-ease) backwards;
+  }
+}
+@keyframes go-desde-derecha {
+  from { opacity: 0; transform: translateX(16px); }
+}
+@keyframes go-desde-izquierda {
+  from { opacity: 0; transform: translateX(-16px); }
+}
+@keyframes go-baja {
+  from { transform: scaleY(0); }
+}
+@keyframes go-arco {
+  from { stroke-dasharray: 0 var(--go-largo); }
+}
+@keyframes go-sale {
+  35% { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(-32px); }
+}
+
+/* ── Ilustraciones de pantallas vacías: se dibujan una vez ─────────────── */
+.go-ilustracion path {
+  stroke-dasharray: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .go-ilustracion path {
+    animation: go-trazo 700ms var(--go-ease) backwards;
+  }
+  .go-ilustracion g + g path {
+    animation-delay: 350ms;
+  }
+}
+
+/* ── Cambio de tema con fundido (View Transitions; ver ThemeContext) ───── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
 }

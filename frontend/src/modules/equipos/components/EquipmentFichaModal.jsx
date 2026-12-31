@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { GlassModal, useToast } from "@/design";
+import { GlassModal, useToast, EsqueletoLineas } from "@/design";
 import { fetchEquipmentById, dischargeEquipment } from "../api";
 import { usePermisos } from "../permisos/usePermisos";
 import RequierePermiso from "../permisos/RequierePermiso";
@@ -60,7 +60,7 @@ export default function EquipmentFichaModal({ equipoId, onClose, onEditar, onAud
 
   return (
     <GlassModal open onClose={onClose} title={equipo ? equipo.nombre : "Ficha de equipo"}>
-      {loading && <p className="font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>Cargando...</p>}
+      {loading && <EsqueletoLineas n={5} />}
 
       {error && (
         <div

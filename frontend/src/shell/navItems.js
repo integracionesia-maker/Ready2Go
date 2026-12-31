@@ -15,11 +15,9 @@
 const PRESUPUESTOS_PATHS = [
   "/dashboard",
   "/creadores",
-  "/transacciones",
+  "/gastos",
   "/administracion",
   "/validacion",
-  "/gastos-generales",
-  "/todos-los-gastos",
 ];
 
 /** Rutas compartidas del sistema — no activan ningún tab de módulo. */

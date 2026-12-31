@@ -14,10 +14,8 @@ const SECCIONES = {
   "/": ["Inicio", "Control de Presupuestos"],
   "/dashboard": ["Dashboard", "Gastos, metas y tendencias por periodo."],
   "/creadores": ["Creadores", "Presupuesto y avance de cada creador."],
-  "/transacciones": ["Historial de transacciones", "Tickets, su estado y comprobantes."],
+  "/gastos": ["Gastos", "Tickets, gastos generales y operativos."],
   "/validacion": ["Validación de tickets", "Aprobar o rechazar tickets de creadores."],
-  "/gastos-generales": ["Gastos generales", "Gastos generales y operativos, sin creador."],
-  "/todos-los-gastos": ["Todos los gastos", "Tickets, gastos generales y operativos en una sola lista."],
   "/administracion": ["Administración", "Creadores, marcas y ciclos de presupuesto."],
   "/administracion-sistema": ["Administración del sistema", "Cuentas, roles y avisos."],
   "/auditoria": ["Auditoría del sistema", "Quién hizo qué y cuándo."],
@@ -33,7 +31,7 @@ const SECCIONES = {
 
 const ICONOS_AJENOS = {
   "/administracion-sistema": ICONOS["/administracion"],
-  "/auditoria": ICONOS["/transacciones"],
+  "/auditoria": ICONOS["/gastos"],
 };
 
 /** `null` en las rutas sin tarjeta de título (403, 404). */

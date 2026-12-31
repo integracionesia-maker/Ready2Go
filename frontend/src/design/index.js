@@ -31,3 +31,21 @@ export * as motionTokens from "./motion";
 export { useSortable } from "./useSortable";
 export { SortIcon, SortableHeaderCell } from "./SortableHeader";
 export { default as PuzzleSlider } from "./PuzzleSlider";
+export { useCuentaAnimada } from "./useCuentaAnimada";
+export { default as PantallaDeArranque } from "./PantallaDeArranque";
+export {
+  default as EsqueletoDePantalla,
+  Esqueleto,
+  EsqueletoCifras,
+  EsqueletoFilas,
+  EsqueletoGrafica,
+  EsqueletoLineas,
+  EsqueletoTabla,
+  EsqueletoTarjetas,
+} from "./Esqueletos";
+export { default as BarraDeAvance } from "./BarraDeAvance";
+export { default as Palomita } from "./Palomita";
+export { default as Pestanas } from "./Pestanas";
+export { default as useFilasResueltas, claseDeFila } from "./useFilasResueltas";
+export { default as Ilustracion } from "./Ilustracion";
+export { default as MarcaDeMenu } from "./MarcaDeMenu";

@@ -10,7 +10,7 @@ export default function KpiCard({ title, value, subtitle, accent = "orange" }) {
 
   return (
     <div
-      className="go-card flex flex-col gap-1 border-l-[3px]"
+      className="go-card go-alzable flex flex-col gap-1 border-l-[3px]"
       style={{ borderLeftColor: c.border }}
     >
       <p className="go-eyebrow">{title}</p>

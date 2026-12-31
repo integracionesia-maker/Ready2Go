@@ -109,6 +109,16 @@ de la ventana. Ninguna pantalla arma su titulo ni sus margenes a mano.
 
 ## Animacion
 
+Plan por fases: `docs/diseno/plan-personalidad.md`.
+
+- **Carga (31/12/26):** `index.html` pinta la pantalla de arranque antes de que llegue el codigo. Mientras llegan datos se usa el esqueleto **gris** de la pantalla (`EsqueletoDePantalla`, en `design/Esqueletos.jsx`), nunca un texto «Cargando…»; `LoadingScreen` queda solo para «sin conexion».
+- **Tarjetas y botones:** un `a.go-card` o `button.go-card` rebota al pasar el puntero; una tarjeta que solo informa lleva `.go-alzable`; los botones se hunden al presionar. CSS al final de `index.css`, solo con puntero fino y sin «reducir movimiento».
+- **Entradas:** los hijos de `.go-pagina` y de `.go-cascada` entran en cascada. Usar `animation-fill-mode: backwards`, nunca `both`: un `transform` que se queda atrapa las ventanas `fixed`.
+
+- **Piezas (fase 2):** una barra de avance se dibuja con `BarraDeAvance` (se llena con `transform`), las pestañas de seccion con `Pestanas` (la marca se desliza) y la confirmacion de algo decidido con `Palomita`. No repetir barras ni pestañas a mano. Una fila que se resuelve y sale de una cola usa `useFilasResueltas` (marcada, despues sale, y solo entonces se recarga sin esqueleto).
+
+- **Detalles (fase 4):** la seccion activa de un menu se marca con `MarcaDeMenu` (el elemento fijo que lo contenga lleva `layoutScroll`, o la marca salta si la pagina esta desplazada). Una pantalla vacia usa `EmptyState` con su `ilustracion` (vacio, busqueda, acceso, equipo, listo), nunca un parrafo suelto. El cambio de tema va con View Transitions.
+
 Libreria: `motion` (sucesor de framer-motion). Se usa para: entrada escalonada de KPIs y cards, transicion de layout compartido card → modal de ficha, indicador de nav tipo pildora magnetica, `AnimatePresence` en modales y toasts, contadores animados. Hover/focus/press en CSS puro — no montar JS donde no hace falta.
 
 ## Componentes del sistema (`frontend/src/design/`)

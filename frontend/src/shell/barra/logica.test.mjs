@@ -20,7 +20,7 @@ test("admin en Presupuestos: inicio, validar, equipos y nuevo ticket", () => {
 
 test("creador: sus tickets y el salto a Equipos; nada de validación ni dashboard", () => {
   const barra = de("presupuestos", "creador", { presupuestos: ["ver_propios"], ...CREADOR_EQUIPOS });
-  assert.deepEqual(barra.rutas, ["/", "/transacciones", "/equipos"]);
+  assert.deepEqual(barra.rutas, ["/", "/gastos", "/equipos"]);
 });
 
 test("creador en Equipos: sin aprobaciones, activos ni dashboard", () => {

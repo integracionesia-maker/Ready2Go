@@ -9,7 +9,7 @@ Un ticket (o gasto general) puede haberse subido por error, duplicado, o corresp
 ## Borrado lógico (soft delete)
 
 - El registro se marca `is_deleted = True`, `deleted_at = ahora`, `deleted_by_user_id = quién lo hizo`.
-- Ya **no** aparece en: listados (Transacciones, Validación, historial de Gastos Generales), el Dashboard (KPIs, gráficas, desglose por marca/creador), ni en ninguna exportación.
+- Ya **no** aparece en: listados (Gastos, Validación), el Dashboard (KPIs, gráficas, desglose por marca/creador), ni en ninguna exportación.
 - Si el ticket estaba **aprobado**, su monto se **revierte** del ciclo de presupuesto asignado: `cycle.spent = max(0, cycle.spent - amount)` — nunca queda negativo por esta operación. Si estaba `pendiente` o `rechazado`, no hay nada que revertir (nunca descontó).
 - El archivo comprobante se **conserva** en disco.
 - El registro permanece en la base de datos — sigue siendo auditable (quién y cuándo lo borró).

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { GlassPanel, RowActions, ICONS, SortableHeaderCell, useSortable } from "@/design";
+import { GlassPanel, RowActions, ICONS, SortableHeaderCell, useSortable, EsqueletoLineas } from "@/design";
 import Modal from "./Modal";
 import { listRubros, createRubro, updateRubro } from "@/api";
 
@@ -113,7 +113,7 @@ export default function RubrosManagerModal({ onClose, onChange }) {
         )}
 
         {loading ? (
-          <p className="font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>Cargando...</p>
+          <EsqueletoLineas n={4} />
         ) : rubros.length === 0 ? (
           <p className="py-10 text-center font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
             No hay rubros. Crea el primero.

@@ -84,7 +84,7 @@ export default function InicioPage() {
       )}
 
       {tarjetas.length > 0 && (
-        <nav aria-label="Accesos" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <nav aria-label="Accesos" className="go-cascada grid grid-cols-1 gap-3 sm:grid-cols-2">
           {tarjetas.map((s) => (
             <SectionCard key={s.to} {...s} />
           ))}

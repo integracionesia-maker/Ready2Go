@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { fetchTickets } from "@/api";
-import { SectionCard, formatMXN, usePageTitle } from "@/design";
+import { SectionCard, formatMXN, usePageTitle, BarraDeAvance } from "@/design";
 import { usePermisos } from "@/modules/equipos/permisos/usePermisos";
 import { Acciones, Pendientes, Saludo } from "@/shell/inicio/Portada";
 import {
@@ -93,9 +93,7 @@ function MiPresupuesto({ creator }) {
             </div>
 
             <div className="mt-4">
-              <div className="h-2.5 w-full overflow-hidden rounded-full" style={{ background: "var(--go-surface-sunken)" }}>
-                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: barColor }} />
-              </div>
+              <BarraDeAvance pct={pct} color={barColor} fondo="var(--go-surface-sunken)" className="h-2.5 rounded-full" retraso={0.15} />
               <p className="mt-1.5 font-body text-xs" style={{ color: "var(--go-text-secondary)" }}>
                 {pct.toFixed(0)}% del ciclo utilizado
               </p>
@@ -123,7 +121,7 @@ function MiPresupuesto({ creator }) {
             { label: "Aprobados", value: counts.aprobado, punto: "var(--go-success)" },
             { label: "Rechazados", value: counts.rechazado, punto: "var(--go-error)" },
           ].map((c) => (
-            <div key={c.label} className="go-card flex min-w-0 flex-col items-center !p-3">
+            <div key={c.label} className="go-card go-alzable flex min-w-0 flex-col items-center !p-3">
               <span className="font-mono text-2xl font-semibold" style={{ color: "var(--go-text-primary)" }}>
                 {c.value}
               </span>
@@ -193,7 +191,7 @@ export default function HomePage({
       )}
       {isCreator && !sinDatos && <MiPresupuesto creator={myCreator} />}
       {tarjetas.length > 0 && (
-        <nav aria-label="Accesos" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <nav aria-label="Accesos" className="go-cascada grid grid-cols-1 gap-3 sm:grid-cols-2">
           {tarjetas.map((s) => (
             <SectionCard key={s.to} {...s} />
           ))}

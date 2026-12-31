@@ -81,14 +81,14 @@ export default function KpiTile({
 
   if (glass) {
     return (
-      <GlassPanel className={`p-5 ${className}`} veilClassName="p-0" style={accentStyle}>
+      <GlassPanel className={`go-alzable p-5 ${className}`} veilClassName="p-0" style={accentStyle}>
         {body}
       </GlassPanel>
     );
   }
 
   return (
-    <div className={`go-card ${className}`.trim()} style={accentStyle}>
+    <div className={`go-card go-alzable ${className}`.trim()} style={accentStyle}>
       {body}
     </div>
   );

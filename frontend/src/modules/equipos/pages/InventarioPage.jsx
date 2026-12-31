@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { EmptyState, GlassPanel, SkeletonShimmer, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable } from "@/design";
+import { motion } from "motion/react";
+import { EmptyState, GlassPanel, RowActions, ICONS, usePageTitle, SortableHeaderCell, useSortable, EsqueletoDePantalla } from "@/design";
+import { springSnappy } from "@/design/motion";
 import { esCodigo } from "@/api";
 import { fetchEquipmentList } from "../api";
 import { usePermisos } from "../permisos/usePermisos";
@@ -133,19 +135,13 @@ export default function InventarioPage() {
   const rangeEnd = resultado ? Math.min(filtros.offset + filtros.limit, resultado.total) : 0;
 
   if (loading && !resultado) {
-    return (
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <SkeletonShimmer key={i} className="h-32" />
-        ))}
-      </div>
-    );
+    return <EsqueletoDePantalla tipo="inventario" />;
   }
 
   if (permisosNoDisponibles) {
     return (
       <EmptyState
-        title="No se pudieron resolver los permisos"
+        ilustracion="acceso" title="No se pudieron resolver los permisos"
         message="Esto es temporal — reintenta en un momento. Tu sesión sigue activa."
         action={
           <button type="button" onClick={cargar} className="btn-go mt-2">
@@ -181,14 +177,13 @@ export default function InventarioPage() {
                 title="Vista en rejilla"
                 aria-label="Vista en rejilla"
                 aria-pressed={vista === "grid"}
-                className={`flex h-8 w-8 items-center justify-center rounded-go transition-all duration-200 ${
-                  vista === "grid"
-                    ? "text-white"
-                    : "hover:text-white/70"
-                }`}
-                style={{ background: vista === "grid" ? "var(--go-orange)" : "transparent", color: vista === "grid" ? "#fff" : "var(--go-text-secondary)" }}
+                className="relative flex h-8 w-8 items-center justify-center rounded-go transition-colors duration-200"
+                style={{ color: vista === "grid" ? "#fff" : "var(--go-text-secondary)" }}
               >
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                {vista === "grid" && (
+                  <motion.span layoutId="vista-inventario" aria-hidden="true" className="absolute inset-0" style={{ background: "var(--go-orange)", borderRadius: "var(--go-radius)" }} transition={springSnappy} />
+                )}
+                <svg className="relative z-10 h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
                 </svg>
               </button>
@@ -198,14 +193,13 @@ export default function InventarioPage() {
                 title="Vista en tabla"
                 aria-label="Vista en tabla"
                 aria-pressed={vista === "tabla"}
-                className={`flex h-8 w-8 items-center justify-center rounded-go transition-all duration-200 ${
-                  vista === "tabla"
-                    ? "text-white"
-                    : "hover:text-white/70"
-                }`}
-                style={{ background: vista === "tabla" ? "var(--go-orange)" : "transparent", color: vista === "tabla" ? "#fff" : "var(--go-text-secondary)" }}
+                className="relative flex h-8 w-8 items-center justify-center rounded-go transition-colors duration-200"
+                style={{ color: vista === "tabla" ? "#fff" : "var(--go-text-secondary)" }}
               >
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                {vista === "tabla" && (
+                  <motion.span layoutId="vista-inventario" aria-hidden="true" className="absolute inset-0" style={{ background: "var(--go-orange)", borderRadius: "var(--go-radius)" }} transition={springSnappy} />
+                )}
+                <svg className="relative z-10 h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
                   {/* Borde exterior — marco de la tabla */}
                   <rect x="3" y="4" width="18" height="16" rx="2" strokeLinecap="round" strokeLinejoin="round" />
                   {/* Header */}
@@ -267,9 +261,9 @@ export default function InventarioPage() {
       </div>
 
       {resultado.items.length === 0 ? (
-        <EmptyState title="Sin equipos" message="Ningún equipo coincide con estos filtros." />
+        <EmptyState ilustracion="equipo" title="Sin equipos" message="Ningún equipo coincide con estos filtros." />
       ) : vista === "grid" ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="go-cascada grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {resultado.items.map((eq) => (
             <EquipmentCard key={eq.id} equipo={eq} onClick={(e) => setFichaId(e.id)} />
           ))}

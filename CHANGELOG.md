@@ -11,6 +11,54 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 - El reporte descargable ahora tiene tres apartados: Resumen, Caja chica (creadores y otros gastos) y Gastos generales (lo que en la aplicación son los gastos operativos).
 - Las listas de mayores gastos muestran los 5 más grandes y, con «Ver todos», el resto.
 
+## 2026-12-31 — Detalles con carácter
+
+### Actualizado
+
+- La sección activa del menú lateral y de la barra del teléfono se desliza hasta la nueva.
+- Al registrar un ticket o un gasto, al firmar y al guardar cambios del perfil aparece una palomita que se dibuja.
+- Las pantallas vacías tienen su propio dibujo en lugar de una línea de texto suelta.
+- El inicio de sesión entra suave y el cambio de tema claro u oscuro se funde.
+
+## 2026-12-31 — Control de Equipos se mueve
+
+### Actualizado
+
+- En Aprobaciones, lo que se autoriza, firma o confirma queda marcado con una palomita y sale de su cola, sin que la pantalla se vuelva a cargar.
+- En «Nuevo préstamo», cada paso entra del lado hacia el que se avanza y la marca del paso se desliza.
+- La bitácora del préstamo se dibuja de arriba abajo y la gráfica de devoluciones a tiempo crece al aparecer.
+- Las fotos de la ficha se acercan al pasar el cursor; en Inventario las tarjetas entran una tras otra.
+
+## 2026-12-31 — Presupuestos se mueve: barras, pestañas y validación
+
+### Actualizado
+
+- Las barras de meta, de presupuesto por creador y de mayores gastos se llenan al aparecer.
+- En «Gastos» y en las pestañas de Administración, la marca de lo elegido se desliza.
+- Al aprobar, rechazar o eliminar un ticket, la fila queda marcada con una palomita y sale de la cola, sin que la tabla se vuelva a cargar.
+
+### Corregido
+
+- El Dashboard ya no se desliza hacia los lados en teléfonos muy angostos.
+
+## 2026-12-31 — La aplicación se mueve: carga, esqueletos y tarjetas
+
+### Actualizado
+
+- Al abrir GOCreate aparece una pantalla de carga con el logo, en lugar de la pantalla en blanco.
+- Mientras llegan los datos se ve la forma de cada pantalla en gris, en Presupuestos y en Equipos.
+- Las tarjetas responden al pasar el puntero y los botones al presionarlos; el contenido entra con un movimiento suave y los totales de «Gastos» cuentan.
+- Quien tiene activado «reducir movimiento» en su equipo no ve desplazamientos.
+
+## 2026-12-31 — Todos los gastos en una sola pantalla: «Gastos»
+
+### Actualizado
+
+- **Gastos** reemplaza a Transacciones, Gastos Generales y Todos los gastos. Arriba, un interruptor con Todo, Tickets, Generales y Operativos y lo que suma cada uno.
+- Los filtros van en una sola línea, con el periodo en un desplegable, y **Descargar lista** justo debajo con el resumen de lo que se va a descargar.
+- «Gestionar rubros» aparece en Operativos y «Reporte PDF» en Generales. Nuevo gasto, ver, editar y eliminar siguen igual.
+- Los creadores entran a la misma pantalla y ven solo sus tickets. Los enlaces anteriores siguen funcionando.
+
 ## 2026-12-30 — «Todos los gastos»: tickets, generales y operativos en una sola lista
 
 ### Agregado

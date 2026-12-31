@@ -1,4 +1,4 @@
-import { GlassPanel, usePageTitle } from "@/design";
+import { GlassPanel, usePageTitle, BarraDeAvance, EmptyState } from "@/design";
 
 import { formatMXN } from "@/design";
 import { CabeceraDePagina } from "@/shell/pagina/MarcoDePagina";
@@ -29,9 +29,8 @@ function daysRemaining(endIso) {
   return Math.max(0, diff);
 }
 
-function BudgetBar({ spent, total }) {
+function BudgetBar({ spent, total, retraso }) {
   const pct = total > 0 ? (spent / total) * 100 : 0;
-  const clamped = Math.min(Math.max(pct, 0), 100);
   const remainingPct = 100 - pct; // puede ser negativo si hay sobregiro
 
   let barColor = "#00A36E"; // go-success
@@ -58,22 +57,7 @@ function BudgetBar({ spent, total }) {
             : `${remainingPct.toFixed(0)}% restante`}
         </span>
       </div>
-      <div
-        className="h-1.5 w-full overflow-hidden"
-        style={{
-          background: "var(--go-surface-sunken)",
-          borderRadius: "var(--go-radius)",
-        }}
-      >
-        <div
-          className="h-full transition-all duration-500"
-          style={{
-            width: `${clamped}%`,
-            background: barColor,
-            borderRadius: "var(--go-radius)",
-          }}
-        />
-      </div>
+      <BarraDeAvance pct={pct} color={barColor} fondo="var(--go-surface-sunken)" className="h-1.5 rounded-go" retraso={retraso} />
     </div>
   );
 }
@@ -90,36 +74,14 @@ export default function CreatorList({ creators }) {
 
   if (activos.length === 0) {
     return (
-      <div
-        className="flex flex-col items-center justify-center py-24 font-body text-sm"
-        style={{ color: "var(--go-text-secondary)" }}
-      >
-        <svg
-          className="mb-4 h-12 w-12"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1}
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
-          />
-        </svg>
-        {/* Dos mensajes distintos: "no hay ninguno" y "hay, pero todos
-            inactivos" se arreglan de formas distintas. */}
-        {todos.length === 0 ? (
-          <p>No hay creadores registrados.</p>
-        ) : (
-          <>
-            <p>No hay creadores activos.</p>
-            <p className="mt-1 text-xs">
-              Los {todos.length} registrados están inactivos. Puedes reactivarlos desde Administración.
-            </p>
-          </>
-        )}
-      </div>
+      <EmptyState
+        {...(todos.length === 0
+          ? { title: "No hay creadores registrados." }
+          : {
+              title: "No hay creadores activos.",
+              message: `Los ${todos.length} registrados están inactivos. Puedes reactivarlos desde Administración.`,
+            })}
+      />
     );
   }
 
@@ -127,9 +89,9 @@ export default function CreatorList({ creators }) {
     <div className="go-pagina">
       <CabeceraDePagina subtitulo={`${activos.length} activos · ciclo vigente por creador`} />
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {activos.map((c) => (
-          <GlassPanel key={c.id} className="p-5">
+      <div className="go-cascada grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {activos.map((c, i) => (
+          <GlassPanel key={c.id} className="go-alzable p-5">
             {/* ── Avatar + name ──────────────────────────────────── */}
             <div className="mb-4 flex items-center gap-3">
               <div
@@ -213,7 +175,8 @@ export default function CreatorList({ creators }) {
             </div>
 
             {/* ── Progress bar ───────────────────────────────────── */}
-            <BudgetBar spent={c.cycle_spent ?? 0} total={c.cycle_amount ?? 0} />
+            {/* Cada barra arranca cuando su tarjeta ya entró. */}
+            <BudgetBar spent={c.cycle_spent ?? 0} total={c.cycle_amount ?? 0} retraso={Math.min(i, 4) * 0.05 + 0.15} />
           </GlassPanel>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { EsqueletoLineas } from "./Esqueletos";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import GlassModal from "./GlassModal";
@@ -48,9 +49,7 @@ export default function HistorialVersionesPanel({ open, onClose }) {
         </p>
 
         {estado.cargando && (
-          <p className="font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-            Cargando…
-          </p>
+          <EsqueletoLineas n={5} />
         )}
         {estado.error && (
           <p role="alert" className="font-body text-sm" style={{ color: "var(--go-error)" }}>

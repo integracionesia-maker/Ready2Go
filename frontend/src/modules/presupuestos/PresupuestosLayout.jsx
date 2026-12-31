@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, useEffect, useCallback } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import UploadTicketModal from "./components/UploadTicketModal";
@@ -7,7 +7,7 @@ import BarraMovil from "@/shell/barra/BarraMovil";
 import MarcoDePagina from "@/shell/pagina/MarcoDePagina";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoadingScreen from "./components/LoadingScreen";
-import { NotFoundPage, SkeletonShimmer } from "@/design";
+import { NotFoundPage, EsqueletoDePantalla } from "@/design";
 import { useAuth } from "@/context/AuthContext";
 import { fetchCreators, fetchCreatorsKpi, fetchBrands, fetchTickets, isNetworkError } from "@/api";
 import {
@@ -21,21 +21,26 @@ import {
 } from "./roles";
 
 // React.lazy por ruta (B-I03, I1 commit 4): el dashboard y sus 5 gráficos
-// ApexCharts salen del chunk inicial. LoadingScreen sigue siendo el estado
-// de "cargando datos de la API" (sin cambios); SkeletonShimmer es el nuevo
-// fallback de Suspense mientras el navegador baja el chunk de la ruta.
+// ApexCharts salen del chunk inicial. Mientras tanto, y mientras llegan los
+// datos, se ve el esqueleto de la pantalla; LoadingScreen queda para «sin conexión».
 const HomePage = lazy(() => import("./pages/HomePage"));
 const Dashboard = lazy(() => import("./components/Dashboard"));
 const CreatorList = lazy(() => import("./components/CreatorList"));
-const TransactionTable = lazy(() => import("./components/TransactionTable"));
+const GastosPage = lazy(() => import("./pages/GastosPage"));
 const AdminView = lazy(() => import("./components/AdminView"));
 const ValidationQueue = lazy(() => import("./components/ValidationQueue"));
-const GeneralExpensesPage = lazy(() => import("./pages/GeneralExpensesPage"));
-const AllExpensesPage = lazy(() => import("./pages/AllExpensesPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const ForbiddenPage = lazy(() => import("./pages/ForbiddenPage"));
 const SystemAdminPage = lazy(() => import("./pages/SystemAdminPage"));
 const AuditLogPage = lazy(() => import("./pages/AuditLogPage"));
+
+/** Redirige una ruta retirada a «Gastos», conservando sus parámetros (p. ej. `?nuevo=1`). */
+function IrAGastos({ ver }) {
+  const params = new URLSearchParams(useLocation().search);
+  if (ver) params.set("ver", ver);
+  const consulta = params.toString();
+  return <Navigate to={consulta ? `/gastos?${consulta}` : "/gastos"} replace />;
+}
 
 function firstOfMonth(y, m) {
   return new Date(y, m, 1);
@@ -50,7 +55,17 @@ function today() {
 // (eso es src/shell/AppShell.jsx) — es el contenedor de datos y rutas de
 // Presupuestos (loadData, creators, brands, kpi, pendingCount, dateRange,
 // UploadTicketModal). Movido tal cual desde App.jsx, sin cambiar su lógica.
+const ESQUELETO_DE = {
+  "/": "inicio",
+  "/dashboard": "dashboard",
+  "/creadores": "creadores",
+  "/gastos": "gastos",
+  "/administracion": "administracion",
+  "/administracion-sistema": "administracion",
+};
+
 export default function PresupuestosLayout() {
+  const { pathname } = useLocation();
   const { user } = useAuth();
   // Dos flags distintos a propósito: el KPI alimenta Dashboard/Creadores (que
   // marketing_admin sí ve) y el conteo de pendientes alimenta el badge de
@@ -157,7 +172,7 @@ export default function PresupuestosLayout() {
           </div>
         )}
 
-        <Suspense fallback={<SkeletonShimmer className="h-64 w-full" />}>
+        <Suspense fallback={<EsqueletoDePantalla tipo={ESQUELETO_DE[pathname] || "tabla"} />}>
         <Routes>
           <Route
             path="/"
@@ -177,8 +192,10 @@ export default function PresupuestosLayout() {
             path="/dashboard"
             element={
               <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
-                {loading || networkError ? (
-                  <LoadingScreen isOffline={networkError} onRetry={loadData} />
+                {networkError ? (
+                  <LoadingScreen isOffline onRetry={loadData} />
+                ) : loading ? (
+                  <EsqueletoDePantalla tipo="dashboard" />
                 ) : (
                   <Dashboard
                     kpi={kpi}
@@ -195,8 +212,10 @@ export default function PresupuestosLayout() {
             path="/creadores"
             element={
               <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
-                {loading || networkError ? (
-                  <LoadingScreen isOffline={networkError} onRetry={loadData} />
+                {networkError ? (
+                  <LoadingScreen isOffline onRetry={loadData} />
+                ) : loading ? (
+                  <EsqueletoDePantalla tipo="creadores" />
                 ) : (
                   <CreatorList creators={creators} />
                 )}
@@ -204,27 +223,32 @@ export default function PresupuestosLayout() {
             }
           />
           <Route
-            path="/transacciones"
+            path="/gastos"
             element={
               <ProtectedRoute roles={TICKETS_ROLES}>
-                {loading || networkError ? (
-                  <LoadingScreen isOffline={networkError} onRetry={loadData} />
+                {/* Con `loading`, un ticket nuevo desde el menú remonta la lista y aparece. */}
+                {networkError ? (
+                  <LoadingScreen isOffline onRetry={loadData} />
+                ) : loading ? (
+                  <EsqueletoDePantalla tipo="gastos" />
                 ) : (
-                  <TransactionTable
-                    creators={creators}
-                    brands={brands}
-                    onChange={() => loadData({ silent: true })}
-                  />
+                  <GastosPage brands={brands} onChange={() => loadData({ silent: true })} />
                 )}
               </ProtectedRoute>
             }
           />
+          {/* Pantallas que «Gastos» sustituyó: siguen en favoritos y en correos ya enviados. */}
+          <Route path="/transacciones" element={<IrAGastos ver="tickets" />} />
+          <Route path="/gastos-generales" element={<IrAGastos />} />
+          <Route path="/todos-los-gastos" element={<IrAGastos />} />
           <Route
             path="/administracion"
             element={
               <ProtectedRoute roles={ADMINISTRACION_ROLES}>
-                {loading || networkError ? (
-                  <LoadingScreen isOffline={networkError} onRetry={loadData} />
+                {networkError ? (
+                  <LoadingScreen isOffline onRetry={loadData} />
+                ) : loading ? (
+                  <EsqueletoDePantalla tipo="administracion" />
                 ) : (
                   <AdminView
                     creators={creators}
@@ -244,28 +268,13 @@ export default function PresupuestosLayout() {
             }
           />
           <Route
-            path="/gastos-generales"
-            element={
-              <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
-                <GeneralExpensesPage brands={brands} />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/todos-los-gastos"
-            element={
-              <ProtectedRoute roles={PRESUPUESTOS_ROLES}>
-                {/* Con `loading`, un ticket nuevo desde el menú remonta la lista y aparece. */}
-                {loading || networkError ? <LoadingScreen isOffline={networkError} onRetry={loadData} /> : <AllExpensesPage />}
-              </ProtectedRoute>
-            }
-          />
-          <Route
             path="/administracion-sistema"
             element={
               <ProtectedRoute roles={SUPERADMIN_ONLY} allow={puedeAdministrarUsuarios(user)}>
-                {loading || networkError ? (
-                  <LoadingScreen isOffline={networkError} onRetry={loadData} />
+                {networkError ? (
+                  <LoadingScreen isOffline onRetry={loadData} />
+                ) : loading ? (
+                  <EsqueletoDePantalla tipo="administracion" />
                 ) : (
                   <SystemAdminPage
                     creators={creators}

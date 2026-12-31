@@ -13,7 +13,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import Modal from "./Modal";
 import PasswordTemporal from "./PasswordTemporal";
-import { RowActions, ICONS, useToast, SortableHeaderCell, useSortable } from "@/design";
+import { RowActions, ICONS, useToast, SortableHeaderCell, useSortable, EsqueletoLineas, EmptyState } from "@/design";
 
 const ROLE_LABELS = {
   superadmin: "Superadministrador",
@@ -526,16 +526,9 @@ export default function UserManagement({ creators, onCreatorsChange }) {
       {errorBanner}
 
       {loading ? (
-        <p className="font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-          Cargando...
-        </p>
+        <EsqueletoLineas n={4} />
       ) : users.length === 0 ? (
-        <div
-          className="flex flex-col items-center justify-center py-16 font-body text-sm"
-          style={{ color: "var(--go-text-secondary)" }}
-        >
-          <p>No hay usuarios registrados.</p>
-        </div>
+        <EmptyState title="No hay usuarios registrados." />
       ) : (
         <>
         <div className="go-table-scroll-wrapper">
@@ -709,9 +702,7 @@ export default function UserManagement({ creators, onCreatorsChange }) {
           </div>
 
           {lockedLoading ? (
-            <p className="py-3 font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-              Cargando...
-            </p>
+            <EsqueletoLineas n={4} />
           ) : (
             <div className="go-table-scroll-wrapper mt-2">
               <div className="go-table-scroll overflow-x-auto">
@@ -778,9 +769,7 @@ export default function UserManagement({ creators, onCreatorsChange }) {
         </div>
 
         {superAdminLoading ? (
-          <p className="py-3 font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
-            Cargando...
-          </p>
+          <EsqueletoLineas n={4} />
         ) : superAdmins.length === 0 ? (
           <p className="py-3 font-body text-sm" style={{ color: "var(--go-text-secondary)" }}>
             Sin superadministradores registrados.
