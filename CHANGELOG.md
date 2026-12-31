@@ -4,6 +4,12 @@ Registro de cambios del proyecto. Formato: `Agregado` / `Actualizado` / `Elimina
 
 ---
 
+## 2026-12-31 — El reporte descargable muestra solo datos
+
+### Actualizado
+
+- Se quitaron «Lo que requiere atención», «Notas sobre los datos» y las frases automáticas; quedan las cifras, las gráficas y las listas.
+
 ## 2026-12-31 — Reporte del Dashboard en tres apartados
 
 ### Actualizado

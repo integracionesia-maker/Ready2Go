@@ -17,8 +17,8 @@ internas no cambian: `cre` = tickets, `gen` = generales, `ope` = operativos.
 
 Este módulo no toca la base de datos: recibe un diccionario con los datos ya
 consultados (lo arma `routers/dashboard.py`) y devuelve el HTML como `str`.
-Aquí también viven las alertas y los textos automáticos: reglas simples sobre
-esos mismos datos, sin lógica de negocio nueva.
+El reporte muestra solo datos (31/12/26): sin alertas, notas ni frases
+redactadas sobre ellos.
 
 Seguridad: nombres de creadores/marcas y descripciones de gastos son texto
 libre. El JSON se serializa con `<`, `>` y `&` escapados (nada puede cerrar el
@@ -29,7 +29,6 @@ de usar `innerHTML`.
 from __future__ import annotations
 
 import base64
-import calendar
 import html
 import json
 from datetime import date, datetime
@@ -64,19 +63,6 @@ MESES = [
 MESES_ABREV = [m[:3] for m in MESES]
 
 _LABEL_PRIORIDAD = {"alta": "Alta", "media": "Media", "baja": "Baja"}
-
-# Umbrales de las alertas automáticas.
-_UMBRAL_GASTO_UNICO = 0.30  # un solo gasto pesa >= 30% de su sección
-_UMBRAL_SUBIDA_PCT = 50.0  # una categoría sube >= 50% vs el periodo anterior...
-_UMBRAL_SUBIDA_MONTO = 500.0  # ...y la diferencia es de al menos $500
-_MAX_ALERTAS_CICLO = 4
-_MAX_ALERTAS_SIN_CICLO = 3
-_MAX_ALERTAS = 8
-
-
-def _moneda(v: float) -> str:
-    return f"{'−' if v < 0 else ''}${abs(v):,.2f}"
-
 
 def _fecha_corta(d: date) -> str:
     return f"{d.day} {MESES_ABREV[d.month - 1]} {d.year}"
@@ -155,19 +141,6 @@ def _top_item(t) -> dict:
     }
 
 
-def _frase_reparto(total: float, partes: list[tuple[str, float]], top_item: Optional[dict], top_cat: Optional[str]) -> Optional[str]:
-    """"El 58% del gasto fue en gastos operativos, y 44% de eso es un solo pago: …"."""
-    if total <= 0:
-        return None
-    nombre, valor = max(partes, key=lambda p: p[1])
-    if valor <= 0:
-        return None
-    frase = f"El {valor / total * 100:.0f}% del gasto del periodo fue en {nombre.lower()}"
-    if top_item and top_cat == nombre and valor > 0 and top_item["g"] / valor >= _UMBRAL_GASTO_UNICO:
-        frase += f", y {top_item['g'] / valor * 100:.0f}% de eso es un solo gasto: {top_item['d']} ({_moneda(top_item['g'])})"
-    return frase + "."
-
-
 def _detalle(detalle: dict, comprobantes: Comprobantes) -> dict:
     """Gastos uno por uno. `m`: marca o rubro; `c`/`cn`: creador; `p`:
     pendiente de aprobar (no cuenta en los totales); `a`: comprobantes."""
@@ -184,29 +157,6 @@ def _detalle(detalle: dict, comprobantes: Comprobantes) -> dict:
         return item
 
     return {clave: [_item(g) for g in detalle.get(clave, [])] for clave in ("cre", "gen", "ope")}
-
-
-def _notas_comprobantes(comprobantes: Comprobantes) -> list[dict]:
-    notas = []
-    if comprobantes.incluidos:
-        notas.append({
-            "t": "Los comprobantes van dentro de este archivo.",
-            "s": "Se abren con el «+» de cada gasto, sin cuenta ni conexión; quien reciba el archivo puede verlos todos. "
-                 "Las fotos van comprimidas.",
-        })
-    if comprobantes.faltantes:
-        n = comprobantes.faltantes
-        notas.append({
-            "t": f"{n} {'comprobante registrado no se encontró' if n == 1 else 'comprobantes registrados no se encontraron'} en el servidor.",
-            "s": "El gasto sí aparece y suma; su archivo sale como no disponible.",
-        })
-    if comprobantes.omitidos:
-        n = comprobantes.omitidos
-        notas.append({
-            "t": f"{n} {'comprobante no cupo' if n == 1 else 'comprobantes no cupieron'} en el archivo por tamaño.",
-            "s": "Descarga el reporte de un periodo más corto para verlos.",
-        })
-    return notas
 
 
 def construir_datos(datos: dict, comprobantes: Optional[Comprobantes] = None) -> dict:
@@ -269,15 +219,13 @@ def construir_datos(datos: dict, comprobantes: Optional[Comprobantes] = None) ->
         pico = max(tickets_dia, key=lambda t: t["n"])
         tickets_sub = (
             f"{tickets_total} tickets en {len(tickets_dia)} "
-            f"{'día' if len(tickets_dia) == 1 else 'días'} · el día con más actividad fue el "
-            f"{pico['d']} ({pico['n']})"
+            f"{'día' if len(tickets_dia) == 1 else 'días'}"
         )
     else:
         tickets_sub = "Sin tickets subidos en el periodo"
 
     # ── Comparación contra el periodo anterior (solo periodo único) ────────
     comp = None
-    comp_parcial = False
     if comparacion.is_single_period and comparacion.anterior is not None and periodo_unico and start:
         tipo, cmp_start, cmp_end = periodo_unico
         label = MESES[cmp_start.month - 1] if tipo == "mes" else str(cmp_start.year)
@@ -293,40 +241,9 @@ def construir_datos(datos: dict, comprobantes: Optional[Comprobantes] = None) ->
             items[clave] = {"a": float(a), "p": float(p), "txt": d["txt"] if d else None, "dir": d["dir"] if d else None,
                             "pct": d["pct"] if d else None}
         comp = {"label": label, "tipo": tipo, "items": items}
-        if end:
-            fin_periodo = (
-                date(start.year, start.month, calendar.monthrange(start.year, start.month)[1])
-                if tipo == "mes" else date(start.year, 12, 31)
-            )
-            comp_parcial = end < fin_periodo
-
-    # ── Textos automáticos ─────────────────────────────────────────────────
-    top_global = top_all[0] if top_all else None
-    reparto = _frase_reparto(
-        total,
-        [("Caja chica", cre_total + gen_total), ("Gastos generales", ope_total)],
-        top_global,
-        {"gen": "Caja chica", "ope": "Gastos generales"}.get(top_global["t"]) if top_global else None,
-    )
-
-    alertas = _alertas(
-        creadores=creadores,
-        cre_total=cre_total,
-        gen_total=gen_total, gen_count=gen_count, gen_top=gen_top,
-        ope_total=ope_total, ope_count=ope_count, ope_top=ope_top,
-        comp=comp,
-        pending_total=float(summary.pending_total), pending_count=int(summary.pending_count),
-    )
-
-    notas = _notas(
-        creadores=creadores, cre_total=cre_total, summary=summary, tickets_total=tickets_total,
-        comp=comp, comp_parcial=comp_parcial, end=end,
-        generado=generado,
-    )
 
     comprobantes = comprobantes or Comprobantes()
     detalle = _detalle(datos.get("detalle") or {}, comprobantes)
-    notas += _notas_comprobantes(comprobantes)
 
     return {
         "detalle": detalle,
@@ -361,135 +278,7 @@ def construir_datos(datos: dict, comprobantes: Optional[Comprobantes] = None) ->
         "ope_rubros": ope_rubros,
         "ope_top": ope_top,
         "top_all": top_all,
-        "alertas": alertas,
-        "textos": {"reparto": reparto},
-        "notas": notas,
     }
-
-
-def _alertas(
-    *, creadores, cre_total, gen_total, gen_count, gen_top, ope_total, ope_count, ope_top, comp,
-    pending_total, pending_count,
-) -> list[dict]:
-    """Reglas simples sobre los mismos datos del reporte. `k`: bad|warn.
-    `go`: [pestaña] o [pestaña, id de creador]; `ancla`: sección de esa pestaña
-    a la que se baja. Más graves primero."""
-    malas: list[dict] = []
-    avisos: list[dict] = []
-
-    excedidos = sorted(
-        (c for c in creadores if c["ciclo"] > 0 and c["g"] > c["ciclo"]),
-        key=lambda c: c["g"] / c["ciclo"], reverse=True,
-    )
-    for c in excedidos[:_MAX_ALERTAS_CICLO]:
-        malas.append({
-            "k": "bad", "ico": "▲",
-            "t": f"{c['short']} gastó {c['g'] / c['ciclo'] * 100:.0f}% de su ciclo",
-            "s": f"{_moneda(c['g'])} contra {_moneda(c['ciclo'])} asignados",
-            "go": ["chica", c["id"]],
-        })
-
-    sin_ciclo = sorted((c for c in creadores if c["ciclo"] <= 0 and c["g"] > 0), key=lambda c: -c["g"])
-    for c in sin_ciclo[:_MAX_ALERTAS_SIN_CICLO]:
-        share = f" Es el {c['g'] / cre_total * 100:.0f}% de todo el gasto de creadores." if cre_total > 0 else ""
-        avisos.append({
-            "k": "warn", "ico": "!",
-            "t": f"{c['short']} gastó {_moneda(c['g'])} sin presupuesto",
-            "s": "No tiene ciclo vigente asignado." + share,
-            "go": ["chica", c["id"]],
-        })
-
-    if pending_total > 0:
-        avisos.append({
-            "k": "warn", "ico": "!",
-            "t": f"{_moneda(pending_total)} en tickets pendientes por confirmar",
-            "s": f"{pending_count} {'ticket' if pending_count == 1 else 'tickets'} que aún no cuentan contra el ciclo",
-            "go": ["chica"],
-        })
-
-    for tab, ancla, nombre, tot, cnt, top in (
-        ("chica", "#otros-panel", "otros gastos de caja chica", gen_total, gen_count, gen_top),
-        ("generales", None, "gastos generales", ope_total, ope_count, ope_top),
-    ):
-        if cnt >= 2 and tot > 0 and top and top[0]["g"] / tot >= _UMBRAL_GASTO_UNICO:
-            avisos.append({
-                "k": "warn", "ico": "!",
-                "t": f"{top[0]['d']}: {_moneda(top[0]['g'])} en un solo gasto",
-                "s": f"{top[0]['g'] / tot * 100:.0f}% de los {nombre} del periodo",
-                "go": [tab],
-                "ancla": ancla,
-            })
-
-    if comp:
-        nombres = {"cre": ("Creadores", "chica", None), "gen": ("Otros gastos de caja chica", "chica", "#otros-panel"),
-                   "ope": ("Gastos generales", "generales", None)}
-        for clave, (nombre, tab, ancla) in nombres.items():
-            it = comp["items"][clave]
-            if it["p"] > 0 and it["pct"] is not None and it["pct"] >= _UMBRAL_SUBIDA_PCT and it["a"] - it["p"] >= _UMBRAL_SUBIDA_MONTO:
-                avisos.append({
-                    "k": "warn", "ico": "▲",
-                    "t": f"{nombre} subieron {it['pct']:.0f}% vs {comp['label']}",
-                    "s": f"{_moneda(it['a'])} contra {_moneda(it['p'])}",
-                    "go": [tab],
-                    "ancla": ancla,
-                })
-
-    return (malas + avisos)[:_MAX_ALERTAS]
-
-
-def _notas(*, creadores, cre_total, summary, tickets_total, comp, comp_parcial, end, generado) -> list[dict]:
-    """"Notas sobre los datos": lo que conviene saber antes de interpretar el
-    reporte (rangos mezclados, totales que no cuadran por diseño). `t` va en
-    negritas, `s` es la explicación."""
-    notas: list[dict] = []
-
-    hoy = _fecha_numerica(generado.date()) if generado else "la fecha de generación"
-    notas.append({
-        "t": "Presupuesto asignado, gastado y disponible son de hoy, no del periodo.",
-        "s": f"Salen del ciclo vigente de cada creador activo al {hoy}, igual que «Ciclo» y «Usado» en cada tarjeta, "
-             "y no cambian con el rango de fechas. El gasto de cada creador sí corresponde al periodo.",
-    })
-
-    sin_ciclo = [c for c in creadores if c["ciclo"] <= 0 and c["g"] > 0]
-    if sin_ciclo:
-        suma = sum(c["g"] for c in sin_ciclo)
-        notas.append({
-            "t": "Sin ciclo asignado no hay porcentaje que calcular.",
-            "s": f"{len(sin_ciclo)} {'creador gastó' if len(sin_ciclo) == 1 else 'creadores gastaron'} "
-                 f"{_moneda(suma)} sin presupuesto vigente, por eso su «% usado» aparece como — y no como 0%.",
-        })
-
-    suma_cre = sum(c["g"] for c in creadores)
-    if abs(suma_cre - cre_total) > 0.01:
-        notas.append({
-            "t": "El total de creadores no coincide con la suma de sus tarjetas.",
-            "s": f"El total del periodo ({_moneda(cre_total)}) incluye todos los tickets aprobados; las tarjetas "
-                 f"({_moneda(suma_cre)}) solo cubren creadores activos.",
-        })
-
-    if tickets_total != int(summary.ticket_count):
-        notas.append({
-            "t": "Tickets: el resumen y la gráfica por día cuentan cosas distintas.",
-            "s": f"El resumen cuenta {int(summary.ticket_count)} tickets aprobados; la gráfica por día suma "
-                 f"{tickets_total} porque incluye también los pendientes y rechazados que se subieron ese día.",
-        })
-
-    if comp is None:
-        notas.append({
-            "t": "Sin comparativo con el periodo anterior.",
-            "s": "El rango elegido no es un mes ni un año de calendario completo, así que no hay un periodo equivalente con qué comparar.",
-        })
-    elif comp_parcial and end:
-        notas.append({
-            "t": "El periodo anterior se comparó con el mismo corte de días.",
-            "s": f"Como el periodo sigue en curso (hasta el {_fecha_numerica(end)}), se compara contra los mismos días de {comp['label']}, no contra el periodo completo.",
-        })
-
-    notas.append({
-        "t": "Cada tipo de gasto usa su propia fecha.",
-        "s": "En caja chica, los tickets y los otros gastos se ubican por su fecha de subida; los gastos generales, por la fecha de gasto capturada.",
-    })
-    return notas
 
 
 def _json_seguro(datos: dict) -> str:
